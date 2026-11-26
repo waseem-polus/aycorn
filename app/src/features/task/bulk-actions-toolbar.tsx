@@ -130,7 +130,10 @@ export function BulkActionsToolbar({ selectedTasks, onClear }: Props) {
         />
       </div>
 
-      <AddRelationshipButton taskIds={selectedTasks.map((t) => t.ID)} />
+      <AddRelationshipButton
+        taskIds={selectedTasks.map((t) => t.ID)}
+        createInProjectId={Project.ID}
+      />
 
       <MoveCopyMenu
         tasks={selectedTasks}

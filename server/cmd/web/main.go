@@ -239,6 +239,8 @@ func main() {
 	}
 	taskRelationshipService := &services.TaskRelationshipService{
 		TaskRelationshipRepo: taskRelationshipRepo,
+		TaskRepo:             taskRepo,
+		TaskTypeRepo:         taskTypeRepo,
 	}
 
 	savedFilterService := &services.SavedFilterService{SavedFilterRepo: savedFilterRepo, ViewRepo: viewRepo}

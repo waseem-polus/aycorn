@@ -3,6 +3,7 @@ import { Outlet, createRootRoute, useRouterState } from "@tanstack/react-router"
 import { AppSidebar } from "@/components/sidebar/AppSidebar";
 import { CommandPaletteProvider } from "@/features/command-palette/command-palette-provider";
 import { GlobalCommands } from "@/features/command-palette/global-commands";
+import { TaskDrawerProvider } from "@/features/task/task-drawer/task-drawer-provider";
 import { SidebarInset, SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 
 export const Route = createRootRoute({
@@ -50,12 +51,14 @@ function RootComponent() {
       }
     >
       <CommandPaletteProvider>
-        <GlobalCommands />
-        <MobileSidebarClose />
-        <AppSidebar variant="inset" />
-        <SidebarInset>
-          <Outlet />
-        </SidebarInset>
+        <TaskDrawerProvider>
+          <GlobalCommands />
+          <MobileSidebarClose />
+          <AppSidebar variant="inset" />
+          <SidebarInset>
+            <Outlet />
+          </SidebarInset>
+        </TaskDrawerProvider>
       </CommandPaletteProvider>
     </SidebarProvider>
   );

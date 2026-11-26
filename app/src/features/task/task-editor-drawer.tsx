@@ -35,16 +35,20 @@ import RelativePlannedDateBadge from "./properties/relative-planned-date-badge";
 import { useNavigate } from "@tanstack/react-router";
 import { CommandScopeContext } from "@/features/command-palette/command-scope-context";
 import { useTaskEditorCommands } from "@/features/task/hooks/useTaskEditorCommands";
+import { EnclosingTaskDrawerContext } from "@/features/task/task-drawer/enclosing-task-drawer-context";
 
 export default function TaskEditorDrawer({
   children,
   onOpenChange = () => {},
+  defaultOpen = false,
 }: {
-  children: React.ReactNode;
+  /** The trigger. Omit for a drawer opened programmatically via `defaultOpen`. */
+  children?: React.ReactNode;
   onOpenChange?: (open: boolean) => void;
+  defaultOpen?: boolean;
 }) {
   const isMobile = useIsMobile();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [propertiesOpen, setPropertiesOpen] = useState(true);
   const editorRef = useRef<PlateEditor | null>(null);
   const [editorReady, setEditorReady] = useState(false);
@@ -127,6 +131,8 @@ export default function TaskEditorDrawer({
     }
   };
 
+  const enclosingDrawer = { close: () => handleOpenChange(false) };
+
   // Every card has a closed drawer, so only the open one registers.
   const { linkRequest } = useTaskEditorCommands({
     onChange: handleTaskChanges,
@@ -155,10 +161,11 @@ export default function TaskEditorDrawer({
       open={open}
       onOpenChange={handleOpenChange}
     >
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
+      {children && <DrawerTrigger asChild>{children}</DrawerTrigger>}
       <DrawerContent className="md:min-w-3xl p-0 overflow-x-visible box-border rounded-lg data-[vaul-drawer-direction=bottom]:h-[calc(100dvh-var(--header-height))] data-[vaul-drawer-direction=bottom]:max-h-dvh">
         {/* Commands from inside the drawer (its actions menu) list first. */}
         <CommandScopeContext.Provider value="overlay">
+        <EnclosingTaskDrawerContext.Provider value={enclosingDrawer}>
           <TaskEditorHeader
             setOpen={setOpen}
             onCopyAsMarkdown={handleCopyAsMarkdown}
@@ -255,6 +262,7 @@ export default function TaskEditorDrawer({
               </div>
             )}
           </div>
+        </EnclosingTaskDrawerContext.Provider>
         </CommandScopeContext.Provider>
       </DrawerContent>
     </Drawer>

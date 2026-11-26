@@ -6,6 +6,7 @@ import { SelectRelationshipTask } from "@/features/task/relationships/select-rel
 import { SelectRelationshipTypeAndDirection } from "@/features/task/relationships/select-relationship-type-and-direction";
 import { useBulkCreateTaskRelationshipsMutation } from "@/features/task/relationships/queries/useBulkCreateTaskRelationshipsMutation";
 import { pluralize } from "@/utils/pluralize";
+import { useCreateLinkedTask } from "@/features/task/relationships/hooks/useCreateLinkedTask";
 import type { TaskWithProject } from "@/types/types";
 
 type State =
@@ -15,11 +16,17 @@ type State =
 
 type Props = {
   taskIds: number[];
+  /**
+   * The project a "Create new task" goes into. Omit (e.g. on cross-project
+   * /upcoming) to hide the option.
+   */
+  createInProjectId?: number;
 };
 
-export function AddRelationshipButton({ taskIds }: Props) {
+export function AddRelationshipButton({ taskIds, createInProjectId }: Props) {
   const [state, setState] = useState<State>(null);
   const bulkCreate = useBulkCreateTaskRelationshipsMutation();
+  const { createLinkedTask, isPending: isCreatingTask } = useCreateLinkedTask();
 
   const excludeTaskIds = new Set(taskIds);
 
@@ -48,12 +55,27 @@ export function AddRelationshipButton({ taskIds }: Props) {
     setState(null);
   };
 
+  const handleCreateTask = (name: string) => {
+    if (!state || state.step !== "task" || createInProjectId === undefined)
+      return;
+    const { typeId, direction } = state;
+    createLinkedTask(
+      { projectId: createInProjectId, name, typeId, direction, taskIds },
+      (result) =>
+        toast(
+          `Created a task linked to ${pluralize(result.success, "task")}` +
+            (result.skipped > 0 ? ` (${result.skipped} skipped).` : "."),
+        ),
+    );
+    setState(null);
+  };
+
   const trigger = (
     <Button
       variant="ghost"
       size="icon-sm"
       aria-label="Link tasks"
-      disabled={bulkCreate.isPending}
+      disabled={bulkCreate.isPending || isCreatingTask}
     >
       <LinkIcon />
     </Button>
@@ -68,6 +90,7 @@ export function AddRelationshipButton({ taskIds }: Props) {
         }}
         excludeTaskIds={excludeTaskIds}
         onSelect={handleTargetSelect}
+        onCreate={createInProjectId === undefined ? undefined : handleCreateTask}
         trigger={trigger}
       />
     );

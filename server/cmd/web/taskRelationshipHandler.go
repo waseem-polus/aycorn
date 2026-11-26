@@ -281,3 +281,34 @@ func (app *app) bulkCreateTaskRelationships(w http.ResponseWriter, r *http.Reque
 
 	writeJSON(w, http.StatusOK, result)
 }
+
+type createLinkedTaskBody struct {
+	ProjectID int    `json:"projectId"`
+	Name      string `json:"name"`
+	TypeID    int    `json:"typeId"`
+	Direction string `json:"direction"`
+	TaskIDs   []int  `json:"taskIds"`
+}
+
+func (app *app) createLinkedTask(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
+	var body createLinkedTaskBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if body.Direction != "from" && body.Direction != "to" {
+		http.Error(w, "direction must be \"from\" or \"to\"", http.StatusBadRequest)
+		return
+	}
+
+	result, err := app.taskRelationshipService.CreateLinkedTask(body.ProjectID, body.Name, body.TypeID, body.Direction, body.TaskIDs)
+	if err != nil {
+		respondErr(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, result)
+}

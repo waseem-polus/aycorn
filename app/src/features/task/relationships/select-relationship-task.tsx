@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { PlusIcon } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -26,6 +27,11 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   excludeTaskIds: Set<number>;
   onSelect: (task: TaskWithProject) => void;
+  /**
+   * Adds a "Create new task" option as the first item; called with the search
+   * text, which becomes the new task's name. Omit to hide the option.
+   */
+  onCreate?: (name: string) => void;
   trigger: React.ReactNode;
 };
 
@@ -34,8 +40,10 @@ export function SelectRelationshipTask({
   onOpenChange,
   excludeTaskIds,
   onSelect,
+  onCreate,
   trigger,
 }: Props) {
+  const [search, setSearch] = useState("");
   const { data: tasks = [], isLoading: tasksLoading } =
     useAllTasksForRelationshipQuery(open);
   const { data: projects = [] } = useAllProjectsQuery();
@@ -62,18 +70,47 @@ export function SelectRelationshipTask({
     return groups;
   }, [tasks, excludeTaskIds]);
 
+  const handleOpenChange = (next: boolean) => {
+    if (!next) setSearch("");
+    onOpenChange(next);
+  };
+
   const handleSelect = (task: TaskWithProject) => {
-    onOpenChange(false);
+    handleOpenChange(false);
     onSelect(task);
   };
 
+  const handleCreate = () => {
+    const name = search.trim();
+    handleOpenChange(false);
+    onCreate?.(name);
+  };
+
   return (
-    <Popover open={open} onOpenChange={onOpenChange}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent className="w-80 sm:min-w-lg p-0" align="end">
         <Command>
-        <CommandInput placeholder="Search tasks..." />
+          <CommandInput
+            placeholder="Search tasks..."
+            value={search}
+            onValueChange={setSearch}
+          />
           <CommandList>
+            {onCreate && (
+              // forceMount keeps it listed (and first) whatever the search.
+              <CommandGroup forceMount className="border-b">
+                <CommandItem
+                  forceMount
+                  value="__create-new-task__"
+                  onSelect={handleCreate}
+                  className="flex flex-row gap-3 py-2 items-center"
+                >
+                  <PlusIcon />
+                  <span className="text-sm">Create new task</span>
+                </CommandItem>
+              </CommandGroup>
+            )}
             {tasksLoading ? (
               <div className="flex flex-col gap-2 p-2">
                 <Skeleton className="h-8 w-full" />

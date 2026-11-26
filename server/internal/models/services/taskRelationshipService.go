@@ -22,6 +22,8 @@ var behaviorColor = map[string]string{
 
 type TaskRelationshipService struct {
 	TaskRelationshipRepo *repos.TaskRelationshipRepo
+	TaskRepo             *repos.TaskRepo
+	TaskTypeRepo         *repos.TaskTypeRepo
 }
 
 func (s *TaskRelationshipService) GetRelationshipTypes(filters *repos.TaskRelationshipTypeFilters) ([]models.TaskRelationshipType, error) {
@@ -158,5 +160,43 @@ func (s *TaskRelationshipService) BulkCreateRelationships(typeID int, direction 
 	return models.BulkResult{
 		Success: affected,
 		Skipped: total - affected,
+	}, nil
+}
+
+// CreateLinkedTask creates a new task in projectID (default checklist, open
+// stage, default task type, Medium priority) named name, and links it to every
+// task in taskIDs with typeID — atomically. direction is from the selected
+// tasks' point of view, matching BulkCreateRelationships: "from" makes each
+// selected task the link's fromTask and the new task its toTask.
+// Already-linked pairs can't occur for a brand-new task, so Skipped only counts
+// duplicate ids in the request.
+func (s *TaskRelationshipService) CreateLinkedTask(projectID int, name string, typeID int, direction string, taskIDs []int) (models.CreateLinkedTaskResult, error) {
+	requested := len(taskIDs)
+	taskIDs = dedupeInts(taskIDs)
+
+	taskTypeID, err := s.TaskTypeRepo.DefaultTypeID()
+	if err != nil {
+		return models.CreateLinkedTaskResult{}, err
+	}
+
+	newTaskIsFrom := direction == "to"
+	newID, affected, err := s.TaskRelationshipRepo.CreateTaskWithRelationships(
+		projectID, name, "Medium", taskTypeID, typeID, newTaskIsFrom, taskIDs,
+	)
+	if err != nil {
+		return models.CreateLinkedTaskResult{}, err
+	}
+
+	task, err := s.TaskRepo.FindOne(newID)
+	if err != nil {
+		return models.CreateLinkedTaskResult{}, err
+	}
+
+	return models.CreateLinkedTaskResult{
+		BulkResult: models.BulkResult{
+			Success: affected,
+			Skipped: requested - affected,
+		},
+		Task: task,
 	}, nil
 }

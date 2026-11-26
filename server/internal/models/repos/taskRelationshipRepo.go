@@ -341,3 +341,73 @@ func (repo *TaskRelationshipRepo) Delete(id int) error {
 	}
 	return nil
 }
+
+// CreateTaskWithRelationships inserts a new task into projectID's default
+// checklist and its workflow's open stage, then links it to every task in
+// linkedTaskIDs with typeID, all in one transaction — so a failed link never
+// leaves an orphan task behind. newTaskIsFrom picks which side of each link
+// the new task lands on. Returns the new task's id and how many links were
+// inserted (already-linked pairs are ignored by the UNIQUE constraint).
+// sql.ErrNoRows means the project has no default checklist or open stage.
+func (repo *TaskRelationshipRepo) CreateTaskWithRelationships(
+	projectID int,
+	name string,
+	priority string,
+	taskTypeID int,
+	typeID int,
+	newTaskIsFrom bool,
+	linkedTaskIDs []int,
+) (int64, int, error) {
+	tx, err := repo.DB.Begin()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer tx.Rollback()
+
+	var newID int64
+	err = tx.QueryRow(`
+		INSERT INTO task (name, body, checklist, hasTimePlannedStart, hasTimePlannedEnd, assignee, priority, type, stage)
+		SELECT ?, '[]', c.id, 0, 0, '', ?, ?, s.id
+		FROM checklist c
+		JOIN project p ON p.id = c.project
+		JOIN stage s ON s.workflow = p.workflow AND s.type = 'open'
+		WHERE c.project = ? AND c.isDefault = 1
+		LIMIT 1
+		RETURNING id;
+	`, name, priority, taskTypeID, projectID).Scan(&newID)
+	if err != nil {
+		return 0, 0, err
+	}
+
+	affected := 0
+	if len(linkedTaskIDs) > 0 {
+		placeholders := make([]string, len(linkedTaskIDs))
+		args := make([]any, 0, len(linkedTaskIDs)*3)
+		for i, otherID := range linkedTaskIDs {
+			placeholders[i] = "(?, ?, ?)"
+			if newTaskIsFrom {
+				args = append(args, newID, otherID, typeID)
+			} else {
+				args = append(args, otherID, newID, typeID)
+			}
+		}
+		res, err := tx.Exec(
+			"INSERT OR IGNORE INTO task_relationship (fromTask, toTask, relationshipType) VALUES "+
+				strings.Join(placeholders, ", ")+";",
+			args...,
+		)
+		if err != nil {
+			return 0, 0, err
+		}
+		n, err := res.RowsAffected()
+		if err != nil {
+			return 0, 0, err
+		}
+		affected = int(n)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return 0, 0, err
+	}
+	return newID, affected, nil
+}

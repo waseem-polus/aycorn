@@ -175,6 +175,13 @@ type BulkResult struct {
 	Skipped int `json:"skipped"`
 }
 
+// CreateLinkedTaskResult reports a task created and linked in one step:
+// the link counts plus the new task, so the client can open it.
+type CreateLinkedTaskResult struct {
+	BulkResult
+	Task *ChecklistTask `json:"task"`
+}
+
 type TaskFacets struct {
 	Assignees  []string         `json:"assignees"`
 	Checklists []ChecklistFacet `json:"checklists"`

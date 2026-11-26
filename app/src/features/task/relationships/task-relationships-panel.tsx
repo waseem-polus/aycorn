@@ -8,6 +8,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { LinkIcon, PlusIcon, SearchIcon } from "lucide-react";
 import { TaskContext } from "@/contexts/task/TaskContext";
+import { ProjectContext } from "@/contexts/project/ProjectContext";
+import { useCreateLinkedTask } from "@/features/task/relationships/hooks/useCreateLinkedTask";
 import { useTaskRelationshipsQuery } from "@/features/task/relationships/queries/useTaskRelationshipsQuery";
 import { useCreateTaskRelationshipMutation } from "@/features/task/relationships/queries/useCreateTaskRelationshipMutation";
 import {
@@ -40,6 +42,8 @@ export function TaskRelationshipsPanel({
   const { state: task } = useContext(TaskContext);
   const { data, isLoading } = useTaskRelationshipsQuery(task.ID);
   const createRelationship = useCreateTaskRelationshipMutation();
+  const { Project } = useContext(ProjectContext);
+  const { createLinkedTask } = useCreateLinkedTask();
 
   const [newRelState, setNewRelState] = useState<NewRelState>(
     initialLink ? { step: "task", ...initialLink } : null,
@@ -85,6 +89,19 @@ export function TaskRelationshipsPanel({
     setNewRelState(null);
   };
 
+  const handleCreateLinkedTask = (name: string) => {
+    if (!newRelState || newRelState.step !== "task") return;
+    const { typeId, direction } = newRelState;
+    createLinkedTask({
+      projectId: Project.ID,
+      name,
+      typeId,
+      direction,
+      taskIds: [task.ID],
+    });
+    setNewRelState(null);
+  };
+
   return (
     <div className={cn("flex flex-col gap-2 flex-1 min-h-0", className)}>
       <div className="flex gap-2 shrink-0">
@@ -106,6 +123,7 @@ export function TaskRelationshipsPanel({
             onOpenChange={(open) => { if (!open) setNewRelState(null); }}
             excludeTaskIds={newRelExcludeIds}
             onSelect={handleNewTaskSelect}
+            onCreate={handleCreateLinkedTask}
             trigger={
               <Button className="hover:cursor-pointer">
                 <PlusIcon />

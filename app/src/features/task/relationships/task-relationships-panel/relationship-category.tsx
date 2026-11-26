@@ -13,6 +13,8 @@ import { useCreateTaskRelationshipMutation } from "@/features/task/relationships
 import type { RelationshipSection } from "@/features/task/relationships/relationships-grouping";
 import type { TaskWithProject } from "@/types/types";
 import { TaskContext } from "@/contexts/task/TaskContext";
+import { ProjectContext } from "@/contexts/project/ProjectContext";
+import { useCreateLinkedTask } from "@/features/task/relationships/hooks/useCreateLinkedTask";
 
 export function RelationshipCategorySection({
   category,
@@ -22,6 +24,8 @@ export function RelationshipCategorySection({
   const [open, setOpen] = useState(false);
   const { state: currentTask } = useContext(TaskContext);
   const createRelationship = useCreateTaskRelationshipMutation();
+  const { Project } = useContext(ProjectContext);
+  const { createLinkedTask } = useCreateLinkedTask();
 
   const excludeTaskIds = useMemo(
     () =>
@@ -41,6 +45,15 @@ export function RelationshipCategorySection({
       typeId: category.type.ID,
     });
   };
+
+  const handleCreate = (name: string) =>
+    createLinkedTask({
+      projectId: Project.ID,
+      name,
+      typeId: category.type.ID,
+      direction: category.direction,
+      taskIds: [currentTask.ID],
+    });
 
   return (
     <div className="flex flex-col">
@@ -63,6 +76,7 @@ export function RelationshipCategorySection({
           onOpenChange={setOpen}
           excludeTaskIds={excludeTaskIds}
           onSelect={handleAdd}
+          onCreate={handleCreate}
           trigger={
             <Button
               variant="ghost"

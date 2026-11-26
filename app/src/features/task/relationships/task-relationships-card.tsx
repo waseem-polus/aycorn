@@ -16,6 +16,10 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
+  EnclosingTaskDrawerContext,
+  useEnclosingTaskDrawer,
+} from "@/features/task/task-drawer/enclosing-task-drawer-context";
+import {
   groupRelationshipsByType,
   toRelationshipSections,
   type RelationshipSection,
@@ -54,6 +58,16 @@ export function TaskRelationshipsCard({
   }
   const { state: task } = useContext(TaskContext);
   const { data, isError } = useTaskRelationshipsQuery(task.ID);
+
+  // The links drawer stacks on the task drawer, so "close the drawer I'm in"
+  // from inside it must close both.
+  const parentDrawer = useEnclosingTaskDrawer();
+  const enclosingDrawer = {
+    close: () => {
+      setOpen(false);
+      parentDrawer?.close();
+    },
+  };
 
   useEffect(() => {
     if (isError) toast.error("Failed to load linked tasks");
@@ -104,10 +118,12 @@ export function TaskRelationshipsCard({
             </Button>
         </div>
       </DrawerTrigger>
-      <TaskRelationshipsDrawer
-        key={requestCount}
-        initialLink={handledRequest}
-      />
+      <EnclosingTaskDrawerContext.Provider value={enclosingDrawer}>
+        <TaskRelationshipsDrawer
+          key={requestCount}
+          initialLink={handledRequest}
+        />
+      </EnclosingTaskDrawerContext.Provider>
     </Drawer>
   );
 }

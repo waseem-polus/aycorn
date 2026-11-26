@@ -48,6 +48,11 @@ const invalidateQueries = (projectId: number | null) => {
     queryKey: projectId === null ? ["projectDetails"] : ["projectDetails", projectId],
   });
   queryClient.invalidateQueries({ queryKey: ["upcomingTasks"] });
+  // Every task's link list embeds its linked tasks' name, stage, priority and
+  // type (and blocker counts / subtask progress derive from it), so an edit to
+  // any task can be stale in any other task's links. Only mounted lists refetch.
+  queryClient.invalidateQueries({ queryKey: ["taskRelationships"] });
+  queryClient.invalidateQueries({ queryKey: ["allTasksForRelationship"] });
 };
 
 // /upcoming caches a flat task list per filter combination. Patch every cached
