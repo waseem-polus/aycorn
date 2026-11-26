@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useContext } from "react";
 import { TaskContext } from "@/contexts/task/TaskContext";
-import { queryClient } from "@/main";
+import { queryClient } from "@/lib/query-client";
 
 type DeleteRelationshipInput = {
   relationshipId: number;

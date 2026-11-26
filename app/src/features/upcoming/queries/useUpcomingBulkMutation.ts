@@ -1,4 +1,4 @@
-import { queryClient } from "@/main";
+import { queryClient } from "@/lib/query-client";
 import type { BulkResult } from "@/types/types";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";

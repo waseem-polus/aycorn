@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { queryClient } from "@/main";
+import { queryClient } from "@/lib/query-client";
 import type { BulkResult, Stage, StageType } from "@/types/types";
 
 export function useStageMutation(workflowId: number) {

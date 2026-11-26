@@ -4,7 +4,8 @@ import { ThemeProvider } from "next-themes";
 import { routeTree } from "./routeTree.gen.ts";
 import "./index.css";
 import "katex/dist/katex.min.css";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/lib/query-client";
 
 const router = createRouter({
   routeTree,
@@ -17,8 +18,6 @@ declare module "@tanstack/react-router" {
     router: typeof router;
   }
 }
-
-export const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider attribute="class" defaultTheme="system" enableSystem>

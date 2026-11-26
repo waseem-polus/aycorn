@@ -116,6 +116,10 @@ export function CommandPalette({
   // replace it. Put the caret at the end instead.
   const handleOpenAutoFocus = (event: Event) => {
     event.preventDefault();
+    // Reopened before the last close finished, so its focus-return (which
+    // runs the chosen command) never fired. Drop that command rather than
+    // run it on the next, unrelated close.
+    pendingRun.current = null;
     const input = inputRef.current;
     if (!input) return;
     input.focus();
