@@ -118,6 +118,7 @@ type app struct {
 	viewRepo             *repos.ViewRepo
 	appSettingsRepo      *repos.AppSettingsRepo
 	usageRepo            *repos.UsageRepo
+	taskActivityRepo     *repos.TaskActivityRepo
 
 	projectService          *services.ProjectService
 	projectFolderService    *services.ProjectFolderService
@@ -132,6 +133,7 @@ type app struct {
 	viewService             *services.ViewService
 	appSettingsService      *services.AppSettingsService
 	usageService            *services.UsageService
+	taskActivityService     *services.TaskActivityService
 }
 
 func main() {
@@ -204,6 +206,7 @@ func main() {
 	viewRepo := &repos.ViewRepo{DB: db}
 	appSettingsRepo := &repos.AppSettingsRepo{DB: db}
 	usageRepo := &repos.UsageRepo{DB: db}
+	taskActivityRepo := &repos.TaskActivityRepo{DB: db}
 
 	viewService := &services.ViewService{ViewRepo: viewRepo}
 
@@ -246,6 +249,7 @@ func main() {
 	savedFilterService := &services.SavedFilterService{SavedFilterRepo: savedFilterRepo, ViewRepo: viewRepo}
 	appSettingsService := &services.AppSettingsService{SettingsRepo: appSettingsRepo}
 	usageService := &services.UsageService{UsageRepo: usageRepo}
+	taskActivityService := &services.TaskActivityService{ActivityRepo: taskActivityRepo}
 
 	app := app{
 		projectRepo:          projectRepo,
@@ -260,6 +264,7 @@ func main() {
 		viewRepo:             viewRepo,
 		appSettingsRepo:      appSettingsRepo,
 		usageRepo:            usageRepo,
+		taskActivityRepo:     taskActivityRepo,
 
 		projectService:          projectService,
 		projectFolderService:    projectFolderService,
@@ -274,6 +279,7 @@ func main() {
 		viewService:             viewService,
 		appSettingsService:      appSettingsService,
 		usageService:            usageService,
+		taskActivityService:     taskActivityService,
 	}
 
 	host := resolveHost()

@@ -64,7 +64,8 @@ func httpStatusForError(err error) int {
 		errors.Is(err, services.ErrInvalidFilterList),
 		errors.Is(err, services.ErrInvalidView),
 		errors.Is(err, services.ErrInvalidViewOrder),
-		errors.Is(err, services.ErrInvalidSettings):
+		errors.Is(err, services.ErrInvalidSettings),
+		errors.Is(err, services.ErrEmptyComment):
 		return http.StatusBadRequest
 	case errors.Is(err, services.ErrStageHasTasks),
 		errors.Is(err, services.ErrDestinationStageRequired):

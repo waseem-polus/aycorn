@@ -92,7 +92,11 @@ saved_filter_pin (filter→saved_filter CASCADE, view→board_view CASCADE, posi
 board_view (id, surface, project→project.id ON DELETE CASCADE, name, icon, color,
             type, groupBy, groupOptions JSON, source JSON, position,
             timeCreated, timeModified)
+task_activity (id, task→task.id ON DELETE CASCADE, kind, data JSON, body,
+               timeCreated, timeModified)
 ```
+
+`task_activity` is a task's timeline: comments (`kind = 'comment'`, text in `body`) and change events written by triggers (migration 00016). `kind` has no `CHECK`, so a new event kind needs no migration. Event `data` snapshots labels (stage/type/task/link names) at write time so old entries survive renames and deletes. Only comments are editable/deletable through the API (`/api/task-comment/{id}`); events are append-only.
 
 `board_view` is a user-defined view of a board (`surface` 'upcoming' or 'project'; VIEW is an SQL keyword, hence the name). `type` and `groupBy` deliberately have no `CHECK` — `viewService.go`'s `viewTypes` registry validates them, so a new layout or grouping needs no migration. `CreateProject` seeds every new project's default views (List, Board, Month, Week); a board's last view can't be deleted (409). `sort` is an ordered JSON array of `{property, direction}` rules, validated against `viewSortKeys` (no CHECK) and applied on the client within groups/columns. `source` and `saved_filter.definition` share the client's versioned filter-definition JSON (v3 = condition tree only); the server checks only the envelope. Saved filters are pinned per view (migration 00015); duplicating a view copies its pins, and `PUT /api/view/{id}/filters` replaces a view's pinned list in order. Task listings accept a repeated `conditions` param — one tree per view source / quick filter — each ANDed, with depth/node limits applied per tree.
 
@@ -109,6 +113,7 @@ Trigger-enforced invariants (don't reimplement these in app code — rely on the
 - `timePlannedEnd` must be set with, and on/after, `timePlannedStart` — trigger raises on violation.
 - A task's `timeCompleted` is auto-set when its stage becomes `done` and auto-cleared when it leaves a `done` stage. When seeding a `done`-stage task with an explicit historical `timeCompleted`, that value is preserved (the trigger only fires when `timeCompleted` is NULL on insert).
 - `task.stage` FK is `ON DELETE RESTRICT` — a stage with tasks pointing at it cannot be deleted.
+- **Activity events are trigger-recorded** (`taskActivity_*` triggers): task insert (`created`), changes to stage, priority, type, assignee, name, planned dates and checklist (`moved`), link insert/delete (`linkAdded`/`linkRemoved`, on both tasks), and a subtask entering a `done` stage (`subtaskClosed`, on its parents). This covers every write path, single and bulk — never insert events from Go. The body is deliberately untracked (interval autosave). A new tracked column = a new trigger guarded by `WHEN OLD.x IS NOT NEW.x`. When a task delete cascades to its links, the `linkRemoved` trigger's `EXISTS` guard skips the task being deleted; keep that guard in any trigger that can fire during a cascade.
 
 Migration notes:
 - `body` is a JSON array (Plate.js document format).

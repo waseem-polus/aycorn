@@ -40,6 +40,7 @@ export function TaskSidePanel({
   onShow,
   onChange,
   propertiesRef,
+  composerRef,
   linkRequest,
 }: {
   open: boolean;
@@ -49,6 +50,7 @@ export function TaskSidePanel({
   onShow: (tab: TaskPanelTab) => void;
   onChange: (task: Task) => void;
   propertiesRef: RefObject<HTMLElement | null>;
+  composerRef: RefObject<HTMLTextAreaElement | null>;
   /** Set to a new object to open the links list on the picker for that link. */
   linkRequest: NewLinkRequest | null;
 }) {
@@ -75,6 +77,8 @@ export function TaskSidePanel({
       onTabChange={onTabChange}
       onChange={onChange}
       propertiesRef={propertiesRef}
+      composerRef={composerRef}
+      taskId={task.ID}
       linkCount={linkCount}
       linkRequest={handledRequest}
       linkRequestKey={requestCount}
@@ -88,7 +92,7 @@ export function TaskSidePanel({
         <DrawerContent className="h-[85dvh] max-h-dvh">
           <DrawerTitle className="sr-only">Task details</DrawerTitle>
           <DrawerDescription className="sr-only">
-            Task properties and linked tasks
+            Task properties, activity and linked tasks
           </DrawerDescription>
           <div className="flex flex-col flex-1 min-h-0" data-vaul-no-drag>
             {tabs()}

@@ -12,6 +12,7 @@ import {
 } from "@/features/task/shared/shared-task-type";
 import type { Value } from "platejs";
 import { toast } from "sonner";
+import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
 
 const getSaveTaskQuery = (isNewTask: boolean) => {
   const method = isNewTask ? "POST" : "PUT";
@@ -53,6 +54,7 @@ const invalidateQueries = (projectId: number | null) => {
   // any task can be stale in any other task's links. Only mounted lists refetch.
   queryClient.invalidateQueries({ queryKey: ["taskRelationships"] });
   queryClient.invalidateQueries({ queryKey: ["allTasksForRelationship"] });
+  invalidateTaskActivity();
 };
 
 // /upcoming caches a flat task list per filter combination. Patch every cached

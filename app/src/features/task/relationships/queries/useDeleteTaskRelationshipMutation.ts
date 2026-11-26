@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { useContext } from "react";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { queryClient } from "@/lib/query-client";
+import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
 
 type DeleteRelationshipInput = {
   relationshipId: number;
@@ -22,6 +23,7 @@ export function useDeleteTaskRelationshipMutation() {
     onSuccess: (_data, input) => {
       queryClient.invalidateQueries({ queryKey: ["taskRelationships", task.ID] });
       queryClient.invalidateQueries({ queryKey: ["taskRelationships", input.otherTaskId] });
+      invalidateTaskActivity();
     },
     onError: (err) => toast.error(err.message || "Failed to remove relationship."),
   });

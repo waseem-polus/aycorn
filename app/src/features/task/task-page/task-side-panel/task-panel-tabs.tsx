@@ -6,6 +6,8 @@ import {
   TaskRelationshipsPanel,
   type NewLinkRequest,
 } from "@/features/task/relationships/task-relationships-panel";
+import { TaskActivity } from "@/features/task/activity/task-activity";
+import { CommentComposer } from "@/features/task/activity/task-activity/comment-composer";
 import { TaskLinkProgressCards } from "@/features/task/task-page/task-side-panel/task-link-progress-cards";
 import type { TaskPanelTab } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import type { Task } from "@/types/types";
@@ -15,6 +17,8 @@ export function TaskPanelTabs({
   onTabChange,
   onChange,
   propertiesRef,
+  composerRef,
+  taskId,
   linkCount,
   linkRequest,
   linkRequestKey,
@@ -24,6 +28,8 @@ export function TaskPanelTabs({
   onTabChange: (tab: TaskPanelTab) => void;
   onChange: (task: Task) => void;
   propertiesRef: RefObject<HTMLElement | null>;
+  composerRef: RefObject<HTMLTextAreaElement | null>;
+  taskId: number;
   linkCount: number;
   /** The pending "Add task link" request the links list opens on. */
   linkRequest: NewLinkRequest | null;
@@ -59,14 +65,24 @@ export function TaskPanelTabs({
       <TabsContent
         value="details"
         forceMount
-        className="data-[state=inactive]:hidden min-h-0 overflow-y-auto px-5 pt-2 pb-5"
+        className="data-[state=inactive]:hidden min-h-0 flex flex-col"
       >
-        <section ref={propertiesRef} className="flex flex-col gap-3">
-          <TaskPropertiesList onChange={onChange} />
-        </section>
-        <div className="mt-5">
-          <TaskLinkProgressCards onOpenLinks={() => onTabChange("links")} />
+        <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-5">
+          <section ref={propertiesRef} className="flex flex-col gap-3">
+            <TaskPropertiesList onChange={onChange} />
+          </section>
+          <div className="mt-5">
+            <TaskLinkProgressCards onOpenLinks={() => onTabChange("links")} />
+          </div>
+          <div className="mt-6 pt-5 border-t">
+            <TaskActivity key={taskId} taskId={taskId} />
+          </div>
         </div>
+        {taskId !== 0 && (
+          <div className="shrink-0 px-5 pt-2 pb-5">
+            <CommentComposer ref={composerRef} taskId={taskId} />
+          </div>
+        )}
       </TabsContent>
       <TabsContent
         value="links"

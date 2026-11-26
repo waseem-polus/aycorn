@@ -289,3 +289,16 @@ type UsageDay struct {
 	Created   int
 	Completed int
 }
+
+// TaskActivity is one entry on a task's timeline: a comment (Kind "comment",
+// text in Body) or a change event recorded by the task_activity triggers, whose
+// Data snapshots the labels involved at the time of the change.
+type TaskActivity struct {
+	ID           int
+	Task         int
+	Kind         string
+	Data         json.RawMessage
+	Body         string
+	TimeCreated  string
+	TimeModified string
+}

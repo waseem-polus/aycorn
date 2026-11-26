@@ -23,6 +23,7 @@ import { TaskPropertyChips } from "@/features/task/task-page/task-property-chips
 import { TaskSidePanel } from "@/features/task/task-page/task-side-panel";
 import { useTaskSidePanel } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import { useTaskSidePanelShortcut } from "@/features/task/task-page/hooks/useTaskSidePanelShortcut";
+import { useTaskCommentShortcut } from "@/features/task/activity/hooks/useTaskCommentShortcut";
 
 export function TaskPage({ projectId }: { projectId: number }) {
   const { state: task, setState: setTask } = useContext(TaskContext);
@@ -34,6 +35,7 @@ export function TaskPage({ projectId }: { projectId: number }) {
   const [editorReady, setEditorReady] = useState(false);
   const nameRef = useRef<EditableTaskNameHandle>(null);
   const propertiesRef = useRef<HTMLElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
 
   const { isPending, isFetching, data } = useProjectDetailsQuery(
     projectId,
@@ -98,6 +100,7 @@ export function TaskPage({ projectId }: { projectId: number }) {
     revealLinks: () => panel.show("links"),
   });
   useTaskSidePanelShortcut(panel);
+  useTaskCommentShortcut({ composerRef, reveal: () => panel.show("details") });
 
   const handleDelete = () => {
     const taskName = task.Name === "" ? "Untitled Task" : task.Name;
@@ -171,6 +174,7 @@ export function TaskPage({ projectId }: { projectId: number }) {
         onShow={panel.show}
         onChange={handleTaskChanges}
         propertiesRef={propertiesRef}
+        composerRef={composerRef}
         linkRequest={linkRequest}
       />
     </div>

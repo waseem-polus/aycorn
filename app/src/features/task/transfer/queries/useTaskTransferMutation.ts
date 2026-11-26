@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { BulkDuplicateResult, BulkResult } from "@/types/types";
+import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
 
 export type MoveTasksInput = {
   ids: number[];
@@ -36,6 +37,7 @@ export function useTaskTransferMutation() {
     queryClient.invalidateQueries({ queryKey: ["taskFacets"] });
     queryClient.invalidateQueries({ queryKey: ["projectChecklists"] });
     queryClient.invalidateQueries({ queryKey: ["allTasksForRelationship"] });
+    invalidateTaskActivity();
     for (const id of ids) {
       queryClient.invalidateQueries({ queryKey: ["task", id] });
       queryClient.invalidateQueries({ queryKey: ["taskRelationships", id] });

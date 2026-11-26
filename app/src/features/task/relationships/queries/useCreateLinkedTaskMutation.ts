@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryClient } from "@/lib/query-client";
 import type { BulkResult, ChecklistTask } from "@/types/types";
+import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
 
 export type CreateLinkedTaskInput = {
   projectId: number;
@@ -33,6 +34,7 @@ export function useCreateLinkedTaskMutation() {
       queryClient.invalidateQueries({ queryKey: ["projectDetails", input.projectId] });
       queryClient.invalidateQueries({ queryKey: ["upcomingTasks"] });
       queryClient.invalidateQueries({ queryKey: ["allTasksForRelationship"] });
+      invalidateTaskActivity();
     },
     onError: (err) => toast.error(err.message || "Failed to create linked task."),
   });

@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryClient } from "@/lib/query-client";
 import type { BulkResult } from "@/types/types";
+import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
 
 type BulkCreateRelationshipsInput = {
   typeId: number;
@@ -25,6 +26,7 @@ export function useBulkCreateTaskRelationshipsMutation() {
       for (const id of [...input.taskIds, input.targetTaskId]) {
         queryClient.invalidateQueries({ queryKey: ["taskRelationships", id] });
       }
+      invalidateTaskActivity();
     },
     onError: (err) => toast.error(err.message || "Failed to add relationships."),
   });
