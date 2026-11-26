@@ -5,10 +5,8 @@ import {
   stageBadgeClass,
   stageStrokeClass,
 } from "@/features/stage/stage-palette";
-import {
-  TaskRelationshipsDrawer,
-  type NewLinkRequest,
-} from "@/features/task/relationships/task-relationships-drawer";
+import { TaskRelationshipsDrawer } from "@/features/task/relationships/task-relationships-drawer";
+import type { NewLinkRequest } from "@/features/task/relationships/task-relationships-panel";
 import { useTaskRelationshipsQuery } from "@/features/task/relationships/queries/useTaskRelationshipsQuery";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { useIsMobile } from "@/hooks/useMobile";

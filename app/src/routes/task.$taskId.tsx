@@ -61,7 +61,7 @@ function RouteComponent() {
       <TaskProvider key={task.ProjectID} defaultState={task}>
         <Page>
           <TaskPageHeader projectId={task.ProjectID} />
-          <PageContent>
+          <PageContent flush>
             <TaskPage projectId={task.ProjectID} />
           </PageContent>
         </Page>

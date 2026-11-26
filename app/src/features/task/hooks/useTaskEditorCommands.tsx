@@ -33,7 +33,7 @@ import { useTaskTypesQuery } from "@/features/task-types/queries/useTaskTypesQue
 import type { EditableTaskNameHandle } from "@/features/task/header/editable-task-name";
 import TaskPriorityIcon from "@/features/task/properties/icons/TaskPriorityIcon";
 import { useTaskRelationshipTypesQuery } from "@/features/task/relationships/queries/useTaskRelationshipTypesQuery";
-import type { NewLinkRequest } from "@/features/task/relationships/task-relationships-drawer";
+import type { NewLinkRequest } from "@/features/task/relationships/task-relationships-panel";
 import { toTaskType } from "@/features/task/shared/shared-task-type";
 import { cn } from "@/lib/utils";
 import {
@@ -53,6 +53,13 @@ type Options = {
   propertiesRef: RefObject<HTMLElement | null>;
   propertiesOpen: boolean;
   setPropertiesOpen: (open: boolean) => void;
+  /** Lists "Show/Hide task properties". Off where the properties can't be collapsed on their own. */
+  propertiesToggle?: boolean;
+  /**
+   * Shows the links list so a link request can open on it. Defaults to opening
+   * the properties section, which holds the links card in the drawer.
+   */
+  revealLinks?: () => void;
   /** Only the drawer has a full page to open. */
   onOpenFullPage?: () => void;
   scope?: CommandScope;
@@ -82,6 +89,8 @@ export const useTaskEditorCommands = ({
   propertiesRef,
   propertiesOpen,
   setPropertiesOpen,
+  propertiesToggle = true,
+  revealLinks,
   onOpenFullPage,
   scope,
   enabled = true,
@@ -116,7 +125,8 @@ export const useTaskEditorCommands = ({
   };
 
   const requestLink = (link: NewLinkRequest) => {
-    if (!propertiesOpen) flushSync(() => setPropertiesOpen(true));
+    if (revealLinks) flushSync(revealLinks);
+    else if (!propertiesOpen) flushSync(() => setPropertiesOpen(true));
     // A new object each time: the card treats each one as a new request.
     setLinkRequest({ ...link });
   };
@@ -148,14 +158,20 @@ export const useTaskEditorCommands = ({
       keywords: ["description", "content", "editor", "write"],
       run: () => editorRef.current?.tf.focus({ edge: "endEditor" }),
     },
-    {
-      id: "task.properties.toggle",
-      title: propertiesOpen ? "Hide task properties" : "Show task properties",
-      group: "Task",
-      icon: propertiesOpen ? PanelTopCloseIcon : PanelTopOpenIcon,
-      keywords: ["collapse", "expand", "details"],
-      run: () => setPropertiesOpen(!propertiesOpen),
-    },
+    ...(propertiesToggle
+      ? [
+          {
+            id: "task.properties.toggle",
+            title: propertiesOpen
+              ? "Hide task properties"
+              : "Show task properties",
+            group: "Task",
+            icon: propertiesOpen ? PanelTopCloseIcon : PanelTopOpenIcon,
+            keywords: ["collapse", "expand", "details"],
+            run: () => setPropertiesOpen(!propertiesOpen),
+          },
+        ]
+      : []),
     {
       id: "task.priority.set",
       title: "Change task priority",
@@ -281,6 +297,18 @@ export const useTaskEditorCommands = ({
         })),
       ),
     },
+    ...(revealLinks
+      ? [
+          {
+            id: "task.links.show",
+            title: "Show task links",
+            group: "Task",
+            icon: LinkIcon,
+            keywords: ["relationships", "linked", "blockers", "subtasks"],
+            run: revealLinks,
+          },
+        ]
+      : []),
     ...(onOpenFullPage
       ? [
           {

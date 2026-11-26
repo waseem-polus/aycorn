@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import {
   HoverCard,
   HoverCardTrigger,
@@ -31,12 +32,24 @@ const BEHAVIOR_LABEL: Record<RelationshipBehavior, string> = {
 const headingFor = (type: TaskRelationshipType) =>
   type.IsSystem ? BEHAVIOR_LABEL[type.Behavior] : capitalize(type.FromName);
 
-export function TaskRelationshipBadges({ taskId }: { taskId: number }) {
+export function TaskRelationshipBadges({
+  taskId,
+  withSeparator = false,
+}: {
+  taskId: number;
+  /** Leads with a vertical separator, shown only when there are badges. */
+  withSeparator?: boolean;
+}) {
   const { data: relationships } = useTaskRelationshipsQuery(taskId);
   const groups = groupRelationshipsByType(relationships ?? []);
 
+  if (groups.length === 0) return null;
+
   return (
     <>
+      {withSeparator && (
+        <Separator orientation="vertical" className="h-4! sm:mx-2" />
+      )}
       {groups.map((group) => (
         <HoverCard key={group.key}>
           <HoverCardTrigger asChild>

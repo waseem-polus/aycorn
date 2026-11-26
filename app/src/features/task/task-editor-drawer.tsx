@@ -4,25 +4,19 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { SelectTaskStage } from "@/features/stage/select-task-stage";
-import { SelectTaskType } from "@/features/task/properties/select-task-type";
-import { SelectTaskPriority } from "@/features/task/properties/select-task-priority";
-import { DatePickerInput } from "@/components/DatePickerInput";
 import { useContext, useRef, useState } from "react";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import {
   EditableTaskName,
   type EditableTaskNameHandle,
 } from "@/features/task/header/editable-task-name";
-import { SelectChecklist } from "@/features/task/properties/select-checklist";
 import { useTaskMutation } from "@/queries/useTaskMutation";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import type { Task } from "@/types/types";
 import { useIsMobile } from "@/hooks/useMobile";
 import { RichEditor } from "@/features/editor/rich-editor";
 import { TaskEditorHeader } from "@/features/task/header/task-editor-header";
-import { TaskProperty } from "@/features/task/properties/task-property";
-import { TaskAssignee } from "@/features/task/properties/task-assignee";
+import { TaskPropertiesList } from "@/features/task/properties/task-properties-list";
 import type { Value } from "platejs";
 import type { PlateEditor } from "platejs/react";
 import { serializeMd } from "@platejs/markdown";
@@ -223,36 +217,12 @@ export default function TaskEditorDrawer({
                     }
                   />
 
-                  <Separator orientation="vertical" className="h-4! sm:mx-2" />
-
-                  <TaskRelationshipBadges taskId={task.ID} />
+                  <TaskRelationshipBadges taskId={task.ID} withSeparator />
                 </div>
               )}
               <CollapsibleContent className="border mx-3 sm:mx-6 pl-3 p-2 sm:p-5 rounded-lg overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up mb-2">
                 <section ref={propertiesRef} className="flex flex-col gap-2">
-                  <TaskProperty label="Priority" htmlFor="priority">
-                    <SelectTaskPriority onChange={handleTaskChanges} />
-                  </TaskProperty>
-
-                  <TaskProperty label="Type" htmlFor="type">
-                    <SelectTaskType onChange={handleTaskChanges} />
-                  </TaskProperty>
-
-                  <TaskProperty label="Stage" htmlFor="stage">
-                    <SelectTaskStage onChange={handleTaskChanges} />
-                  </TaskProperty>
-
-                  <TaskProperty label="Checklist" htmlFor="checklist">
-                    <SelectChecklist onChange={handleTaskChanges} />
-                  </TaskProperty>
-
-                  <TaskProperty label="Assignee" htmlFor="assignee">
-                    <TaskAssignee onChange={handleTaskChanges} />
-                  </TaskProperty>
-
-                  <TaskProperty label="Date" htmlFor="date">
-                    <DatePickerInput onChange={handleTaskChanges} />
-                  </TaskProperty>
+                  <TaskPropertiesList onChange={handleTaskChanges} />
 
                   <Separator orientation="horizontal" className="my-2" />
 

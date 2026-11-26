@@ -40,9 +40,12 @@ export function Page({ children }: { children: React.ReactNode }) {
 export function PageContent({
   children,
   fullWidth = false,
+  flush = false,
 }: {
   children: React.ReactNode;
   fullWidth?: boolean;
+  /** No padding, gap, or scrolling: the children lay out the whole area. */
+  flush?: boolean;
 }) {
   const selection = useSelection();
   const { SelectionArea } = selection;
@@ -51,8 +54,9 @@ export function PageContent({
   const inner = (
     <div
       className={cn(
-        "flex flex-col gap-4 p-3 sm:p-6 md:gap-6 flex-1 min-h-0 w-full overflow-y-auto",
-        fullWidth ? "" : "max-w-352",
+        "flex flex-col flex-1 min-h-0 w-full",
+        flush ? "" : "gap-4 p-3 sm:p-6 md:gap-6 overflow-y-auto",
+        fullWidth || flush ? "" : "max-w-352",
       )}
     >
       {children}

@@ -1,14 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ChevronDown, LandPlotIcon, User } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { PanelRightOpenIcon } from "lucide-react";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import {
@@ -16,14 +9,6 @@ import {
   type EditableTaskNameHandle,
 } from "@/features/task/header/editable-task-name";
 import { useTaskEditorCommands } from "@/features/task/hooks/useTaskEditorCommands";
-import { SelectChecklist } from "@/features/task/properties/select-checklist";
-import { SelectTaskStage } from "@/features/stage/select-task-stage";
-import { SelectTaskType } from "@/features/task/properties/select-task-type";
-import { SelectTaskPriority } from "@/features/task/properties/select-task-priority";
-import { TaskProperty } from "@/features/task/properties/task-property";
-import { TaskAssignee } from "@/features/task/properties/task-assignee";
-import RelativePlannedDateBadge from "@/features/task/properties/relative-planned-date-badge";
-import { DatePickerInput } from "@/components/DatePickerInput";
 import { RichEditor } from "@/features/editor/rich-editor";
 import { useProjectDetailsQuery } from "@/queries/useProjectDetailsQuery";
 import { useTaskMutation } from "@/queries/useTaskMutation";
@@ -34,24 +19,17 @@ import { serializeMd } from "@platejs/markdown";
 import { toast } from "sonner";
 import { extractPlainText } from "@/features/task/task-utils";
 import { TaskActionsMenu } from "@/features/task/header/task-actions-menu";
-import TaskTypeBadge from "../properties/task-type-badge";
-import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
-import { Separator } from "@/components/ui/separator";
-import { TaskRelationshipsCard } from "@/features/task/relationships/task-relationships-card";
-import { TaskRelationshipBadges } from "@/features/task/relationships/task-relationship-badges";
+import { TaskPropertyChips } from "@/features/task/task-page/task-property-chips";
+import { TaskSidePanel } from "@/features/task/task-page/task-side-panel";
+import { useTaskSidePanel } from "@/features/task/task-page/hooks/useTaskSidePanel";
+import { useTaskSidePanelShortcut } from "@/features/task/task-page/hooks/useTaskSidePanelShortcut";
 
 export function TaskPage({ projectId }: { projectId: number }) {
   const { state: task, setState: setTask } = useContext(TaskContext);
-  const {
-    SetProject,
-    SetWorkflow,
-    SetStages,
-    SetChecklists,
-    SetTasks,
-    Stages,
-  } = useContext(ProjectContext);
+  const { SetProject, SetWorkflow, SetStages, SetChecklists, SetTasks } =
+    useContext(ProjectContext);
   const { update, updateBody, deleteTask } = useTaskMutation(projectId);
-  const [propertiesOpen, setPropertiesOpen] = useState(true);
+  const panel = useTaskSidePanel();
   const editorRef = useRef<PlateEditor | null>(null);
   const [editorReady, setEditorReady] = useState(false);
   const nameRef = useRef<EditableTaskNameHandle>(null);
@@ -106,16 +84,20 @@ export function TaskPage({ projectId }: { projectId: number }) {
     toast("Copied as plain text");
   };
 
-  const stage = Stages.find((s) => s.ID === task.Stage);
-
+  // The properties live in the side panel's Details tab.
   const { linkRequest } = useTaskEditorCommands({
     onChange: handleTaskChanges,
     nameRef,
     editorRef,
     propertiesRef,
-    propertiesOpen,
-    setPropertiesOpen,
+    propertiesOpen: panel.open && panel.tab === "details",
+    setPropertiesOpen: (open) =>
+      open ? panel.show("details") : panel.setOpen(false),
+    // The side panel's own toggle replaces it.
+    propertiesToggle: false,
+    revealLinks: () => panel.show("links"),
   });
+  useTaskSidePanelShortcut(panel);
 
   const handleDelete = () => {
     const taskName = task.Name === "" ? "Untitled Task" : task.Name;
@@ -130,7 +112,7 @@ export function TaskPage({ projectId }: { projectId: number }) {
 
   if (isPending) {
     return (
-      <div className="flex flex-col gap-4 p-3 sm:p-6 max-w-4xl w-full">
+      <div className="flex flex-col gap-4 p-3 sm:p-6 max-w-4xl w-full mx-auto">
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-4 w-full" />
         <Skeleton className="h-4 w-full" />
@@ -140,101 +122,56 @@ export function TaskPage({ projectId }: { projectId: number }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 w-full">
-      <Collapsible open={propertiesOpen} onOpenChange={setPropertiesOpen}>
-        <div className="flex items-start gap-1">
-          <EditableTaskName ref={nameRef} onChange={handleTaskChanges} />
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="icon" className="shrink-0 self-start">
-              <ChevronDown
-                className={cn(
-                  "transition-transform duration-200",
-                  propertiesOpen && "rotate-180",
-                )}
-              />
+    <div className="flex flex-1 min-h-0 w-full">
+      <div className="flex-1 min-w-0 overflow-y-auto">
+        <div className="flex flex-col gap-2 w-full max-w-4xl mx-auto p-3 sm:p-6">
+          <div className="flex items-start gap-1">
+            <EditableTaskName ref={nameRef} onChange={handleTaskChanges} />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="shrink-0 self-start md:hidden"
+              aria-label="Show details"
+              onClick={() => panel.setOpen(true)}
+            >
+              <PanelRightOpenIcon />
             </Button>
-          </CollapsibleTrigger>
-          <TaskActionsMenu
-            task={task}
-            projectId={projectId}
-            onDelete={handleDelete}
-            onCopyAsMarkdown={handleCopyAsMarkdown}
-            onCopyAsPlainText={handleCopyAsPlainText}
-            isEditorReady={editorReady}
-            triggerClassName="shrink-0 self-start"
+            <TaskActionsMenu
+              task={task}
+              projectId={projectId}
+              onDelete={handleDelete}
+              onCopyAsMarkdown={handleCopyAsMarkdown}
+              onCopyAsPlainText={handleCopyAsPlainText}
+              isEditorReady={editorReady}
+              triggerClassName="shrink-0 self-start"
+            />
+          </div>
+
+          <TaskPropertyChips />
+
+          <RichEditor
+            key={task.ID}
+            onDebounceChange={handleEditorValueChange}
+            onEditorReady={(editor) => {
+              editorRef.current = editor;
+              setEditorReady(true);
+            }}
+            debounceDuration={250}
+            initialValue={task.Body && task.Body.length > 0 ? task.Body : []}
+            className="px-2"
           />
         </div>
+      </div>
 
-        {!propertiesOpen && (
-          <div className="flex flex-wrap items-center gap-1.5 pb-2">
-            <TaskTypeBadge type={task.Type} />
-            {stage && (
-              <WorkflowStageChip className="rounded-full" stage={stage} />
-            )}
-            <Badge variant="secondary">
-              <LandPlotIcon className="size-2" />
-              {task.ChecklistName}
-            </Badge>
-            <Badge
-              variant={task.Assignee !== "" ? "secondary" : "outline"}
-              className={task.Assignee !== "" ? "" : "text-muted-foreground"}
-            >
-              <User className="size-2" />
-              {task.Assignee !== "" ? task.Assignee : "—"}
-            </Badge>
-            <RelativePlannedDateBadge
-              start={task.TimePlannedStart}
-              end={task.TimePlannedEnd}
-              overdue={
-                task.TimePlannedStart !== null &&
-                new Date(task.TimePlannedEnd ?? task.TimePlannedStart) <
-                  new Date() &&
-                stage?.Type !== "done"
-              }
-            />
-            <Separator orientation="vertical" className="h-4! sm:mx-2" />
-            <TaskRelationshipBadges taskId={task.ID} />
-          </div>
-        )}
-
-        <CollapsibleContent className="border pl-3 p-2 sm:p-5 rounded-lg overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up my-2">
-          <section ref={propertiesRef} className="flex flex-col gap-2">
-            <TaskProperty label="Priority" htmlFor="priority">
-              <SelectTaskPriority onChange={handleTaskChanges} />
-            </TaskProperty>
-            <TaskProperty label="Type" htmlFor="type">
-              <SelectTaskType onChange={handleTaskChanges} />
-            </TaskProperty>
-            <TaskProperty label="Stage" htmlFor="stage">
-              <SelectTaskStage onChange={handleTaskChanges} />
-            </TaskProperty>
-            <TaskProperty label="Checklist" htmlFor="checklist">
-              <SelectChecklist onChange={handleTaskChanges} />
-            </TaskProperty>
-            <TaskProperty label="Assignee" htmlFor="assignee">
-              <TaskAssignee onChange={handleTaskChanges} />
-            </TaskProperty>
-            <TaskProperty label="Date" htmlFor="date">
-              <DatePickerInput onChange={handleTaskChanges} />
-            </TaskProperty>
-
-            <Separator orientation="horizontal" className="my-2" />
-
-            <TaskRelationshipsCard linkRequest={linkRequest} />
-          </section>
-        </CollapsibleContent>
-      </Collapsible>
-
-      <RichEditor
-        key={task.ID}
-        onDebounceChange={handleEditorValueChange}
-        onEditorReady={(editor) => {
-          editorRef.current = editor;
-          setEditorReady(true);
-        }}
-        debounceDuration={250}
-        initialValue={task.Body && task.Body.length > 0 ? task.Body : []}
-        className="px-2"
+      <TaskSidePanel
+        open={panel.open}
+        onOpenChange={panel.setOpen}
+        tab={panel.tab}
+        onTabChange={panel.setTab}
+        onShow={panel.show}
+        onChange={handleTaskChanges}
+        propertiesRef={propertiesRef}
+        linkRequest={linkRequest}
       />
     </div>
   );
