@@ -7,6 +7,7 @@ import {
   stageBadgeClass,
   stageStrokeClass,
 } from "@/features/stage/stage-palette";
+import { RelationshipStageTypeProgress } from "@/features/task/relationships/task-relationships-panel/relationship-stage-type-progress";
 import { RelationshipTaskRow } from "@/features/task/relationships/task-relationships-panel/relationship-task-row";
 import { SelectRelationshipTask } from "@/features/task/relationships/select-relationship-task";
 import { useCreateTaskRelationshipMutation } from "@/features/task/relationships/queries/useCreateTaskRelationshipMutation";
@@ -36,6 +37,10 @@ export function RelationshipCategorySection({
     [category.relationships, currentTask.ID],
   );
 
+  const doneCount = category.relationships.filter(
+    (rel) => rel.Other.Stage.Type === "done",
+  ).length;
+
   const handleAdd = (task: TaskWithProject) => {
     const fromTaskId = category.direction === "from" ? currentTask.ID : task.ID;
     const toTaskId = category.direction === "from" ? task.ID : currentTask.ID;
@@ -58,7 +63,7 @@ export function RelationshipCategorySection({
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-between gap-2 py-2">
-        <span className="flex items-center gap-2 min-w-0">
+        <span className="flex items-center gap-2 min-w-0 shrink-0">
           <Badge variant="outline" className={stageBadgeClass(category.type.Color)}>
             <DynamicIcon
               name={category.type.Icon as IconName}
@@ -67,10 +72,14 @@ export function RelationshipCategorySection({
             />
             {category.label}
           </Badge>
-          <span className="text-sm text-muted-foreground">
-            {category.relationships.length}
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {doneCount} of {category.relationships.length} done
           </span>
         </span>
+        <RelationshipStageTypeProgress
+          relationships={category.relationships}
+          className="flex-1 min-w-8 mx-1"
+        />
         <SelectRelationshipTask
           open={open}
           onOpenChange={setOpen}

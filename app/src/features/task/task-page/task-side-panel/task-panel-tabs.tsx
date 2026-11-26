@@ -6,6 +6,7 @@ import {
   TaskRelationshipsPanel,
   type NewLinkRequest,
 } from "@/features/task/relationships/task-relationships-panel";
+import { TaskLinkProgressCards } from "@/features/task/task-page/task-side-panel/task-link-progress-cards";
 import type { TaskPanelTab } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import type { Task } from "@/types/types";
 
@@ -63,6 +64,9 @@ export function TaskPanelTabs({
         <section ref={propertiesRef} className="flex flex-col gap-3">
           <TaskPropertiesList onChange={onChange} />
         </section>
+        <div className="mt-5">
+          <TaskLinkProgressCards onOpenLinks={() => onTabChange("links")} />
+        </div>
       </TabsContent>
       <TabsContent
         value="links"
