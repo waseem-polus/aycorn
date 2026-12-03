@@ -1,9 +1,11 @@
 import { useTaskRelationshipsQuery } from "@/features/task/relationships/queries/useTaskRelationshipsQuery";
-import type { RelationshipBehavior } from "@/types/types";
+import type { RelationshipBehavior, TaskRelationshipType } from "@/types/types";
 
 export type RelationshipProgress = {
   done: number;
   total: number;
+  /** The type that styles these links (its system type when present). */
+  type: TaskRelationshipType | undefined;
 };
 
 /**
@@ -22,5 +24,7 @@ export function useRelationshipProgress(
     (rel) => rel.Type.Behavior === behavior && rel.Direction === "to",
   );
   const done = related.filter((rel) => rel.Other.IsDone).length;
-  return { done, total: related.length };
+  const type =
+    related.find((rel) => rel.Type.IsSystem)?.Type ?? related[0]?.Type;
+  return { done, total: related.length, type };
 }

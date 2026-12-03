@@ -68,12 +68,13 @@ export function TaskPanelTabs({
         className="data-[state=inactive]:hidden min-h-0 flex flex-col"
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-5">
+          <TaskLinkProgressCards
+            className="mb-5"
+            onOpenLinks={() => onTabChange("links")}
+          />
           <section ref={propertiesRef} className="flex flex-col gap-3">
             <TaskPropertiesList onChange={onChange} />
           </section>
-          <div className="mt-5">
-            <TaskLinkProgressCards onOpenLinks={() => onTabChange("links")} />
-          </div>
           <div className="mt-6 pt-5 border-t">
             <TaskActivity key={taskId} taskId={taskId} />
           </div>

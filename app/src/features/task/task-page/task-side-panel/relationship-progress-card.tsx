@@ -1,35 +1,37 @@
-import type { LucideIcon } from "lucide-react";
+import { DynamicIcon, type IconName } from "lucide-react/dynamic";
+import { LinkIcon } from "lucide-react";
 import { SegmentedProgress } from "@/components/ui/segmented-progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import {
+  stageProgressClass,
+  stageStrokeClass,
+} from "@/features/stage/stage-palette";
 import type { RelationshipProgress } from "@/features/task/relationships/queries/useRelationshipProgress";
+import type { TaskRelationshipType } from "@/types/types";
+import { cn } from "@/lib/utils";
 
 /**
  * A compact status card: title, done/total and a progress bar for one kind
- * of linked task. Clicking it opens the links list.
+ * of linked task, accented with its relationship type's color and icon.
+ * Clicking it opens the links list.
  */
 export function RelationshipProgressCard({
   title,
-  icon: Icon,
+  type,
   progress,
   doneLabel,
   openLabel,
-  emptyLabel,
   onOpen,
 }: {
   title: string;
-  icon: LucideIcon;
-  progress: RelationshipProgress | undefined;
+  type: TaskRelationshipType;
+  progress: Pick<RelationshipProgress, "done" | "total">;
   /** Segment tooltip for done tasks, e.g. "Resolved". */
   doneLabel: string;
   /** Segment tooltip for open tasks, e.g. "Unresolved". */
   openLabel: string;
-  emptyLabel: string;
   onOpen: () => void;
 }) {
-  const pct =
-    progress && progress.total > 0
-      ? Math.round((progress.done / progress.total) * 100)
-      : 0;
+  const pct = Math.round((progress.done / progress.total) * 100);
 
   return (
     <button
@@ -38,44 +40,36 @@ export function RelationshipProgressCard({
       className="flex flex-col gap-2 rounded-lg border bg-background p-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer min-w-0"
     >
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className="size-3.5 shrink-0" />
+        <DynamicIcon
+          name={type.Icon as IconName}
+          className={cn("size-4", stageStrokeClass(type.Color))}
+          fallback={() => <LinkIcon className="size-4" />}
+        />
         <span>{title}</span>
-        {progress && progress.total > 0 && (
-          <span className="ml-auto tabular-nums">{pct}%</span>
-        )}
+        <span className="ml-auto tabular-nums">{pct}%</span>
       </span>
 
-      {!progress ? (
-        <>
-          <Skeleton className="h-5 w-12" />
-          <Skeleton className="h-2 w-full" />
-        </>
-      ) : progress.total === 0 ? (
-        <>
-          <span className="text-sm text-muted-foreground">{emptyLabel}</span>
-          <span className="h-2 w-full rounded-md bg-muted" />
-        </>
-      ) : (
-        <>
-          <span className="text-sm font-medium tabular-nums">
-            {progress.done}
-            <span className="text-muted-foreground font-normal">
-              {" "}
-              / {progress.total} {doneLabel.toLowerCase()}
-            </span>
-          </span>
-          <SegmentedProgress
-            segments={[
-              { count: progress.done, className: "bg-primary", label: doneLabel },
-              {
-                count: progress.total - progress.done,
-                className: "bg-primary-foreground dark:bg-accent",
-                label: openLabel,
-              },
-            ]}
-          />
-        </>
-      )}
+      <span className="text-sm font-medium tabular-nums">
+        {progress.done}
+        <span className="text-muted-foreground font-normal">
+          {" "}
+          / {progress.total} {doneLabel.toLowerCase()}
+        </span>
+      </span>
+      <SegmentedProgress
+        segments={[
+          {
+            count: progress.done,
+            className: stageProgressClass(type.Color),
+            label: doneLabel,
+          },
+          {
+            count: progress.total - progress.done,
+            className: "bg-muted",
+            label: openLabel,
+          },
+        ]}
+      />
     </button>
   );
 }

@@ -4,13 +4,16 @@ import { ActivityEventRow } from "@/features/task/activity/task-activity/activit
 import { CommentCard } from "@/features/task/activity/task-activity/comment-card";
 import { useTaskActivityQuery } from "@/features/task/activity/queries/useTaskActivityQuery";
 
-/** The task's timeline: change events and comments, oldest first. */
+/** The task's timeline: change events and comments, newest first. */
 export function TaskActivity({ taskId }: { taskId: number }) {
   const { data, isPending, isError } = useTaskActivityQuery(taskId);
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
 
-  // Bring a newly posted comment into view (the composer sits below the
-  // scrolling timeline). The first load keeps the panel scrolled to the top.
+  // The server sends the timeline oldest first.
+  const newestFirst = data ? [...data].reverse() : [];
+
+  // Bring a newly posted comment (the top of the list) into view: the composer
+  // sits below the scrolling timeline, so the list may be scrolled past it.
   const latestCommentId = data?.reduce(
     (latest, entry) => (entry.Kind === "comment" ? Math.max(latest, entry.ID) : latest),
     0,
@@ -21,7 +24,10 @@ export function TaskActivity({ taskId }: { taskId: number }) {
     const previous = seenCommentId.current;
     seenCommentId.current = latestCommentId;
     if (previous !== undefined && latestCommentId > previous) {
-      endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+      listRef.current?.firstElementChild?.scrollIntoView({
+        block: "nearest",
+        behavior: "smooth",
+      });
     }
   }, [latestCommentId]);
 
@@ -38,8 +44,8 @@ export function TaskActivity({ taskId }: { taskId: number }) {
       ) : isError ? (
         <p className="text-sm text-muted-foreground">Couldn't load activity.</p>
       ) : (
-        <ol className="flex flex-col">
-          {data.map((entry) =>
+        <ol ref={listRef} className="flex flex-col">
+          {newestFirst.map((entry) =>
             entry.Kind === "comment" ? (
               <CommentCard key={entry.ID} comment={entry} />
             ) : (
@@ -48,7 +54,6 @@ export function TaskActivity({ taskId }: { taskId: number }) {
           )}
         </ol>
       )}
-      <div ref={endRef} />
     </section>
   );
 }
