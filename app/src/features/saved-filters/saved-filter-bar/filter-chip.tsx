@@ -6,12 +6,11 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   PencilIcon,
-  PinOffIcon,
   SaveIcon,
   SavePlusIcon,
   SlidersHorizontalIcon,
-  Trash2Icon,
   Undo2Icon,
+  XIcon,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -59,7 +58,6 @@ type Props = {
   /** Makes this chip the toolbar's tab stop. */
   onFocus: () => void;
   onMove: (delta: -1 | 1) => void;
-  onDelete: () => void;
 };
 
 /**
@@ -82,7 +80,6 @@ export function FilterChip({
   chipRef,
   onFocus,
   onMove,
-  onDelete,
 }: Props) {
   const [name, setName] = useState(filter.Name);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -261,12 +258,8 @@ export function FilterChip({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => void api.unpin(filter.ID)}>
-                <PinOffIcon />
-                Unpin from view
-              </DropdownMenuItem>
-              <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-                <Trash2Icon />
-                Delete
+                <XIcon />
+                Remove
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -14,7 +14,6 @@ import {
   horizontalListSortingStrategy,
   SortableContext,
 } from "@dnd-kit/sortable";
-import { DeleteSavedFiltersDialog } from "@/features/saved-filters/delete-saved-filters-dialog";
 import type { BoardSavedFiltersAPI } from "@/features/saved-filters/hooks/useBoardSavedFilters";
 import { useSavedFilterShortcuts } from "@/features/saved-filters/hooks/useSavedFilterShortcuts";
 import { AddFilterPopover } from "@/features/saved-filters/saved-filter-bar/add-filter-popover";
@@ -22,7 +21,6 @@ import {
   FilterChip,
   type ChipEditing,
 } from "@/features/saved-filters/saved-filter-bar/filter-chip";
-import type { SavedFilter } from "@/features/saved-filters/saved-filter-types";
 import type { ConditionOptionSources } from "@/features/task-filters/conditions/condition-builder-context";
 import { useBoardToolbarRequest } from "@/features/views/board-toolbar/board-toolbar-requests";
 
@@ -39,7 +37,6 @@ type Props = {
  */
 export function SavedFilterBar({ api, sources }: Props) {
   const { pinned, savedFilters } = api;
-  const [deleting, setDeleting] = useState<SavedFilter | null>(null);
   // One editor open at a time, across the bar.
   const [editing, setEditing] = useState<{ id: number } & NonNullable<ChipEditing> | null>(null);
   const [renamingId, setRenamingId] = useState<number | null>(null);
@@ -153,7 +150,6 @@ export function SavedFilterBar({ api, sources }: Props) {
                 }}
                 onFocus={() => setFocusIndex(i)}
                 onMove={(delta) => move(filter.ID, delta)}
-                onDelete={() => setDeleting(filter)}
               />
             ))}
           </SortableContext>
@@ -164,14 +160,6 @@ export function SavedFilterBar({ api, sources }: Props) {
         onAdd={api.pin}
         onCreate={() => void createFilter()}
       />
-
-      {deleting && (
-        <DeleteSavedFiltersDialog
-          filters={[deleting]}
-          open
-          onOpenChange={(open) => !open && setDeleting(null)}
-        />
-      )}
     </div>
   );
 }
