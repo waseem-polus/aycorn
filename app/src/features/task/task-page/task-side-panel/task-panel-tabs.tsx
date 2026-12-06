@@ -1,6 +1,6 @@
-import type { ReactNode, RefObject } from "react";
+import type { RefObject } from "react";
 import { LinkIcon, SlidersHorizontalIcon } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskPropertiesList } from "@/features/task/properties/task-properties-list";
 import {
   TaskRelationshipsPanel,
@@ -9,58 +9,52 @@ import {
 import { TaskActivity } from "@/features/task/activity/task-activity";
 import { CommentComposer } from "@/features/task/activity/task-activity/comment-composer";
 import { TaskLinkProgressCards } from "@/features/task/task-page/task-side-panel/task-link-progress-cards";
-import type { TaskPanelTab } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import type { Task } from "@/types/types";
 
-export function TaskPanelTabs({
-  tab,
-  onTabChange,
+/**
+ * Horizontal tab list for the mobile sheet. The desktop panel uses the
+ * vertical icon rail (`TaskPanelRail`) instead. Must render inside `Tabs`.
+ */
+export function TaskPanelTabsList({ linkCount }: { linkCount: number }) {
+  return (
+    <TabsList className="w-full">
+      <TabsTrigger value="details">
+        <SlidersHorizontalIcon />
+        Details
+      </TabsTrigger>
+      <TabsTrigger value="links">
+        <LinkIcon />
+        Links
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {linkCount}
+        </span>
+      </TabsTrigger>
+    </TabsList>
+  );
+}
+
+/** The Details and Links tab bodies. Must render inside `Tabs`. */
+export function TaskPanelTabsContent({
+  onOpenLinks,
   onChange,
   propertiesRef,
   composerRef,
   taskId,
-  linkCount,
   linkRequest,
   linkRequestKey,
-  actions,
 }: {
-  tab: TaskPanelTab;
-  onTabChange: (tab: TaskPanelTab) => void;
+  onOpenLinks: () => void;
   onChange: (task: Task) => void;
   propertiesRef: RefObject<HTMLElement | null>;
   composerRef: RefObject<HTMLTextAreaElement | null>;
   taskId: number;
-  linkCount: number;
   /** The pending "Add task link" request the links list opens on. */
   linkRequest: NewLinkRequest | null;
   /** Remounts the links list per request; it reads the request on mount. */
   linkRequestKey: number;
-  /** Rendered next to the tab list (e.g. the collapse button). */
-  actions?: ReactNode;
 }) {
   return (
-    <Tabs
-      value={tab}
-      onValueChange={(value) => onTabChange(value as TaskPanelTab)}
-      className="flex-1 min-h-0 gap-0"
-    >
-      <div className="flex items-center gap-2 px-5 pt-4 pb-3 shrink-0">
-        <TabsList className="flex-1">
-          <TabsTrigger value="details">
-            <SlidersHorizontalIcon />
-            Details
-          </TabsTrigger>
-          <TabsTrigger value="links">
-            <LinkIcon />
-            Links
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {linkCount}
-            </span>
-          </TabsTrigger>
-        </TabsList>
-        {actions}
-      </div>
-
+    <>
       {/* Both stay mounted so switching tabs keeps the links search. */}
       <TabsContent
         value="details"
@@ -68,10 +62,7 @@ export function TaskPanelTabs({
         className="data-[state=inactive]:hidden min-h-0 flex flex-col"
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-5">
-          <TaskLinkProgressCards
-            className="mb-5"
-            onOpenLinks={() => onTabChange("links")}
-          />
+          <TaskLinkProgressCards className="mb-5" onOpenLinks={onOpenLinks} />
           <section ref={propertiesRef} className="flex flex-col gap-3">
             <TaskPropertiesList onChange={onChange} />
           </section>
@@ -95,6 +86,6 @@ export function TaskPanelTabs({
           initialLink={linkRequest}
         />
       </TabsContent>
-    </Tabs>
+    </>
   );
 }

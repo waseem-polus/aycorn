@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarIcon, ClockIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -42,6 +42,13 @@ type Props = {
   ) => void;
 };
 
+type Draft = {
+  from: string | null;
+  to: string | null;
+  hasFromTime: boolean;
+  hasToTime: boolean;
+};
+
 export function DateRangePicker({
   id,
   from,
@@ -55,65 +62,83 @@ export function DateRangePicker({
   const [open, setOpen] = useState(false);
   const { toFormatted, toFormattedTime } = useDateFormat();
 
-  const fromDate = from ? parseLocalDate(from) : undefined;
-  const toDate = to ? parseLocalDate(to) : undefined;
+  // Edits made while the popover is open go into a draft and are committed
+  // once, on close — so picking a range (two clicks) or nudging times doesn't
+  // fire a save (and an activity event) per intermediate value.
+  const [draft, setDraft] = useState<Draft>({
+    from: from ?? null,
+    to: to ?? null,
+    hasFromTime,
+    hasToTime,
+  });
 
-  const [localRange, setLocalRange] = useState<DateRange | undefined>(
-    fromDate || toDate ? { from: fromDate, to: toDate } : undefined,
-  );
+  // Follow outside changes (including the committed value coming back),
+  // adjusting state during render rather than in an effect. Not keyed on
+  // `open`, so closing doesn't briefly snap the label back to the old value
+  // while a server-confirmed save (bulk toolbars) is in flight.
+  const propsKey = `${from}|${to}|${hasFromTime}|${hasToTime}`;
+  const [syncedKey, setSyncedKey] = useState(propsKey);
+  if (propsKey !== syncedKey) {
+    setSyncedKey(propsKey);
+    setDraft({ from: from ?? null, to: to ?? null, hasFromTime, hasToTime });
+  }
 
-  useEffect(() => {
-    const newFrom = from ? parseLocalDate(from) : undefined;
-    const newTo = to ? parseLocalDate(to) : undefined;
-    setLocalRange(newFrom || newTo ? { from: newFrom, to: newTo } : undefined);
-  }, [from, to]);
-
-  const emit = (
-    newFrom: string | null,
-    newTo: string | null,
-    newHasFromTime = hasFromTime,
-    newHasToTime = hasToTime,
-  ) => {
-    onRangeChange(newFrom, newTo, newHasFromTime, newHasToTime);
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) return;
+    const changed =
+      draft.from !== (from ?? null) ||
+      draft.to !== (to ?? null) ||
+      draft.hasFromTime !== hasFromTime ||
+      draft.hasToTime !== hasToTime;
+    if (changed) {
+      onRangeChange(draft.from, draft.to, draft.hasFromTime, draft.hasToTime);
+    }
   };
 
-  const handleSelect = (selected: DateRange | undefined) => {
-    setLocalRange(selected);
+  const fromDate = draft.from ? parseLocalDate(draft.from) : undefined;
+  const toDate = draft.to ? parseLocalDate(draft.to) : undefined;
+  const localRange: DateRange | undefined =
+    fromDate || toDate ? { from: fromDate, to: toDate } : undefined;
 
+  const update = (patch: Partial<Draft>) =>
+    setDraft((d) => ({ ...d, ...patch }));
+
+  const handleSelect = (selected: DateRange | undefined) => {
     if (mode === "date") {
-      const newFrom = selected?.from ? toYMD(selected.from) : null;
-      const newTo = selected?.to ? toYMD(selected.to) : null;
-      emit(newFrom, newTo);
+      update({
+        from: selected?.from ? toYMD(selected.from) : null,
+        to: selected?.to ? toYMD(selected.to) : null,
+      });
       return;
     }
 
     // datetime mode: preserve existing times when switching dates
-    const existingTimeFrom = getTimeFromISO(from ?? null);
-    const existingTimeTo = getTimeFromISO(to ?? null);
-
-    const newFrom = selected?.from
-      ? setTimeOnDate(toApiDate(selected.from), existingTimeFrom)
-      : null;
-    const newTo = selected?.to
-      ? setTimeOnDate(toApiDate(selected.to), existingTimeTo)
-      : null;
-
-    const newHasToTime = selected?.to ? hasToTime : false;
-    emit(newFrom, newTo, hasFromTime, newHasToTime);
+    setDraft((d) => ({
+      ...d,
+      from: selected?.from
+        ? setTimeOnDate(toApiDate(selected.from), getTimeFromISO(d.from))
+        : null,
+      to: selected?.to
+        ? setTimeOnDate(toApiDate(selected.to), getTimeFromISO(d.to))
+        : null,
+      hasToTime: selected?.to ? d.hasToTime : false,
+    }));
   };
 
   const handleTimeChange = (type: "from" | "to", time: string) => {
-    const newFrom =
-      type === "from" ? setTimeOnDate(from ?? null, time) : (from ?? null);
-    const newTo =
-      type === "to" ? setTimeOnDate(to ?? null, time) : (to ?? null);
-    emit(newFrom, newTo);
+    setDraft((d) =>
+      type === "from"
+        ? { ...d, from: setTimeOnDate(d.from, time) }
+        : { ...d, to: setTimeOnDate(d.to, time) },
+    );
   };
 
+  // Clearing is a single deliberate action from the trigger, so it commits now.
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setLocalRange(undefined);
-    emit(null, null, false, false);
+    setDraft({ from: null, to: null, hasFromTime: false, hasToTime: false });
+    onRangeChange(null, null, false, false);
   };
 
   const label = (() => {
@@ -122,13 +147,13 @@ export function DateRangePicker({
       localRange.to && !isSameDay(localRange.from, localRange.to);
 
     const fromLabel =
-      mode === "datetime" && hasFromTime && from
-        ? `${toFormatted(localRange.from)} ${toFormattedTime(from)}`
+      mode === "datetime" && draft.hasFromTime && draft.from
+        ? `${toFormatted(localRange.from)} ${toFormattedTime(draft.from)}`
         : toFormatted(localRange.from);
 
     const toLabel = hasDifferentEnd
-      ? mode === "datetime" && hasToTime && to
-        ? `${toFormatted(localRange.to!)} ${toFormattedTime(to!)}`
+      ? mode === "datetime" && draft.hasToTime && draft.to
+        ? `${toFormatted(localRange.to!)} ${toFormattedTime(draft.to)}`
         : toFormatted(localRange.to!)
       : null;
 
@@ -141,7 +166,7 @@ export function DateRangePicker({
   })();
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
           id={id}
@@ -186,25 +211,26 @@ export function DateRangePicker({
               <InputGroupInput
                 className="w-full"
                 type="time"
-                disabled={!hasFromTime}
-                value={hasFromTime ? getTimeFromISO(from ?? null) : ""}
+                disabled={!draft.hasFromTime}
+                value={draft.hasFromTime ? getTimeFromISO(draft.from) : ""}
                 onChange={(e) => handleTimeChange("from", e.target.value)}
               />
               <div className="flex items-center pr-2">
                 <Switch
-                  checked={hasFromTime}
-                  onCheckedChange={(checked) => {
-                    const newFrom = checked
-                      ? (from ?? null)
-                      : clearTimeFromISO(from ?? null);
-                    emit(newFrom, to ?? null, checked, hasToTime);
-                  }}
+                  checked={draft.hasFromTime}
+                  onCheckedChange={(checked) =>
+                    setDraft((d) => ({
+                      ...d,
+                      from: checked ? d.from : clearTimeFromISO(d.from),
+                      hasFromTime: checked,
+                    }))
+                  }
                   className="hover:cursor-pointer"
                 />
               </div>
             </InputGroup>
 
-            {hasFromTime && (
+            {draft.hasFromTime && (
               <InputGroup>
                 <InputGroupAddon>
                   <ClockIcon />
@@ -212,20 +238,21 @@ export function DateRangePicker({
                 <InputGroupInput
                   className="w-full"
                   type="time"
-                  disabled={!hasToTime || !localRange?.to}
-                  value={hasToTime ? getTimeFromISO(to ?? null) : ""}
+                  disabled={!draft.hasToTime || !localRange?.to}
+                  value={draft.hasToTime ? getTimeFromISO(draft.to) : ""}
                   onChange={(e) => handleTimeChange("to", e.target.value)}
                 />
                 <div className="flex items-center pr-2">
                   <Switch
-                    checked={hasToTime}
+                    checked={draft.hasToTime}
                     disabled={!localRange?.to}
-                    onCheckedChange={(checked) => {
-                      const newTo = checked
-                        ? (to ?? null)
-                        : clearTimeFromISO(to ?? null);
-                      emit(from ?? null, newTo, hasFromTime, checked);
-                    }}
+                    onCheckedChange={(checked) =>
+                      setDraft((d) => ({
+                        ...d,
+                        to: checked ? d.to : clearTimeFromISO(d.to),
+                        hasToTime: checked,
+                      }))
+                    }
                     className="hover:cursor-pointer"
                   />
                 </div>
