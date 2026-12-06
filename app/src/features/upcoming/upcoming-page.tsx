@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   Page,
   PageContent,
@@ -21,10 +21,6 @@ import { GroupByDropdown } from "@/features/upcoming/upcoming-page/group-by-drop
 import { UpcomingListView } from "@/features/upcoming/upcoming-page/list-view";
 import { UpcomingCalendarView } from "@/features/upcoming/upcoming-page/calendar-view";
 import { calendarDateField } from "@/features/calendar/date-field";
-import {
-  UpcomingTaskScope,
-  UpcomingTaskScopeProvider,
-} from "@/features/upcoming/upcoming-page/upcoming-task-scope";
 import { CalendarProvider } from "@/features/calendar/contexts/calendar-context";
 import { CalendarHostProvider } from "@/features/calendar/contexts/calendar-host-context";
 import { DndProvider } from "@/features/calendar/contexts/dnd-context";
@@ -33,7 +29,7 @@ import { useAllProjectsQuery } from "@/queries/useAllProjectsQuery";
 import { useAllWorkflowsQuery } from "@/features/workflows/shared/queries/useAllWorkflowsQuery";
 import { useAllStagesQuery } from "@/features/stage/queries/useAllStagesQuery";
 import type { GroupingData } from "@/features/views/grouping/task-grouping";
-import type { Stage } from "@/types/types";
+import type { ChecklistTask, Stage } from "@/types/types";
 import { useBoardViews } from "@/features/views/hooks/useBoardViews";
 import { useViewSourceWire } from "@/features/views/hooks/useViewSourceWire";
 import { ViewTabs } from "@/features/views/view-tabs";
@@ -89,12 +85,15 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
     [tasks, search],
   );
 
-  const taskScopeLookup = useMemo(
-    () => ({
-      projectIdByTaskId: new Map(tasks.map((t) => [t.ID, t.ProjectID])),
-      projectById,
-    }),
-    [tasks, projectById],
+  // The board and calendar views pass tasks around as bare `ChecklistTask`s,
+  // so opening one in the drawer resolves its project through this map.
+  const projectIdByTaskId = useMemo(
+    () => new Map(tasks.map((t) => [t.ID, t.ProjectID])),
+    [tasks],
+  );
+  const projectIdOf = useCallback(
+    (task: ChecklistTask) => projectIdByTaskId.get(task.ID),
+    [projectIdByTaskId],
   );
 
   return (
@@ -107,12 +106,11 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
             description="Tasks across every project. Read, edit, and clear what's scheduled."
           />
 
-          <UpcomingTaskScopeProvider lookup={taskScopeLookup}>
             <CalendarProvider events={[]} users={[]} view="month">
               <CalendarHostProvider
                 projectId={null}
                 dateField={calendarDateField(activeView?.GroupBy ?? null)}
-                TaskScope={UpcomingTaskScope}
+                projectIdOf={projectIdOf}
               >
                 <DndProvider>
                   <div className="flex flex-col gap-4 flex-1 min-h-0">
@@ -189,7 +187,6 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                 </DndProvider>
               </CalendarHostProvider>
             </CalendarProvider>
-          </UpcomingTaskScopeProvider>
 
           {/* Bulk actions toolbar — must be inside PageContent to access SelectionContext */}
           <UpcomingBulkActionsToolbar tasks={tasks} />

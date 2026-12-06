@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { type ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import {
   Modal,
   ModalContent,
@@ -14,9 +14,9 @@ import type { ChecklistTask } from "@/types/types";
 import { getTaskColor, getTaskStartDate } from "@/features/calendar/interfaces";
 import { stageCalendarCellClass } from "@/features/stage/stage-palette";
 import { EventBullet } from "@/features/calendar/views/monthView";
-import { TaskProvider } from "@/contexts/task/TaskProvider";
-import TaskEditorDrawer from "@/features/task/task-editor-drawer";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
+import { useTaskDrawer } from "@/features/task/task-drawer/task-drawer-context";
+import { ProjectContext } from "@/contexts/project/ProjectContext";
 
 interface EventListDialogProps {
   date: Date;
@@ -35,7 +35,14 @@ export function EventListDialog({
   const cellEvents = tasks;
   const hiddenEventsCount = Math.max(cellEvents.length - maxVisibleEvents, 0);
   const { badgeVariant, use24HourFormat } = useCalendar();
-  const { dateField } = useCalendarHost();
+  const { dateField, projectIdOf } = useCalendarHost();
+  const { openTask } = useTaskDrawer();
+  const { Project } = useContext(ProjectContext);
+
+  const handleOpenTask = (task: ChecklistTask) => {
+    const projectId = projectIdOf?.(task) ?? Project.ID;
+    openTask(task.ID, { ...task, ProjectID: projectId });
+  };
 
   const defaultTrigger = (
     <span className="cursor-pointer">
@@ -67,25 +74,29 @@ export function EventListDialog({
         <div className="max-h-[60vh] overflow-y-auto space-y-2">
           {cellEvents.length > 0 ? (
             cellEvents.map((task) => (
-              <TaskProvider defaultState={task} key={task.ID}>
-                <TaskEditorDrawer>
-                  <div
-                    className={cn(
-                      "flex items-center gap-2 p-2 border rounded-md hover:bg-muted cursor-pointer",
-                      badgeVariant === "colored" &&
-                        cn("text-white", stageCalendarCellClass(getTaskColor(task))),
+              <div
+                key={task.ID}
+                onClick={() => handleOpenTask(task)}
+                className={cn(
+                  "flex items-center gap-2 p-2 border rounded-md hover:bg-muted cursor-pointer",
+                  badgeVariant === "colored" &&
+                    cn(
+                      "text-white",
+                      stageCalendarCellClass(getTaskColor(task)),
+                    ),
+                )}
+              >
+                <EventBullet color={getTaskColor(task)} />
+                <div className="flex justify-between items-center w-full">
+                  <p className="text-sm font-medium">{task.Name}</p>
+                  <p className="text-xs">
+                    {formatTime(
+                      getTaskStartDate(task, dateField),
+                      use24HourFormat,
                     )}
-                  >
-                    <EventBullet color={getTaskColor(task)} />
-                    <div className="flex justify-between items-center w-full">
-                      <p className="text-sm font-medium">{task.Name}</p>
-                      <p className="text-xs">
-                        {formatTime(getTaskStartDate(task, dateField), use24HourFormat)}
-                      </p>
-                    </div>
-                  </div>
-                </TaskEditorDrawer>
-              </TaskProvider>
+                  </p>
+                </div>
+              </div>
             ))
           ) : (
             <p className="text-sm text-muted-foreground">

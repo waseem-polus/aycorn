@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useMemo,
-  type ComponentType,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
   isReschedulable,
   type CalendarDateField,
@@ -52,16 +46,11 @@ export type CalendarHost = {
   onCreateDrawerOpenChange?: (open: boolean) => void;
 
   /**
-   * Wraps a task's editor subtree so cross-project surfaces can supply the
-   * per-task `ProjectContext` the editor drawer reads. Defaults to rendering
-   * children unchanged, which is what the project page wants — its provider is
-   * already ambient.
+   * Resolves the project a task belongs to, for opening it in the task drawer.
+   * Cross-project surfaces (/upcoming) supply it; omitted on the project page,
+   * where the ambient `ProjectContext` already names the project.
    */
-  TaskScope?: ComponentType<{
-    task: ChecklistTask;
-    open: boolean;
-    children: ReactNode;
-  }>;
+  projectIdOf?: (task: ChecklistTask) => number | undefined;
 };
 
 /** The host as calendar components read it, with the date field resolved. */
@@ -86,7 +75,7 @@ export function CalendarHostProvider({
   renderDayCreate,
   renderSlotCreate,
   onCreateDrawerOpenChange,
-  TaskScope,
+  projectIdOf,
 }: CalendarHost & { children: ReactNode }) {
   const host = useMemo(
     () => ({
@@ -96,7 +85,7 @@ export function CalendarHostProvider({
       renderDayCreate,
       renderSlotCreate,
       onCreateDrawerOpenChange,
-      TaskScope,
+      projectIdOf,
     }),
     [
       projectId,
@@ -104,7 +93,7 @@ export function CalendarHostProvider({
       renderDayCreate,
       renderSlotCreate,
       onCreateDrawerOpenChange,
-      TaskScope,
+      projectIdOf,
     ],
   );
   return (
@@ -118,7 +107,3 @@ export function useCalendarHost() {
   return useContext(CalendarHostContext);
 }
 
-/** Default `TaskScope` — the project page needs no extra wrapping. */
-export function PassthroughTaskScope({ children }: { children: ReactNode }) {
-  return <>{children}</>;
-}

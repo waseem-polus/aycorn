@@ -1,7 +1,7 @@
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 import { differenceInMinutes, parseISO } from "date-fns";
-import { useState, type HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 import { useCalendar } from "@/features/calendar/contexts/calendar-context";
 import { DraggableEvent } from "@/features/calendar/dragAndDrop/draggable-event";
@@ -13,12 +13,8 @@ import {
   getTaskColor,
 } from "@/features/calendar/interfaces";
 import type { ChecklistTask } from "@/types/types";
-import { TaskProvider } from "@/contexts/task/TaskProvider";
-import TaskEditorDrawer from "@/features/task/task-editor-drawer";
-import {
-  PassthroughTaskScope,
-  useCalendarHost,
-} from "@/features/calendar/contexts/calendar-host-context";
+import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
+import { useOpenTaskDrawer } from "@/features/task/task-drawer/useOpenTaskDrawer";
 
 const calendarWeekEventCardVariants = cva(
   "flex select-none flex-col gap-0.5 truncate whitespace-nowrap rounded-md border px-2 py-1.5 text-xs focus-visible:outline-offset-2",
@@ -65,12 +61,8 @@ interface IProps
 
 export function EventBlock({ event, className }: IProps) {
   const { badgeVariant, use24HourFormat } = useCalendar();
-  const {
-    TaskScope = PassthroughTaskScope,
-    dateField,
-    reschedulable,
-  } = useCalendarHost();
-  const [open, setOpen] = useState(false);
+  const { dateField, reschedulable } = useCalendarHost();
+  const openTask = useOpenTaskDrawer(event);
 
   const start = parseISO(getTaskStartDate(event, dateField));
   const end = parseISO(getTaskEndDate(event, dateField));
@@ -89,41 +81,36 @@ export function EventBlock({ event, className }: IProps) {
 
   const card = (
     <DraggableEvent event={event}>
-      <TaskScope task={event} open={open}>
-        <TaskProvider defaultState={event}>
-          <TaskEditorDrawer onOpenChange={setOpen}>
-            <button
-              type="button"
-              className={calendarWeekEventCardClasses}
-              style={{ height: `${heightInPixels}px` }}
+      <button
+        type="button"
+        onClick={openTask}
+        className={calendarWeekEventCardClasses}
+        style={{ height: `${heightInPixels}px` }}
+      >
+        <div className="flex items-center gap-1.5 truncate">
+          {badgeVariant === "dot" && (
+            <svg
+              width="8"
+              height="8"
+              viewBox="0 0 8 8"
+              xmlns="http://www.w3.org/2000/svg"
+              className="shrink-0"
+              aria-hidden="true"
             >
-              <div className="flex items-center gap-1.5 truncate">
-                {badgeVariant === "dot" && (
-                  <svg
-                    width="8"
-                    height="8"
-                    viewBox="0 0 8 8"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="shrink-0"
-                    aria-hidden="true"
-                  >
-                    <circle cx="4" cy="4" r="4" />
-                  </svg>
-                )}
+              <circle cx="4" cy="4" r="4" />
+            </svg>
+          )}
 
-                <p className="truncate font-semibold">{event.Name}</p>
-              </div>
+          <p className="truncate font-semibold">{event.Name}</p>
+        </div>
 
-              {durationInMinutes > 25 && (
-                <p>
-                  {formatTime(start, use24HourFormat)}
-                  {reschedulable && ` - ${formatTime(end, use24HourFormat)}`}
-                </p>
-              )}
-            </button>
-          </TaskEditorDrawer>
-        </TaskProvider>
-      </TaskScope>
+        {durationInMinutes > 25 && (
+          <p>
+            {formatTime(start, use24HourFormat)}
+            {reschedulable && ` - ${formatTime(end, use24HourFormat)}`}
+          </p>
+        )}
+      </button>
     </DraggableEvent>
   );
 

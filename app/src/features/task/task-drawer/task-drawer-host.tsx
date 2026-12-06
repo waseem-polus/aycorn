@@ -11,12 +11,21 @@ import type { TaskWithProject } from "@/types/types";
  * Loads a task and its project, then shows it in a `TaskEditorDrawer` that
  * starts open. Mounted fresh per request by `TaskDrawerProvider`.
  */
-export function TaskDrawerHost({ taskId }: { taskId: number }) {
-  const { data: task, isFetching } = useTaskQuery(taskId);
+export function TaskDrawerHost({
+  taskId,
+  seed,
+}: {
+  taskId: number;
+  /** The caller's copy of the task — what the user just clicked, so fresh. */
+  seed?: TaskWithProject;
+}) {
+  // A seeded request never needs the fetch.
+  const { data, isFetching } = useTaskQuery(seed ? 0 : taskId);
+  const task = seed ?? data;
 
   // TaskProvider seeds once, so wait out a refetch rather than seeding it with
   // a stale cached copy.
-  if (!task || isFetching) return null;
+  if (!task || (!seed && isFetching)) return null;
 
   return (
     <ProjectProvider>

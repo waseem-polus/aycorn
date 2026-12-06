@@ -133,7 +133,7 @@ export default function TaskEditorDrawer({
 
   const enclosingDrawer = { close: () => handleOpenChange(false) };
 
-  // Every card has a closed drawer, so only the open one registers.
+  // Create drawers stay mounted while closed, so only the open one registers.
   const { linkRequest } = useTaskEditorCommands({
     onChange: handleTaskChanges,
     nameRef,
