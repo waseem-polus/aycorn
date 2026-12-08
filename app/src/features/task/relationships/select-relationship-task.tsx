@@ -20,7 +20,7 @@ import { useAllStagesQuery } from "@/features/stage/queries/useAllStagesQuery";
 import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
 import type { Project, Stage, TaskWithProject } from "@/types/types";
 import TaskPriorityIcon from "../properties/icons/TaskPriorityIcon";
-import TaskTypeBadge from "../properties/task-type-badge";
+import TaskTypeIcon from "../properties/task-type-icon";
 
 type Props = {
   open: boolean;
@@ -140,18 +140,17 @@ export function SelectRelationshipTask({
                                 onSelect={() => handleSelect(task)}
                                 className="flex flex-row gap-3 py-2 items-center"
                             >
-                                <TaskPriorityIcon variant={task.Priority}  />
+                                <TaskTypeIcon type={task.Type} />
 
                                 <span className="flex-1 truncate text-sm">
                                     {task.Name || "Untitled Task"}
                                 </span>
 
-                                <span className="flex gap-2">
-                                    {stage && (
-                                        <WorkflowStageChip stage={stage} className="shrink-0 text-xs" />
-                                    )}
-                                    <TaskTypeBadge type={task.Type} />
-                                </span>
+                                {stage && (
+                                    <WorkflowStageChip stage={stage} className="shrink-0 text-xs" />
+                                )}
+
+                                <TaskPriorityIcon variant={task.Priority} className="shrink-0" />
                             </CommandItem>
                         );
                       })}

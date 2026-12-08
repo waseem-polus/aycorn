@@ -69,6 +69,7 @@ func (app *app) routes() http.Handler {
 	mux.HandleFunc("POST /api/task-relationship", app.createTaskRelationship)
 	mux.HandleFunc("POST /api/task-relationship/bulk", app.bulkCreateTaskRelationships)
 	mux.HandleFunc("POST /api/task-relationship/bulk/new-task", app.createLinkedTask)
+	mux.HandleFunc("PUT /api/task-relationship/{id}", app.putTaskRelationship)
 	mux.HandleFunc("DELETE /api/task-relationship/{id}", app.deleteTaskRelationship)
 
 	mux.HandleFunc("GET /api/filter", app.getAllSavedFilters)

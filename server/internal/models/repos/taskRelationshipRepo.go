@@ -342,6 +342,44 @@ func (repo *TaskRelationshipRepo) Delete(id int) error {
 	return nil
 }
 
+// Replace swaps relationship id for a new (fromTask, toTask, relationshipType)
+// row in one transaction. It deletes and re-inserts rather than updating in
+// place so the linkRemoved/linkAdded activity triggers record the change on
+// both tasks. Returns the new row's id; sql.ErrNoRows if id doesn't exist.
+func (repo *TaskRelationshipRepo) Replace(id, fromTaskID, toTaskID, typeID int) (int64, error) {
+	tx, err := repo.DB.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+
+	res, err := tx.Exec(`DELETE FROM task_relationship WHERE id = ?`, id)
+	if err != nil {
+		return 0, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, err
+	}
+	if n == 0 {
+		return 0, sql.ErrNoRows
+	}
+
+	var newID int64
+	err = tx.QueryRow(
+		`INSERT INTO task_relationship (fromTask, toTask, relationshipType) VALUES (?, ?, ?) RETURNING id`,
+		fromTaskID, toTaskID, typeID,
+	).Scan(&newID)
+	if err != nil {
+		return 0, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return newID, nil
+}
+
 // CreateTaskWithRelationships inserts a new task into projectID's default
 // checklist and its workflow's open stage, then links it to every task in
 // linkedTaskIDs with typeID, all in one transaction — so a failed link never

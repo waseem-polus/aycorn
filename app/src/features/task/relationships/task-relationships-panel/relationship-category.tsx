@@ -7,7 +7,7 @@ import {
   stageBadgeClass,
   stageStrokeClass,
 } from "@/features/stage/stage-palette";
-import { RelationshipStageTypeProgress } from "@/features/task/relationships/task-relationships-panel/relationship-stage-type-progress";
+import { RelationshipDoneProgress } from "@/features/task/relationships/task-relationships-panel/relationship-done-progress";
 import { RelationshipTaskRow } from "@/features/task/relationships/task-relationships-panel/relationship-task-row";
 import { SelectRelationshipTask } from "@/features/task/relationships/select-relationship-task";
 import { useCreateTaskRelationshipMutation } from "@/features/task/relationships/queries/useCreateTaskRelationshipMutation";
@@ -64,7 +64,10 @@ export function RelationshipCategorySection({
     <div className="flex flex-col">
       <div className="flex items-center justify-between gap-2 py-2">
         <span className="flex items-center gap-2 min-w-0 shrink-0">
-          <Badge variant="outline" className={stageBadgeClass(category.type.Color)}>
+          <Badge
+            variant="outline"
+            className={stageBadgeClass(category.type.Color)}
+          >
             <DynamicIcon
               name={category.type.Icon as IconName}
               className={stageStrokeClass(category.type.Color)}
@@ -76,7 +79,7 @@ export function RelationshipCategorySection({
             {doneCount} of {category.relationships.length} done
           </span>
         </span>
-        <RelationshipStageTypeProgress
+        <RelationshipDoneProgress
           relationships={category.relationships}
           className="flex-1 min-w-8 mx-1"
         />
@@ -89,23 +92,18 @@ export function RelationshipCategorySection({
           trigger={
             <Button
               variant="ghost"
-              size="sm"
+              size="icon-sm"
               className="text-muted-foreground hover:cursor-pointer"
               onClick={() => setOpen(true)}
             >
               <PlusIcon />
-              Add
             </Button>
           }
         />
       </div>
       <div className="rounded-lg border border-border overflow-hidden">
         {category.relationships.map((rel) => (
-          <RelationshipTaskRow
-            key={rel.ID}
-            task={rel.Other}
-            relationshipId={rel.ID}
-          />
+          <RelationshipTaskRow key={rel.ID} relationship={rel} />
         ))}
       </div>
     </div>

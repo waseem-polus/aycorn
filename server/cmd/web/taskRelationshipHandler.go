@@ -252,6 +252,32 @@ func (app *app) createTaskRelationship(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 }
 
+// putTaskRelationship changes a link's type and/or direction. The body names
+// the link's tasks and type as they should be afterwards.
+func (app *app) putTaskRelationship(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	var body createRelationshipBody
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	newID, err := app.taskRelationshipService.ChangeRelationship(id, body.FromTaskID, body.ToTaskID, body.TypeID)
+	if err != nil {
+		respondErr(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]int64{"id": newID})
+}
+
 type bulkCreateRelationshipBody struct {
 	TypeID       int    `json:"typeId"`
 	Direction    string `json:"direction"`

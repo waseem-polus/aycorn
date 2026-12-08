@@ -128,6 +128,17 @@ func (s *TaskRelationshipService) CreateRelationship(fromTaskID, toTaskID, typeI
 	return err
 }
 
+// ChangeRelationship re-points an existing link at a new type and/or
+// direction. Changing it to one that already exists between the same tasks is
+// a duplicate, same as creating it.
+func (s *TaskRelationshipService) ChangeRelationship(id, fromTaskID, toTaskID, typeID int) (int64, error) {
+	newID, err := s.TaskRelationshipRepo.Replace(id, fromTaskID, toTaskID, typeID)
+	if err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed") {
+		return 0, ErrDuplicateRelationship
+	}
+	return newID, err
+}
+
 // BulkCreateRelationships links every task in taskIDs to targetTaskID, using
 // direction to decide which side each selected task lands on (mirrors the
 // single-create fromTaskId/toTaskId resolution used by the relationships
