@@ -26,8 +26,8 @@ import { RailLinkProgressButton } from "@/features/task/task-page/task-side-pane
 /**
  * The side panel's icon rail, always visible on desktop: the expand/collapse
  * toggle, then one vertical tab per panel tab. Clicking a tab opens the panel
- * on it. While collapsed it also shows blocker and subtask progress (the
- * Details tab shows them as cards when open). Must render inside `Tabs`.
+ * on it, followed by blocker and subtask progress when the task has any.
+ * Must render inside `Tabs`.
  */
 export function TaskPanelRail({
   open,
@@ -76,19 +76,21 @@ export function TaskPanelRail({
         </RailTab>
       </TabsList>
 
-      {!open && blockers?.type && blockers.total > 0 && (
+      {blockers?.type && blockers.total > 0 && (
         <RailLinkProgressButton
           title="Blockers"
-          doneLabel="resolved"
+          doneLabel="Resolved"
+          openLabel="Unresolved"
           type={blockers.type}
           progress={blockers}
           onOpen={() => onShow("links")}
         />
       )}
-      {!open && subtasks?.type && subtasks.total > 0 && (
+      {subtasks?.type && subtasks.total > 0 && (
         <RailLinkProgressButton
           title="Subtasks"
-          doneLabel="done"
+          doneLabel="Done"
+          openLabel="Open"
           type={subtasks.type}
           progress={subtasks}
           onOpen={() => onShow("links")}
