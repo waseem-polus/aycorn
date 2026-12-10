@@ -10,8 +10,8 @@ import {
 import { ListViewTaskName } from "@/components/project/views/listView/list-view/list-view-task-name";
 import { ChevronRightIcon, LandPlot, User } from "lucide-react";
 import { useOpenTaskDrawer } from "@/features/task/task-drawer/useOpenTaskDrawer";
-import { StageIcon } from "@/features/stage/stage-visual";
-import TaskTypeBadge from "@/features/task/properties/task-type-badge";
+import TaskTypeIcon from "@/features/task/properties/task-type-icon";
+import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
 import { TaskProvider } from "@/contexts/task/TaskProvider";
 import TaskPriorityIcon from "@/features/task/properties/icons/TaskPriorityIcon";
 import { TaskPlannedDates } from "@/features/task/properties/task-planned-dates";
@@ -49,7 +49,7 @@ export function ListViewRow({
           className={cn("px-0 sm:px-4", itemClassName, selectedItemClasses())}
         >
           <ItemMedia className="flex flex-col">
-            <StageIcon stage={stage} />
+            <TaskTypeIcon type={task.Type} />
             <TaskPriorityIcon variant={task.Priority} />
           </ItemMedia>
           <ItemContent className="flex-1 min-w-0 overflow-visible">
@@ -57,7 +57,9 @@ export function ListViewRow({
 
             <ItemDescription className="line-clamp-none">
               <span className="w-full h-fit flex flex-wrap gap-2">
-                <TaskTypeBadge className="flex sm:hidden" type={task.Type} />
+                {stage && (
+                  <WorkflowStageChip stage={stage} className="flex sm:hidden" />
+                )}
 
                 <Badge
                   variant={task.Assignee !== "" ? "secondary" : "outline"}
@@ -105,7 +107,7 @@ export function ListViewRow({
                   className="min-w-3xs"
                 />
               )}
-              <TaskTypeBadge type={task.Type} />
+              {stage && <WorkflowStageChip stage={stage} />}
               {showChecklist && (
                 <Badge variant="outline" className="bg-background">
                   <LandPlot className="size-2" />
