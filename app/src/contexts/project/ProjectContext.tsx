@@ -38,6 +38,7 @@ export const defaultProjectContextValue: ProjectContextType = {
     Workflow: 0,
     TaskCount: 0,
     DoneTaskCount: 0,
+    ChecklistCount: 0,
     TimeCreated: "",
     TimeModified: "",
   },

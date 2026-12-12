@@ -18,13 +18,14 @@ type Project struct {
 	Folder       int
 	Workflow     int
 	WorkflowName string
-	// TaskCount and DoneTaskCount are derived on read (see projectSelect).
-	// Like Pinned and WorkflowName they are never written through
-	// UpdateProject.
-	TaskCount     int
-	DoneTaskCount int
-	TimeCreated   *time.Time
-	TimeModified  *time.Time
+	// TaskCount, DoneTaskCount and ChecklistCount are derived on read (see
+	// projectSelect). Like Pinned and WorkflowName they are never written
+	// through UpdateProject.
+	TaskCount      int
+	DoneTaskCount  int
+	ChecklistCount int
+	TimeCreated    *time.Time
+	TimeModified   *time.Time
 }
 
 type ProjectFolder struct {

@@ -46,6 +46,7 @@ export type Project = {
   // Server-derived task rollups. Like Pinned, they are read-only.
   TaskCount: number;
   DoneTaskCount: number;
+  ChecklistCount: number;
   TimeCreated: string;
   TimeModified: string;
 };

@@ -26,7 +26,8 @@ export function TaskRowHeadline({
 }: {
   name: string;
   projectName?: string;
-  checklistName: string;
+  /** Omit to name only the project. */
+  checklistName?: string;
   signals: ReactNode;
   /** Omit to show the title alone. */
   checklist?: ReactNode;
@@ -35,8 +36,9 @@ export function TaskRowHeadline({
   const [open, setOpen] = useState(false);
   const isEmpty = name === "";
   const fullName = isEmpty ? "Untitled Task" : name;
-  const checklistLabel = checklistName || "Untitled Checklist";
-  const path = projectName ? `${projectName} › ${checklistLabel}` : checklistLabel;
+  const checklistLabel =
+    checklistName === undefined ? undefined : checklistName || "Untitled Checklist";
+  const path = [projectName, checklistLabel].filter(Boolean).join(" › ");
 
   const hoverProps = {
     onPointerEnter: () => setOpen(true),

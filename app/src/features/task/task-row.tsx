@@ -22,6 +22,8 @@ type Props = {
   stage: Stage | undefined;
   /** Shown before the checklist on cross-project lists; omit inside a project. */
   projectName?: string;
+  /** False when the task's project has only one checklist: naming it adds
+   *  nothing. The project name, if given, still shows. */
   showChecklist: boolean;
 };
 
@@ -53,6 +55,7 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
   const id = task.ID.toString();
   const itemProps = getItemProps(id);
   const subtasks = subtaskProgress(task);
+  const checklistName = showChecklist ? task.ChecklistName : undefined;
   // Overdue once the planned span has fully passed: a span still running
   // (started earlier, ends today or later) is not overdue.
   const plannedUntil = task.TimePlannedEnd ?? task.TimePlannedStart;
@@ -131,7 +134,7 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
         <TaskRowHeadline
           name={task.Name}
           projectName={projectName}
-          checklistName={task.ChecklistName}
+          checklistName={checklistName}
           className="[grid-area:headline]"
           signals={
             <>
@@ -157,10 +160,10 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
             </>
           }
           checklist={
-            showChecklist && (
+            (projectName || showChecklist) && (
               <ChecklistFact
                 projectName={projectName}
-                checklistName={task.ChecklistName}
+                checklistName={checklistName}
                 className="max-w-full"
               />
             )
