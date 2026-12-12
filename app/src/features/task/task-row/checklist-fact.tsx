@@ -31,11 +31,11 @@ export function ChecklistFact({
       <TooltipTrigger asChild>
         <span
           className={cn(
-            "inline-flex min-w-0 items-center gap-1.5 text-sm",
+            "inline-flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground",
             className,
           )}
         >
-          <LandPlotIcon className="size-3.5 shrink-0 text-muted-foreground" />
+          <LandPlotIcon className="size-3.5 shrink-0" />
           {projectName && (
             <span
               className={cn(
@@ -43,10 +43,10 @@ export function ChecklistFact({
                 projectClassName,
               )}
             >
-              <span className="truncate text-muted-foreground">
+              <span className="truncate text-muted-foreground/70">
                 {projectName}
               </span>
-              <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground" />
+              <ChevronRightIcon className="size-3 shrink-0 text-muted-foreground/70" />
             </span>
           )}
           <span className="min-w-0 truncate">{checklist}</span>

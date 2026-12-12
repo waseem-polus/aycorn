@@ -61,12 +61,12 @@ export function ScheduledFact({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap",
+        "inline-flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground",
         overdue && "text-destructive",
         className,
       )}
     >
-      <CalendarIcon className="size-4 shrink-0" />
+      <CalendarIcon className="size-3.5 shrink-0" />
       {label}
     </span>
   );

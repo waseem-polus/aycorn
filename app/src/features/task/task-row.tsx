@@ -24,10 +24,10 @@ import type { ChecklistTask, Stage } from "@/types/types";
 // narrow rows the title keeps at least 10rem and the checklist gives way first.
 const singleLineColumns = {
   projectChecklist:
-    "@2xl/row:grid-cols-[auto_auto_auto_minmax(10rem,1fr)_minmax(2rem,7rem)_7rem_2.5rem_9rem] @4xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_14rem_8rem_8rem_9rem] @2xl/row:[grid-template-areas:'check_prio_type_title_crumb_stage_assignee_date']",
+    "@2xl/row:grid-cols-[auto_auto_auto_minmax(10rem,1fr)_minmax(2rem,7rem)_2.5rem_9rem_7rem] @4xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_14rem_8rem_9rem_8rem] @2xl/row:[grid-template-areas:'check_prio_type_title_crumb_assignee_date_stage']",
   checklist:
-    "@2xl/row:grid-cols-[auto_auto_auto_minmax(10rem,1fr)_minmax(2rem,7rem)_7rem_2.5rem_9rem] @4xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_10rem_8rem_8rem_9rem] @2xl/row:[grid-template-areas:'check_prio_type_title_crumb_stage_assignee_date']",
-  none: "@2xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_7rem_2.5rem_9rem] @4xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_8rem_8rem_9rem] @2xl/row:[grid-template-areas:'check_prio_type_title_stage_assignee_date']",
+    "@2xl/row:grid-cols-[auto_auto_auto_minmax(10rem,1fr)_minmax(2rem,7rem)_2.5rem_9rem_7rem] @4xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_10rem_8rem_9rem_8rem] @2xl/row:[grid-template-areas:'check_prio_type_title_crumb_assignee_date_stage']",
+  none: "@2xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_2.5rem_9rem_7rem] @4xl/row:grid-cols-[auto_auto_auto_minmax(0,1fr)_8rem_9rem_8rem] @2xl/row:[grid-template-areas:'check_prio_type_title_assignee_date_stage']",
 };
 
 const columnSet = (
@@ -48,9 +48,9 @@ type Props = {
  * The shared task list row (/upcoming and the project list view).
  *
  * Left: select, priority, type glyph, title, then the health signals
- * (blockers, subtasks). Right: where the task lives (checklist), stage,
- * assignee and scheduled date in fixed-width slots, so they line up across
- * rows without a header. Hovering or focusing the row labels each fact.
+ * (blockers, subtasks). Right: where the task lives (checklist), assignee,
+ * scheduled date and, last, the stage, in fixed-width slots, so they line up
+ * across rows without a header. Hovering or focusing the row labels each fact.
  *
  * The row sizes itself to its own width (`@container/row`), so a split view
  * or an open drawer narrows it like a small window does. Below 56rem the
@@ -166,7 +166,7 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
           {showChecklist && (
             <RowFact
               label="Checklist"
-              className="[grid-area:crumb]"
+              className="[grid-area:crumb] @2xl/row:pr-4"
             >
               <ChecklistFact
                 projectName={projectName}
@@ -177,9 +177,6 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
             </RowFact>
           )}
 
-          <RowFact label="Stage" className="[grid-area:stage]">
-            {stage && <WorkflowStageChip stage={stage} />}
-          </RowFact>
           <RowFact
             label="Assignee"
             className="[grid-area:assignee] justify-self-end @2xl/row:justify-self-stretch"
@@ -200,6 +197,12 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
               hasEndTime={task.HasTimePlannedEnd}
               overdue={overdue}
             />
+          </RowFact>
+          <RowFact
+            label="Stage"
+            className="[grid-area:stage] @2xl/row:justify-self-end"
+          >
+            {stage && <WorkflowStageChip stage={stage} />}
           </RowFact>
         </div>
       </div>

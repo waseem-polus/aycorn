@@ -53,7 +53,11 @@ export function AssigneeFact({
               {name[0]}
             </AvatarFallback>
           </Avatar>
-          <span className={cn("truncate", nameClassName)}>{name}</span>
+          <span
+            className={cn("truncate text-xs text-muted-foreground", nameClassName)}
+          >
+            {name}
+          </span>
         </span>
       </TooltipTrigger>
       <TooltipContent>{name}</TooltipContent>
