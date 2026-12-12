@@ -9,7 +9,7 @@ export const commentHotkey = "Mod+Alt+M" as Hotkey;
 
 /**
  * Binds the comment hotkey and lists "Add comment" in the palette. `reveal`
- * opens the panel on its Details tab; the composer is focused once it has
+ * opens the panel on its Activity tab; the composer is focused once it has
  * rendered (the collapsed panel is inert, the mobile sheet mounts lazily).
  */
 export const useTaskCommentShortcut = ({

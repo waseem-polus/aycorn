@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { LinkIcon, SlidersHorizontalIcon } from "lucide-react";
+import { HistoryIcon, LinkIcon, SlidersHorizontalIcon } from "lucide-react";
 import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskPropertiesList } from "@/features/task/properties/task-properties-list";
 import {
@@ -22,6 +22,10 @@ export function TaskPanelTabsList({ linkCount }: { linkCount: number }) {
         <SlidersHorizontalIcon />
         Details
       </TabsTrigger>
+      <TabsTrigger value="activity">
+        <HistoryIcon />
+        Activity
+      </TabsTrigger>
       <TabsTrigger value="links">
         <LinkIcon />
         Links
@@ -33,7 +37,7 @@ export function TaskPanelTabsList({ linkCount }: { linkCount: number }) {
   );
 }
 
-/** The Details and Links tab bodies. Must render inside `Tabs`. */
+/** The Details, Activity and Links tab bodies. Must render inside `Tabs`. */
 export function TaskPanelTabsContent({
   onOpenLinks,
   onChange,
@@ -55,7 +59,8 @@ export function TaskPanelTabsContent({
 }) {
   return (
     <>
-      {/* Both stay mounted so switching tabs keeps the links search. */}
+      {/* All stay mounted so switching tabs keeps the links search, the
+          activity scroll position and a half-written comment. */}
       <TabsContent
         value="details"
         forceMount
@@ -66,10 +71,14 @@ export function TaskPanelTabsContent({
           <section ref={propertiesRef} className="flex flex-col gap-3">
             <TaskPropertiesList onChange={onChange} />
           </section>
-          <div className="mt-6 pt-5 border-t">
-            <TaskActivity key={taskId} taskId={taskId} />
-          </div>
         </div>
+      </TabsContent>
+      <TabsContent
+        value="activity"
+        forceMount
+        className="data-[state=inactive]:hidden min-h-0 flex flex-col"
+      >
+        <TaskActivity key={taskId} taskId={taskId} />
         {taskId !== 0 && (
           <div className="shrink-0 px-5 pt-2 pb-5">
             <CommentComposer ref={composerRef} taskId={taskId} />

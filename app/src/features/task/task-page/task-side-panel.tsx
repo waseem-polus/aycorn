@@ -31,6 +31,8 @@ export function TaskSidePanel({
   tab,
   onTabChange,
   onShow,
+  onToggle,
+  contentRef,
   onChange,
   propertiesRef,
   composerRef,
@@ -41,6 +43,10 @@ export function TaskSidePanel({
   tab: TaskPanelTab;
   onTabChange: (tab: TaskPanelTab) => void;
   onShow: (tab: TaskPanelTab) => void;
+  /** The rail's tab click: open on it, switch to it, or close if current. */
+  onToggle: (tab: TaskPanelTab) => void;
+  /** The element holding the tab bodies, for moving focus into them. */
+  contentRef: RefObject<HTMLDivElement | null>;
   onChange: (task: Task) => void;
   propertiesRef: RefObject<HTMLElement | null>;
   composerRef: RefObject<HTMLTextAreaElement | null>;
@@ -80,7 +86,7 @@ export function TaskSidePanel({
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent className="h-[85dvh] max-h-dvh">
+        <DrawerContent ref={contentRef} className="h-[85dvh] max-h-dvh">
           <DrawerTitle className="sr-only">Task details</DrawerTitle>
           <DrawerDescription className="sr-only">
             Task properties, activity and linked tasks
@@ -108,12 +114,15 @@ export function TaskSidePanel({
     <Tabs
       asChild
       orientation="vertical"
+      // Arrow keys only move focus; Enter/Space toggles (see TaskPanelRail).
+      activationMode="manual"
       value={tab}
       onValueChange={changeTab}
       className="flex-row gap-0"
     >
       <aside className="shrink-0 min-h-0 border-l bg-background">
         <div
+          ref={contentRef}
           inert={!open}
           className={cn(
             "relative min-h-0 overflow-hidden transition-[width,opacity] duration-200 ease-linear",
@@ -127,9 +136,10 @@ export function TaskSidePanel({
         <div className={cn("w-14 shrink-0", open && "border-l")}>
           <TaskPanelRail
             open={open}
-            onOpenChange={onOpenChange}
+            tab={tab}
             linkCount={linkCount}
             onShow={onShow}
+            onToggle={onToggle}
           />
         </div>
       </aside>

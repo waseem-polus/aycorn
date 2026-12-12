@@ -23,6 +23,7 @@ import { TaskPropertyChips } from "@/features/task/task-page/task-property-chips
 import { TaskSidePanel } from "@/features/task/task-page/task-side-panel";
 import { useTaskSidePanel } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import { useTaskSidePanelShortcut } from "@/features/task/task-page/hooks/useTaskSidePanelShortcut";
+import { useTaskPanelFocus } from "@/features/task/task-page/hooks/useTaskPanelFocus";
 import { useTaskCommentShortcut } from "@/features/task/activity/hooks/useTaskCommentShortcut";
 
 export function TaskPage({ projectId }: { projectId: number }) {
@@ -99,8 +100,13 @@ export function TaskPage({ projectId }: { projectId: number }) {
     propertiesToggle: false,
     revealLinks: () => panel.show("links"),
   });
-  useTaskSidePanelShortcut(panel);
-  useTaskCommentShortcut({ composerRef, reveal: () => panel.show("details") });
+  const panelFocus = useTaskPanelFocus(editorRef);
+  useTaskSidePanelShortcut({
+    panel,
+    focusActiveTab: panelFocus.focusActiveTab,
+    releaseFocus: panelFocus.releaseFocus,
+  });
+  useTaskCommentShortcut({ composerRef, reveal: () => panel.show("activity") });
 
   const handleDelete = () => {
     const taskName = task.Name === "" ? "Untitled Task" : task.Name;
@@ -172,6 +178,12 @@ export function TaskPage({ projectId }: { projectId: number }) {
         tab={panel.tab}
         onTabChange={panel.setTab}
         onShow={panel.show}
+        onToggle={(tab) => {
+          // Focus inside the panel would be lost once it closes.
+          if (panel.wouldClose(tab)) panelFocus.releaseFocus();
+          panel.toggle(tab);
+        }}
+        contentRef={panelFocus.contentRef}
         onChange={handleTaskChanges}
         propertiesRef={propertiesRef}
         composerRef={composerRef}
