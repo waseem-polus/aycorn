@@ -19,7 +19,7 @@ import { useContext } from "react";
 import { useOpenTaskDrawer } from "@/features/task/task-drawer/useOpenTaskDrawer";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { SubtaskProgressBar } from "@/features/task/relationships/subtask-progress-bar";
-import { useSubtaskProgress } from "@/features/task/relationships/queries/useSubtaskProgress";
+import { subtaskProgress as getSubtaskProgress } from "@/features/task/relationships/subtask-progress";
 
 type DragListeners = Record<string, (e: React.SyntheticEvent) => void>;
 
@@ -55,7 +55,7 @@ export function KanbanItem({
   const { Checklists } = useContext(ProjectContext);
   const openTask = useOpenTaskDrawer(task);
 
-  const subtaskProgress = useSubtaskProgress(task.ID);
+  const subtaskProgress = getSubtaskProgress(task);
 
   return (
     <Item
@@ -124,7 +124,10 @@ export function KanbanItem({
               excludeYear
             />
 
-            <UnresolvedBlockersBadge taskId={task.ID} />
+            <UnresolvedBlockersBadge
+                taskId={task.ID}
+                count={task.UnresolvedBlockers}
+              />
           </span>
         </ItemContent>
 

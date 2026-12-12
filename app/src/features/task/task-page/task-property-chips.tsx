@@ -17,7 +17,7 @@ export function TaskPropertyChips() {
   return (
     <div className="flex flex-wrap items-center gap-1.5 pb-2">
       <TaskTypeBadge type={task.Type} />
-      {stage && <WorkflowStageChip className="rounded-full" stage={stage} />}
+      {stage && <WorkflowStageChip stage={stage} />}
       <Badge variant="secondary">
         <LandPlotIcon className="size-2" />
         {task.ChecklistName}

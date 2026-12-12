@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { queryClient } from "@/lib/query-client";
 import type { BulkResult } from "@/types/types";
 import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
+import { invalidateRelationshipCounts } from "@/features/task/relationships/queries/invalidateRelationshipCounts";
 
 type BulkCreateRelationshipsInput = {
   typeId: number;
@@ -27,6 +28,7 @@ export function useBulkCreateTaskRelationshipsMutation() {
         queryClient.invalidateQueries({ queryKey: ["taskRelationships", id] });
       }
       invalidateTaskActivity();
+      invalidateRelationshipCounts();
     },
     onError: (err) => toast.error(err.message || "Failed to add relationships."),
   });

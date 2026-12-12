@@ -5,7 +5,7 @@ import { useTaskDrawer } from "@/features/task/task-drawer/task-drawer-context";
 import type { ChecklistTask } from "@/types/types";
 
 /**
- * Click handler for a task row/card that opens the task in the app-wide drawer.
+ * Click (or keyboard) handler for a task row/card that opens the task in the app-wide drawer.
  *
  * Rows must not host their own drawer: an edit that filters the task out of the
  * list unmounts the row, which would close a drawer living inside it.
@@ -20,8 +20,8 @@ export function useOpenTaskDrawer(task: ChecklistTask) {
   const { projectIdOf } = useCalendarHost();
   const { Project } = useContext(ProjectContext);
 
-  return (e: React.MouseEvent) => {
-    if (e.defaultPrevented) return;
+  return (e?: Pick<React.SyntheticEvent, "defaultPrevented">) => {
+    if (e?.defaultPrevented) return;
     const projectId = projectIdOf?.(task) ?? Project.ID;
     openTask(task.ID, { ...task, ProjectID: projectId });
   };

@@ -2,6 +2,7 @@ package repos
 
 import (
 	"database/sql"
+	"fmt"
 	"strings"
 
 	models "github.com/waseem-polus/aycorn/server/internal/models"
@@ -55,6 +56,25 @@ func scanTaskTypeInto(scanner interface{ Scan(...any) error }, tt *models.TaskTy
 	return scanner.Scan(&tt.ID, &tt.Name, &tt.Description, &tt.Icon, &tt.Color, &tt.IsDefault)
 }
 
+// incomingLinksSelect counts links of one behavior pointing into t (t is the
+// "to" side, matching the client's Direction "to"), optionally narrowed by the
+// linked task's stage type. Blockers block t; subtasks are t's children.
+const incomingLinksSelect = `(
+	SELECT COUNT(*)
+	  FROM task_relationship tr
+	  JOIN task_relationship_type trt ON trt.id = tr.relationshipType
+	  JOIN task ot ON ot.id = tr.fromTask
+	  JOIN stage os ON os.id = ot.stage
+	 WHERE tr.toTask = t.id AND trt.behavior = '%s' %s)`
+
+// relationshipCountsSelect is the SELECT fragment for ChecklistTask's three
+// link counts, in the order scanned by the listings.
+var relationshipCountsSelect = strings.Join([]string{
+	fmt.Sprintf(incomingLinksSelect, "blocking", "AND os.type <> 'done'"),
+	fmt.Sprintf(incomingLinksSelect, "subtask", "AND os.type = 'done'"),
+	fmt.Sprintf(incomingLinksSelect, "subtask", ""),
+}, ",\n")
+
 func (repo *TaskRepo) InProject(projectId int, taskFilters *TaskFilters) ([]models.ChecklistTask, error) {
 	query := `
 		SELECT
@@ -72,6 +92,7 @@ func (repo *TaskRepo) InProject(projectId int, taskFilters *TaskFilters) ([]mode
 		    t.assignee,
 		    t.priority,
 			t.stage,
+			` + relationshipCountsSelect + `,
 			` + taskTypeSelect + `
 		FROM checklist c
 			INNER JOIN task t ON t.checklist = c.id
@@ -108,6 +129,9 @@ func (repo *TaskRepo) InProject(projectId int, taskFilters *TaskFilters) ([]mode
 			&ct.Assignee,
 			&ct.Priority,
 			&ct.Stage,
+			&ct.UnresolvedBlockers,
+			&ct.SubtasksDone,
+			&ct.SubtasksTotal,
 			&ct.Type.ID,
 			&ct.Type.Name,
 			&ct.Type.Description,
@@ -235,6 +259,7 @@ func (repo *TaskRepo) FindOne(taskId int64) (*models.ChecklistTask, error) {
 			t.stage,
 			t.checklist,
 			c.name,
+			` + relationshipCountsSelect + `,
 			` + taskTypeSelect + `
 		FROM task t
 		INNER JOIN checklist c ON c.id = t.checklist
@@ -271,6 +296,9 @@ func (repo *TaskRepo) FindOne(taskId int64) (*models.ChecklistTask, error) {
 		&task.Stage,
 		&task.Checklist,
 		&task.ChecklistName,
+		&task.UnresolvedBlockers,
+		&task.SubtasksDone,
+		&task.SubtasksTotal,
 		&task.Type.ID,
 		&task.Type.Name,
 		&task.Type.Description,
@@ -386,6 +414,7 @@ func (repo *TaskRepo) FindOneWithProject(taskId int) (*models.TaskWithProject, e
 			t.checklist,
 			c.name,
 			c.project,
+			` + relationshipCountsSelect + `,
 			` + taskTypeSelect + `
 		FROM task t
 		INNER JOIN checklist c ON c.id = t.checklist
@@ -423,6 +452,9 @@ func (repo *TaskRepo) FindOneWithProject(taskId int) (*models.TaskWithProject, e
 		&task.Checklist,
 		&task.ChecklistName,
 		&task.ProjectID,
+		&task.UnresolvedBlockers,
+		&task.SubtasksDone,
+		&task.SubtasksTotal,
 		&task.Type.ID,
 		&task.Type.Name,
 		&task.Type.Description,
@@ -455,6 +487,7 @@ func (repo *TaskRepo) AllTasks(taskFilters *TaskFilters) ([]models.TaskWithProje
 		    COALESCE(t.assignee, ''),
 		    t.priority,
 			t.stage,
+			` + relationshipCountsSelect + `,
 			` + taskTypeSelect + `
 		FROM checklist c
 			INNER JOIN task t ON t.checklist = c.id
@@ -492,6 +525,9 @@ func (repo *TaskRepo) AllTasks(taskFilters *TaskFilters) ([]models.TaskWithProje
 			&t.Assignee,
 			&t.Priority,
 			&t.Stage,
+			&t.UnresolvedBlockers,
+			&t.SubtasksDone,
+			&t.SubtasksTotal,
 			&t.Type.ID,
 			&t.Type.Name,
 			&t.Type.Description,

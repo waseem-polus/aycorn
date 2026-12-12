@@ -129,6 +129,10 @@ export type Task = {
 
 export type ChecklistTask = Task & {
   ChecklistName: Checklist["Name"];
+  /** Counts of links into this task, filled by task listings (read-only). */
+  UnresolvedBlockers: number;
+  SubtasksDone: number;
+  SubtasksTotal: number;
 };
 
 export type TaskWithProject = ChecklistTask & {

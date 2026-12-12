@@ -53,15 +53,7 @@ export function UpcomingTaskList({
                 group={group}
                 collapsed={collapsed}
                 onToggle={() => toggleCollapsed(group.key)}
-              >
-                <span className="shrink-0 hidden sm:flex w-1/8 text-xs text-muted-foreground">
-                  Stage
-                </span>
-                <span className="shrink-0 hidden md:flex w-1/8 text-xs text-muted-foreground">
-                  Type
-                </span>
-                <span className="w-1/5 lg:w-3/10" />
-              </GroupHeader>
+              />
             )}
             {!collapsed && (
               <div>

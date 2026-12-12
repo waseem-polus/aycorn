@@ -1,14 +1,12 @@
 import { useContext, useMemo } from "react";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { ItemGroup, ItemSeparator } from "@/components/ui/item";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { useToday } from "@/features/task-filters/hooks/useToday";
 import { GroupHeader } from "@/features/views/grouping/group-header";
 import { buildGroups, type GroupingData } from "@/features/views/grouping/task-grouping";
 import { useCollapsedGroups } from "@/features/views/hooks/useCollapsedGroups";
 import type { BoardView, GroupByKey } from "@/features/views/view-types";
-import { useSharedSelection } from "@/hooks/useSelection";
-import { ListViewRow } from "./list-view-row";
+import { TaskRow } from "@/features/task/task-row";
 
 type Props = {
   view: BoardView;
@@ -18,7 +16,6 @@ type Props = {
 /** The project list, bucketed by the view's grouping under collapsible headers. */
 export function GroupedTaskList({ view, groupBy }: Props) {
   const { Project, Tasks, Stages, Checklists } = useContext(ProjectContext);
-  const { getItemProps } = useSharedSelection();
   const today = useToday();
   const { isCollapsed, toggleCollapsed } = useCollapsedGroups(
     `aycorn.project.${Project.ID}.view.${view.ID}.collapsed`,
@@ -43,7 +40,7 @@ export function GroupedTaskList({ view, groupBy }: Props) {
   }
 
   return (
-    <div className="rounded-md border border-border">
+    <div className="rounded-lg border border-border">
       {groups.map((group) => {
         const collapsed = isCollapsed(group.key);
         return (
@@ -54,19 +51,16 @@ export function GroupedTaskList({ view, groupBy }: Props) {
               onToggle={() => toggleCollapsed(group.key)}
             />
             {!collapsed && (
-              <ItemGroup className="p-1">
-                {group.tasks.map((task, i) => (
-                  <div key={task.ID}>
-                    <ListViewRow
-                      task={task}
-                      stage={stagesById.get(task.Stage)}
-                      showChecklist={Checklists.length > 1}
-                      itemProps={getItemProps(task.ID.toString())}
-                    />
-                    {group.tasks.length - 1 !== i && <ItemSeparator />}
-                  </div>
+              <div>
+                {group.tasks.map((task) => (
+                  <TaskRow
+                    key={task.ID}
+                    task={task}
+                    stage={stagesById.get(task.Stage)}
+                    showChecklist={Checklists.length > 1}
+                  />
                 ))}
-              </ItemGroup>
+              </div>
             )}
           </section>
         );

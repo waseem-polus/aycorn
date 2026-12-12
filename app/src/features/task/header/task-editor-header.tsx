@@ -108,7 +108,7 @@ export function TaskEditorHeader({
           </Badge>
           <TaskTypeBadge type={task.Type} />
           {taskStage && (
-            <WorkflowStageChip className="rounded-full" stage={taskStage} />
+            <WorkflowStageChip stage={taskStage} />
           )}
           <TaskActionsMenu
             task={task}

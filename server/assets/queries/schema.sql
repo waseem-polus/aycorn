@@ -304,6 +304,8 @@ CREATE TABLE task_relationship (
     UNIQUE (fromTask, toTask, relationshipType)
 );
 
+CREATE INDEX taskRelationshipTo ON task_relationship(toTask, relationshipType);
+
 CREATE TRIGGER task_relationship_timeModified
 AFTER UPDATE ON task_relationship
 FOR EACH ROW

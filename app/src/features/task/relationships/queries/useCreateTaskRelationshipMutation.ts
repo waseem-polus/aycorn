@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryClient } from "@/lib/query-client";
 import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
+import { invalidateRelationshipCounts } from "@/features/task/relationships/queries/invalidateRelationshipCounts";
 
 type CreateRelationshipInput = {
   fromTaskId: number;
@@ -23,6 +24,7 @@ export function useCreateTaskRelationshipMutation() {
       queryClient.invalidateQueries({ queryKey: ["taskRelationships", input.fromTaskId] });
       queryClient.invalidateQueries({ queryKey: ["taskRelationships", input.toTaskId] });
       invalidateTaskActivity();
+      invalidateRelationshipCounts();
     },
     onError: (err) => toast.error(err.message || "Failed to add relationship."),
   });

@@ -103,6 +103,12 @@ type Task struct {
 type ChecklistTask struct {
 	Task
 	ChecklistName string
+	// Counts of links pointing into this task, filled by listings so rows can
+	// show blocker and subtask widgets without fetching each task's links.
+	// Ignored on writes.
+	UnresolvedBlockers int
+	SubtasksDone       int
+	SubtasksTotal      int
 }
 
 type TaskWithProject struct {
