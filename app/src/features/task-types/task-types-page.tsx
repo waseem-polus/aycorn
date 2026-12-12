@@ -3,7 +3,6 @@ import type React from "react";
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -13,6 +12,7 @@ import {
   type DropAnimation,
   type Over,
 } from "@dnd-kit/core";
+import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import {
@@ -128,7 +128,7 @@ export function TaskTypesPage() {
   }, [categories]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
   );
 
   const typesByCategory = useMemo(() => {

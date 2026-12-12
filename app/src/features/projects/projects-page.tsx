@@ -4,7 +4,6 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
   closestCenter,
   useDraggable,
   useSensor,
@@ -15,6 +14,7 @@ import {
   type DropAnimation,
   type Over,
 } from "@dnd-kit/core";
+import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { CSS } from "@dnd-kit/utilities";
 import {
   SortableContext,
@@ -140,7 +140,7 @@ export function ProjectsPage() {
   }, [folders]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),

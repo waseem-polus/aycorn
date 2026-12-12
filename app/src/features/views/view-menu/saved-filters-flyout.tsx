@@ -2,12 +2,12 @@ import { useState } from "react";
 import {
   DndContext,
   KeyboardSensor,
-  PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import {
   SortableContext,
@@ -44,7 +44,7 @@ export function SavedFiltersFlyout({ view }: { view: BoardView }) {
   const candidates = savedFilters.filter((f) => !pinned.some((p) => p.ID === f.ID));
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 

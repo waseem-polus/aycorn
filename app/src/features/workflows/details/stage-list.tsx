@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   DndContext,
-  PointerSensor,
   closestCenter,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import {
   SortableContext,
@@ -48,7 +48,7 @@ export function StageList({
   }, [stages]);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(ScrollSafePointerSensor, {
       activationConstraint: { distance: 4 },
     }),
   );

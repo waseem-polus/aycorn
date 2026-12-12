@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import {
   closestCenter,
   DndContext,
-  PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
 import {
   arrayMove,
@@ -71,7 +72,9 @@ export function ViewTabs({ api, selectedId, onSelect, sources }: Props) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const tablistRef = useRef<HTMLDivElement | null>(null);
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
+    // No handle on tabs: touch drag needs a long press so swipes still scroll.
+    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 5 } }),
   );
 
   useViewShortcuts(

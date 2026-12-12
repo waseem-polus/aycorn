@@ -2,7 +2,6 @@ import { useCallback, useRef, useState, type ReactNode } from "react";
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
   TouchSensor,
   useSensor,
   useSensors,
@@ -10,6 +9,7 @@ import {
   type DragStartEvent,
   type DropAnimation,
 } from "@dnd-kit/core";
+import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
 import { KanbanItem } from "@/components/project/views/kanbanView/kanban-item";
@@ -133,7 +133,7 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
   });
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, {
       // Long press (300ms) on the drag handle to distinguish drag from scroll/tap.
       // Tolerance is kept at 3px — below the browser's ~4px scroll-commit threshold —

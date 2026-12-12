@@ -3,11 +3,12 @@ import { useHotkeys } from "@tanstack/react-hotkeys";
 import {
   closestCenter,
   DndContext,
-  PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
 } from "@dnd-kit/core";
+import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
 import {
   arrayMove,
@@ -44,7 +45,9 @@ export function SavedFilterBar({ api, sources }: Props) {
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
+    // No handle on chips: touch drag needs a long press so swipes still scroll.
+    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 5 } }),
   );
 
   useSavedFilterShortcuts(
