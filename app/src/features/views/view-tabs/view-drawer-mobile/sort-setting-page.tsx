@@ -29,7 +29,8 @@ type Props = {
   view: BoardView;
   board: Board;
   onChange: (rules: SortRule[]) => void;
-  onBack: () => void;
+  /** Omit where Sort is the drawer's first page (the toolbar's Sort). */
+  onBack?: () => void;
 };
 
 /** Picking a property: for a new rule, or to change the rule at `index`. */

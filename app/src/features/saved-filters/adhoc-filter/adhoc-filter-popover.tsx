@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { useBoardToolbarRequest } from "@/features/views/board-toolbar/board-toolbar-requests";
 import type { Hotkey } from "@tanstack/hotkeys";
-import { FilterIcon, SavePlusIcon } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { SavePlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import {
@@ -17,14 +16,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { AdhocFilterDrawer } from "@/features/saved-filters/adhoc-filter/adhoc-filter-popover/adhoc-filter-drawer";
+import { FilterButton } from "@/features/saved-filters/adhoc-filter/adhoc-filter-popover/filter-button";
 import type { BoardFilterAPI } from "@/features/saved-filters/hooks/useBoardFilter";
 import { SaveFilterPopover } from "@/features/saved-filters/save-filter-popover";
-import { cn } from "@/lib/utils";
 import { ConditionBuilder } from "@/features/task-filters/conditions/condition-builder";
 import type { ConditionOptionSources } from "@/features/task-filters/conditions/condition-builder-context";
 import { PropertyList } from "@/features/task-filters/conditions/condition-builder/property-list";
 import { useConditionTree } from "@/features/task-filters/conditions/hooks/useConditionTree";
 import { useLinkConditionData } from "@/features/task-filters/conditions/hooks/useLinkConditionData";
+import { useIsMobile } from "@/hooks/useMobile";
 
 /** Opens the Filter popover. Also drives the button's tooltip hint. */
 export const adhocFilterHotkey = "Alt+F" as Hotkey;
@@ -42,6 +43,9 @@ type Props = {
  * Opened with no conditions it's just the property list; picking one adds
  * the first condition and the full editor takes over. Clearing every
  * condition keeps the editor (with its empty message) until it closes.
+ *
+ * On mobile it's a drawer instead (`AdhocFilterDrawer`), opened on a new
+ * condition's property picker when there's nothing to edit.
  */
 export function AdhocFilterPopover({ api, sources }: Props) {
   const adhoc = api.adhocConditions;
@@ -52,6 +56,7 @@ export function AdhocFilterPopover({ api, sources }: Props) {
   const [bare, setBare] = useState(false);
   const { linkTypes } = useLinkConditionData();
   const format = useFormatForDisplay();
+  const isMobile = useIsMobile();
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
@@ -63,6 +68,37 @@ export function AdhocFilterPopover({ api, sources }: Props) {
   // Alt+F and the command palette, via the board toolbar.
   useBoardToolbarRequest("filter", () => changeOpen(!open));
 
+  const saveAsFilter = async (name: string) => {
+    await api.saveAdhocConditionsAsSavedFilter(name);
+    setOpen(false);
+  };
+
+  if (isMobile) {
+    return (
+      <>
+        <FilterButton
+          count={adhoc.count}
+          className="shrink-0"
+          aria-haspopup="dialog"
+          onClick={() => {
+            changeOpen(true);
+            // Nothing to edit yet: start a condition, whose property
+            // picker opens over the drawer (the popover's bare list).
+            if (tree.root.children.length === 0)
+              tree.addCondition(tree.root.id);
+          }}
+        />
+        <AdhocFilterDrawer
+          open={open}
+          onOpenChange={changeOpen}
+          tree={tree}
+          sources={sources}
+          onSave={saveAsFilter}
+        />
+      </>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={changeOpen}>
       <PopoverAnchor asChild>
@@ -70,25 +106,7 @@ export function AdhocFilterPopover({ api, sources }: Props) {
           <Tooltip>
             <TooltipTrigger asChild>
               <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className={cn(
-                    "relative",
-                    adhoc.count > 0 &&
-                      // The outline variant's dark styles win unless overridden too.
-                      "border-primary/40 bg-accent text-accent-foreground dark:border-primary/40 dark:bg-accent dark:hover:bg-accent",
-                  )}
-                  aria-label="Filter tasks"
-                >
-                  <FilterIcon />
-                  Filter
-                  {adhoc.count > 0 && (
-                    <Badge className="absolute -top-1.5 -right-1.5 h-4 min-w-4 justify-center px-1 text-[10px]">
-                      {adhoc.count}
-                    </Badge>
-                  )}
-                </Button>
+                <FilterButton count={adhoc.count} />
               </PopoverTrigger>
             </TooltipTrigger>
             <TooltipContent className="flex items-center gap-3">
@@ -136,10 +154,7 @@ export function AdhocFilterPopover({ api, sources }: Props) {
             <SaveFilterPopover
               open={saveOpen}
               onOpenChange={setSaveOpen}
-              onSave={async (name) => {
-                await api.saveAdhocConditionsAsSavedFilter(name);
-                setOpen(false);
-              }}
+              onSave={saveAsFilter}
               align="start"
               trigger={
                 <Button
