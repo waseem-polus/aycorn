@@ -88,11 +88,15 @@ export function PageTitle({
   description: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 my-2">
-      <h1 className="flex items-center gap-2 text-2xl font-semibold">
+    // Kept compact so the page's real content gets the vertical space. On
+    // mobile the description is hidden: the breadcrumb already names the page.
+    <div className="flex flex-col gap-0.5">
+      <h1 className="flex items-center gap-2 text-lg sm:text-xl font-semibold">
         {title}
       </h1>
-      <p className="text-muted-foreground">{description}</p>
+      <p className="hidden sm:block text-sm text-muted-foreground">
+        {description}
+      </p>
     </div>
   );
 }
