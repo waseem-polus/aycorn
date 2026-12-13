@@ -16,6 +16,8 @@ import { Kbd } from "@/components/ui/kbd";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { cn } from "@/lib/utils";
 import { useRelationshipProgress } from "@/features/task/relationships/queries/useRelationshipProgress";
+import { RailCountBadge } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-count-badge";
+import { useTaskActivityQuery } from "@/features/task/activity/queries/useTaskActivityQuery";
 import { RailLinkProgress } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-link-progress";
 import { RailLinksCard } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-links-card";
 import {
@@ -51,6 +53,9 @@ export function TaskPanelRail({
   const subtasks = useRelationshipProgress(task.ID, "subtask");
   const hasBlockers = !!blockers?.type && blockers.total > 0;
   const hasSubtasks = !!subtasks?.type && subtasks.total > 0;
+  const { data: activity } = useTaskActivityQuery(task.ID);
+  const commentCount =
+    activity?.filter((entry) => entry.Kind === "comment").length ?? 0;
 
   const linksLabel = [
     `Links: ${linkCount}`,
@@ -69,8 +74,15 @@ export function TaskPanelRail({
           </RailTab>
         </RailGroup>
         <RailGroup active={open && tab === "activity"}>
-          <RailTab value="activity" label="Activity" onToggle={onToggle}>
-            <HistoryIcon />
+          <RailTab
+            value="activity"
+            label="Activity"
+            ariaLabel={`Activity: ${commentCount} comments`}
+            onToggle={onToggle}
+          >
+            <RailCountBadge count={commentCount}>
+              <HistoryIcon />
+            </RailCountBadge>
           </RailTab>
         </RailGroup>
         <RailGroup active={open && tab === "links"}>
@@ -92,20 +104,25 @@ export function TaskPanelRail({
                 />
               ))
             }
-            className="h-auto min-h-10 py-2 gap-1"
+            className="h-auto gap-0"
           >
-            <span className="flex flex-col items-center gap-0.5">
-              <LinkIcon />
-              <span className="text-[0.65rem] tabular-nums">{linkCount}</span>
+            {/* The icon keeps the same square as the other tabs; progress
+                stacks below it. */}
+            <span className="flex size-10 shrink-0 items-center justify-center">
+              <RailCountBadge count={linkCount}>
+                <LinkIcon />
+              </RailCountBadge>
             </span>
             {(hasBlockers || hasSubtasks) && (
-              <span aria-hidden className="w-5 border-t border-border" />
-            )}
-            {hasBlockers && (
-              <RailLinkProgress type={blockers.type!} progress={blockers} />
-            )}
-            {hasSubtasks && (
-              <RailLinkProgress type={subtasks.type!} progress={subtasks} />
+              <span className="flex flex-col items-center gap-1 pb-2">
+                <span aria-hidden className="w-5 border-t border-border" />
+                {hasBlockers && (
+                  <RailLinkProgress type={blockers.type!} progress={blockers} />
+                )}
+                {hasSubtasks && (
+                  <RailLinkProgress type={subtasks.type!} progress={subtasks} />
+                )}
+              </span>
             )}
           </RailTab>
         </RailGroup>
