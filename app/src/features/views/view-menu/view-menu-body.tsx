@@ -14,9 +14,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { viewFilters } from "@/features/saved-filters/board";
-import { definitionRuleCount } from "@/features/saved-filters/filter-definition";
-import { useSavedFiltersQuery } from "@/features/saved-filters/queries/useSavedFiltersQuery";
 import type { ConditionOptionSources } from "@/features/task-filters/conditions/condition-builder-context";
 import type { BoardViewsAPI } from "@/features/views/hooks/useBoardViews";
 import { FilterFlyout } from "@/features/views/view-menu/filter-flyout";
@@ -26,11 +23,10 @@ import { SavedFiltersFlyout } from "@/features/views/view-menu/saved-filters-fly
 import { ViewMenuFlyout } from "@/features/views/view-menu/view-menu-flyout";
 import { ViewMenuHeader } from "@/features/views/view-menu/view-menu-header";
 import { SortEditor } from "@/features/views/sort/sort-editor";
-import { sortApplies, sortSummary } from "@/features/views/view-sorts";
-import { GROUP_LABELS, viewTypeLabel } from "@/features/views/view-groupings";
+import { useViewSettingSummaries } from "@/features/views/hooks/useViewSettingSummaries";
 import type { BoardView, ViewPatch } from "@/features/views/view-types";
 
-type Flyout = "layout" | "groupBy" | "sort" | "filter" | "savedFilters";
+export type Flyout = "layout" | "groupBy" | "sort" | "filter" | "savedFilters";
 
 type Props = {
   view: BoardView;
@@ -72,9 +68,7 @@ export function ViewMenuBody({
       ),
   });
 
-  const ruleCount = definitionRuleCount(view.Source);
-  const { data: savedFilters = [] } = useSavedFiltersQuery();
-  const pinnedCount = viewFilters(savedFilters, view.ID).length;
+  const summaries = useViewSettingSummaries(view);
 
   return (
     <>
@@ -84,7 +78,7 @@ export function ViewMenuBody({
         {...flyoutState("layout")}
         icon={<LayoutGridIcon className={icon} />}
         label="Layout"
-        value={viewTypeLabel(view.Type)}
+        value={summaries.layout}
         contentClassName="w-72"
       >
         <LayoutFlyout
@@ -97,7 +91,7 @@ export function ViewMenuBody({
         {...flyoutState("groupBy")}
         icon={<GroupIcon className={icon} />}
         label="Group by"
-        value={view.GroupBy ? GROUP_LABELS[view.GroupBy] : "None"}
+        value={summaries.groupBy}
         contentClassName="w-60 p-0"
       >
         <GroupByFlyout
@@ -112,13 +106,8 @@ export function ViewMenuBody({
         {...flyoutState("sort")}
         icon={<ArrowUpDownIcon className={icon} />}
         label="Sort"
-        // Calendars place tasks by time; the saved rules wait for a list or board.
-        disabled={!sortApplies(view.Type)}
-        value={
-          sortApplies(view.Type)
-            ? (sortSummary(view.Sort) ?? "None")
-            : "By time"
-        }
+        disabled={!summaries.sortEnabled}
+        value={summaries.sort}
         // SortEditor sizes itself: a bare property list when empty, the rule editor otherwise.
         contentClassName="w-auto p-0"
       >
@@ -133,7 +122,7 @@ export function ViewMenuBody({
         {...flyoutState("filter")}
         icon={<DatabaseIcon className={icon} />}
         label="Data source"
-        value={ruleCount > 0 ? ruleCount : "None"}
+        value={summaries.source}
         contentClassName="max-h-[75vh] w-[36rem] max-w-[calc(100vw-2rem)] overflow-y-auto"
       >
         <FilterFlyout view={view} sources={sources} onUpdate={onUpdate} />
@@ -143,7 +132,7 @@ export function ViewMenuBody({
         {...flyoutState("savedFilters")}
         icon={<FilterIcon className={icon} />}
         label="Saved filters"
-        value={pinnedCount > 0 ? pinnedCount : "None"}
+        value={summaries.savedFilters}
         contentClassName="w-72 p-0"
       >
         <SavedFiltersFlyout view={view} />

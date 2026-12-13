@@ -30,7 +30,9 @@ export function SavedFilterEditPopover({
   onSaveAsOpenChange,
   onClose,
 }: Props) {
-  const tree = useConditionTree(api.treeOf(filter), (fn) => api.updateTree(filter.ID, fn));
+  const tree = useConditionTree(api.treeOf(filter), (fn) =>
+    api.updateTree(filter.ID, fn),
+  );
   const edited = api.isEdited(filter);
 
   return (

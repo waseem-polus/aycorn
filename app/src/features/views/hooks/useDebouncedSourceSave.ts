@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { fromDefinition, treeKey } from "@/features/saved-filters/filter-definition";
+import {
+  fromDefinition,
+  treeKey,
+} from "@/features/saved-filters/filter-definition";
 import type { ConditionGroup } from "@/features/task-filters/conditions/condition-types";
 import type { BoardView } from "@/features/views/view-types";
 
@@ -14,7 +17,9 @@ export function useDebouncedSourceSave(
   view: BoardView,
   save: (root: ConditionGroup) => void,
 ) {
-  const [root, setRoot] = useState<ConditionGroup>(() => fromDefinition(view.Source));
+  const [root, setRoot] = useState<ConditionGroup>(() =>
+    fromDefinition(view.Source),
+  );
   const current = useRef(root);
   const pending = useRef<ConditionGroup | null>(null);
   const timer = useRef<number | undefined>(undefined);

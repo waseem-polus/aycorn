@@ -67,7 +67,9 @@ function MonthPreview({ accent }: { accent: string }) {
         <div
           key={day}
           className={`rounded-[2px] ${
-            HIGHLIGHTED_DAYS.has(day) ? `${accent} opacity-70` : "bg-muted-foreground/20"
+            HIGHLIGHTED_DAYS.has(day)
+              ? `${accent} opacity-70`
+              : "bg-muted-foreground/20"
           }`}
         />
       ))}
@@ -89,7 +91,9 @@ function WeekPreview({ accent }: { accent: string }) {
       {WEEK_EVENTS.map((event, day) => (
         <div key={day} className="relative rounded-sm bg-muted-foreground/15">
           {event && (
-            <div className={`absolute inset-x-0.5 rounded-[2px] opacity-70 ${accent} ${event}`} />
+            <div
+              className={`absolute inset-x-0.5 rounded-[2px] opacity-70 ${accent} ${event}`}
+            />
           )}
         </div>
       ))}

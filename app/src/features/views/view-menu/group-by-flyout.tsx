@@ -1,6 +1,4 @@
-import {
-  OptionCommandList,
-} from "@/components/ui/option-command-list";
+import { OptionCommandList } from "@/components/ui/option-command-list";
 import type { MultiSelectOption } from "@/components/ui/multi-select-combobox";
 import {
   Select,

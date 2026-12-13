@@ -3,7 +3,8 @@ import { boardToWire } from "@/features/saved-filters/board";
 import type { Board } from "@/features/saved-filters/saved-filter-types";
 import type { BoardView } from "@/features/views/view-types";
 
-export const viewsKey = (board: Board) => ["views", boardToWire(board)] as const;
+export const viewsKey = (board: Board) =>
+  ["views", boardToWire(board)] as const;
 
 /** A board's views, in tab order. */
 export function useViewsQuery(board: Board) {

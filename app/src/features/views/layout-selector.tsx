@@ -49,14 +49,18 @@ export function LayoutSelector({ value, onChange, className }: Props) {
             onClick={() => onChange(t.type)}
             className={cn(
               "flex cursor-pointer flex-col gap-2 rounded-lg border bg-card p-2 text-left transition-colors hover:bg-accent/30",
-              selected ? "border-primary ring-2 ring-primary/30" : "border-border",
+              selected
+                ? "border-primary ring-2 ring-primary/30"
+                : "border-border",
             )}
           >
             <LayoutPreview type={t.type} selected={selected} />
             <span className="flex items-center gap-1.5 px-0.5 text-sm font-medium">
               <DynamicIcon name={t.icon as IconName} className="size-4" />
               {t.label}
-              {selected && <CheckIcon className="ml-auto size-4 text-primary" />}
+              {selected && (
+                <CheckIcon className="ml-auto size-4 text-primary" />
+              )}
             </span>
           </button>
         );

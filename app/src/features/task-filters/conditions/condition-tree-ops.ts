@@ -23,7 +23,9 @@ export const MAX_GROUP_DEPTH = 3;
 
 const newId = () => crypto.randomUUID();
 
-export const createCondition = (property: PropertyKey | null = null): Condition => ({
+export const createCondition = (
+  property: PropertyKey | null = null,
+): Condition => ({
   kind: "condition",
   id: newId(),
   property,
@@ -31,7 +33,9 @@ export const createCondition = (property: PropertyKey | null = null): Condition 
   value: null,
 });
 
-export const createGroup = (children: ConditionNode[] = []): ConditionGroup => ({
+export const createGroup = (
+  children: ConditionNode[] = [],
+): ConditionGroup => ({
   kind: "group",
   id: newId(),
   match: "all",
@@ -58,11 +62,13 @@ type Located = {
 };
 
 export const findNode = (root: ConditionGroup, id: string): Located | null => {
-  if (root.id === id) return { node: root, parent: null, index: -1, parentDepth: 0 };
+  if (root.id === id)
+    return { node: root, parent: null, index: -1, parentDepth: 0 };
   const walk = (group: ConditionGroup, depth: number): Located | null => {
     for (let i = 0; i < group.children.length; i++) {
       const child = group.children[i];
-      if (child.id === id) return { node: child, parent: group, index: i, parentDepth: depth };
+      if (child.id === id)
+        return { node: child, parent: group, index: i, parentDepth: depth };
       if (child.kind === "group") {
         const found = walk(child, depth + 1);
         if (found) return found;
@@ -90,7 +96,8 @@ export const fitsAtDepth = (node: ConditionNode, depth: number) =>
   depth + groupHeight(node) <= MAX_GROUP_DEPTH;
 
 export const containsNode = (node: ConditionNode, id: string): boolean =>
-  node.id === id || (node.kind === "group" && node.children.some((c) => containsNode(c, id)));
+  node.id === id ||
+  (node.kind === "group" && node.children.some((c) => containsNode(c, id)));
 
 /* ------------------------------------------------------------------ *
  * Structural edits
@@ -105,7 +112,9 @@ const updateGroup = (
   if (root.id === groupId) return fn(root);
   return {
     ...root,
-    children: root.children.map((c) => (c.kind === "group" ? updateGroup(c, groupId, fn) : c)),
+    children: root.children.map((c) =>
+      c.kind === "group" ? updateGroup(c, groupId, fn) : c,
+    ),
   };
 };
 
@@ -123,12 +132,22 @@ const updateNode = (
   }));
 };
 
-export const addChild = (root: ConditionGroup, groupId: string, node: ConditionNode) => {
+export const addChild = (
+  root: ConditionGroup,
+  groupId: string,
+  node: ConditionNode,
+) => {
   if (!fitsAtDepth(node, groupDepth(root, groupId))) return root;
-  return updateGroup(root, groupId, (g) => ({ ...g, children: [...g.children, node] }));
+  return updateGroup(root, groupId, (g) => ({
+    ...g,
+    children: [...g.children, node],
+  }));
 };
 
-export const removeNode = (root: ConditionGroup, id: string): ConditionGroup => {
+export const removeNode = (
+  root: ConditionGroup,
+  id: string,
+): ConditionGroup => {
   const found = findNode(root, id);
   if (!found?.parent) return root;
   return updateGroup(root, found.parent.id, (g) => ({
@@ -156,7 +175,10 @@ export const duplicateNode = (root: ConditionGroup, id: string) => {
 };
 
 /** Replaces the node with a new group containing it. */
-export const wrapInGroup = (root: ConditionGroup, id: string): ConditionGroup => {
+export const wrapInGroup = (
+  root: ConditionGroup,
+  id: string,
+): ConditionGroup => {
   const found = findNode(root, id);
   if (!found?.parent) return root;
   const wrapper = createGroup([found.node]);
@@ -167,7 +189,9 @@ export const wrapInGroup = (root: ConditionGroup, id: string): ConditionGroup =>
 /** Whether `id` could be wrapped in a new group without exceeding the depth cap. */
 export const canWrap = (root: ConditionGroup, id: string) => {
   const found = findNode(root, id);
-  return !!found?.parent && fitsAtDepth(createGroup([found.node]), found.parentDepth);
+  return (
+    !!found?.parent && fitsAtDepth(createGroup([found.node]), found.parentDepth)
+  );
 };
 
 /**
@@ -187,7 +211,11 @@ export const moveNode = (
   if (!fitsAtDepth(found.node, groupDepth(without, toGroupId))) return root;
   return updateGroup(without, toGroupId, (g) => {
     const children = [...g.children];
-    children.splice(Math.max(0, Math.min(index, children.length)), 0, found.node);
+    children.splice(
+      Math.max(0, Math.min(index, children.length)),
+      0,
+      found.node,
+    );
     return { ...g, children };
   });
 };
@@ -205,11 +233,18 @@ export const shiftNode = (root: ConditionGroup, id: string, delta: -1 | 1) => {
  * Field edits
  * ------------------------------------------------------------------ */
 
-export const setMatch = (root: ConditionGroup, groupId: string, match: MatchMode) =>
-  updateGroup(root, groupId, (g) => ({ ...g, match }));
+export const setMatch = (
+  root: ConditionGroup,
+  groupId: string,
+  match: MatchMode,
+) => updateGroup(root, groupId, (g) => ({ ...g, match }));
 
 /** Changing the property resets the operator to its default and drops the value. */
-export const setProperty = (root: ConditionGroup, id: string, property: PropertyKey) =>
+export const setProperty = (
+  root: ConditionGroup,
+  id: string,
+  property: PropertyKey,
+) =>
   updateNode(root, id, (n) =>
     n.kind === "condition" && n.property !== property
       ? { ...n, property, operator: operatorsFor(property)[0], value: null }
@@ -217,17 +252,26 @@ export const setProperty = (root: ConditionGroup, id: string, property: Property
   );
 
 /** The value survives an operator change when both need the same kind of value. */
-export const setOperator = (root: ConditionGroup, id: string, operator: OperatorKey) =>
+export const setOperator = (
+  root: ConditionGroup,
+  id: string,
+  operator: OperatorKey,
+) =>
   updateNode(root, id, (n) => {
     if (n.kind !== "condition") return n;
-    const keepValue = n.operator && OPERATORS[n.operator].arity === OPERATORS[operator].arity;
+    const keepValue =
+      n.operator && OPERATORS[n.operator].arity === OPERATORS[operator].arity;
     return { ...n, operator, value: keepValue ? n.value : null };
   });
 
 export const setSpan = (root: ConditionGroup, id: string, span: DateSpan) =>
   updateNode(root, id, (n) => (n.kind === "condition" ? { ...n, span } : n));
 
-export const setValue = (root: ConditionGroup, id: string, value: ConditionValue) =>
+export const setValue = (
+  root: ConditionGroup,
+  id: string,
+  value: ConditionValue,
+) =>
   updateNode(root, id, (n) => (n.kind === "condition" ? { ...n, value } : n));
 
 /* ------------------------------------------------------------------ *
@@ -246,7 +290,11 @@ export const isComplete = (c: Condition): boolean => {
     case "date":
       return v?.kind === "date" && isDateRefComplete(v.ref);
     case "range":
-      return v?.kind === "range" && isDateRefComplete(v.from) && isDateRefComplete(v.to);
+      return (
+        v?.kind === "range" &&
+        isDateRefComplete(v.from) &&
+        isDateRefComplete(v.to)
+      );
     case "text":
       return v?.kind === "text" && v.text.trim() !== "";
   }
@@ -254,6 +302,7 @@ export const isComplete = (c: Condition): boolean => {
 
 export const countCompleteLeaves = (group: ConditionGroup): number =>
   group.children.reduce(
-    (n, c) => n + (c.kind === "group" ? countCompleteLeaves(c) : isComplete(c) ? 1 : 0),
+    (n, c) =>
+      n + (c.kind === "group" ? countCompleteLeaves(c) : isComplete(c) ? 1 : 0),
     0,
   );

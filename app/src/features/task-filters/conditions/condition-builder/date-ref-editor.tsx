@@ -2,9 +2,17 @@ import { useState } from "react";
 import { CalendarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { RelativeDatePanel } from "@/features/task-filters/conditions/condition-builder/date-ref-editor/relative-date-panel";
 import type { DateRef } from "@/features/task-filters/conditions/condition-types";
 import {
@@ -52,8 +60,12 @@ export function DateRefEditor({
   // it re-syncs to the value's kind each time the popover opens.
   const [tab, setTab] = useState<Mode>(value?.kind ?? "absolute");
   const label = value ? dateRefLabel(value) : null;
-  const hint = value?.kind === "relative" ? dateSpanHint(resolveDateRef(value, ctx)) : null;
-  const selectedDay = value?.kind === "absolute" ? parseLocalDate(value.date) : undefined;
+  const hint =
+    value?.kind === "relative"
+      ? dateSpanHint(resolveDateRef(value, ctx))
+      : null;
+  const selectedDay =
+    value?.kind === "absolute" ? parseLocalDate(value.date) : undefined;
 
   // Switching tabs carries the value over rather than dropping it: a day
   // becomes the same day as an offset, a relative value pins to today's day.
@@ -61,7 +73,11 @@ export function DateRefEditor({
     const nextTab = next as Mode;
     setTab(nextTab);
     if (!value || nextTab === value.kind) return;
-    onChange(nextTab === "relative" ? toRelativeRef(value, ctx) : toAbsoluteRef(value, ctx, edge));
+    onChange(
+      nextTab === "relative"
+        ? toRelativeRef(value, ctx)
+        : toAbsoluteRef(value, ctx, edge),
+    );
   };
 
   const handleOpenChange = (next: boolean) => {
@@ -79,8 +95,15 @@ export function DateRefEditor({
       <Tooltip>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="w-full justify-between gap-3 font-normal">
-              <span className={label ? "truncate" : "truncate text-muted-foreground"}>
+            <Button
+              variant="outline"
+              className="w-full justify-between gap-3 font-normal"
+            >
+              <span
+                className={
+                  label ? "truncate" : "truncate text-muted-foreground"
+                }
+              >
                 {label ?? placeholder}
               </span>
               <span className="flex shrink-0 items-center gap-2 text-muted-foreground">

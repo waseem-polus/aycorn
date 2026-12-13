@@ -133,4 +133,7 @@ export type WireCondition = {
   direction?: LinkDirection;
 };
 
-export type WireGroup = { match: MatchMode; children: (WireGroup | WireCondition)[] };
+export type WireGroup = {
+  match: MatchMode;
+  children: (WireGroup | WireCondition)[];
+};

@@ -24,7 +24,12 @@ type Props = {
  * Opens the selected view's menu, anchored to the button. It's the same menu
  * as the tab's right-click (they share one open state, so only one shows).
  */
-export function ViewSettingsButton({ api, selectedId, onSelect, sources }: Props) {
+export function ViewSettingsButton({
+  api,
+  selectedId,
+  onSelect,
+  sources,
+}: Props) {
   const menuState = useViewMenuState();
   const actions = useViewActions(api, selectedId, onSelect);
   const { views } = api;

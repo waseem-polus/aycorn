@@ -52,7 +52,9 @@ export function BoardColumn({ column, getItemProps, lastDrop, create }: Props) {
                 {column.description}
               </span>
             </TooltipTrigger>
-            {column.description && <TooltipContent>{column.description}</TooltipContent>}
+            {column.description && (
+              <TooltipContent>{column.description}</TooltipContent>
+            )}
           </Tooltip>
         </div>
         {create}
@@ -69,7 +71,9 @@ export function BoardColumn({ column, getItemProps, lastDrop, create }: Props) {
             key={task.ID}
             task={task}
             getItemProps={getItemProps}
-            animClass={lastDrop?.taskIds.has(task.ID) ? lastDrop.animClass : undefined}
+            animClass={
+              lastDrop?.taskIds.has(task.ID) ? lastDrop.animClass : undefined
+            }
           />
         ))}
       </ItemGroup>

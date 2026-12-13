@@ -29,7 +29,10 @@ export function FiltersBulkActionsToolbar({ selected, onClear }: Props) {
             selected.map((f) => f.ID),
             {
               onSuccess: (result) => {
-                bulkResultToast(result, `Deleted ${result.success} filter${result.success === 1 ? "" : "s"}.`);
+                bulkResultToast(
+                  result,
+                  `Deleted ${result.success} filter${result.success === 1 ? "" : "s"}.`,
+                );
                 onClear();
               },
               onError: () => toast.error("Couldn't delete. Try again."),

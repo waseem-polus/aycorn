@@ -21,18 +21,28 @@ type Props = {
 };
 
 /** Confirms deleting one or more filters — they disappear from every view they’re pinned to. */
-export function DeleteSavedFiltersDialog({ filters, open, onOpenChange, onDeleted }: Props) {
+export function DeleteSavedFiltersDialog({
+  filters,
+  open,
+  onOpenChange,
+  onDeleted,
+}: Props) {
   const { bulkDelete } = useSavedFilterMutations();
   const pinCount = filters.reduce((n, f) => n + f.Pins.length, 0);
   const title =
-    filters.length === 1 ? `Delete “${filters[0].Name}”?` : `Delete ${filters.length} filters?`;
+    filters.length === 1
+      ? `Delete “${filters[0].Name}”?`
+      : `Delete ${filters.length} filters?`;
 
   const confirm = () => {
     bulkDelete.mutate(
       filters.map((f) => f.ID),
       {
         onSuccess: (result) => {
-          bulkResultToast(result, `Deleted ${result.success} filter${result.success === 1 ? "" : "s"}.`);
+          bulkResultToast(
+            result,
+            `Deleted ${result.success} filter${result.success === 1 ? "" : "s"}.`,
+          );
           onDeleted?.();
         },
         onError: () => toast.error("Couldn't delete. Try again."),

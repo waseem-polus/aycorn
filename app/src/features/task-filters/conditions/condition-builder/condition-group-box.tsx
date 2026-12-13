@@ -29,12 +29,19 @@ export function ConditionGroupBox({ group, depth, handle }: Props) {
     >
       <div className="flex items-center gap-1.5">
         {handle}
-        <MatchToggle value={group.match} onChange={(m) => setMatch(group.id, m)} />
+        <MatchToggle
+          value={group.match}
+          onChange={(m) => setMatch(group.id, m)}
+        />
         <div className="ml-auto">
           <NodeActionsMenu nodeId={group.id} kind="group" />
         </div>
       </div>
-      <GroupChildren group={group} depth={depth} emptyText="No conditions in this group" />
+      <GroupChildren
+        group={group}
+        depth={depth}
+        emptyText="No conditions in this group"
+      />
     </div>
   );
 }

@@ -16,7 +16,10 @@ export function useViewSourceWire(view: BoardView | null): WireGroup[] {
   const sourceJson = view ? JSON.stringify(view.Source) : "";
   return useMemo(() => {
     if (!sourceJson) return [];
-    const wire = toWire(fromDefinition(JSON.parse(sourceJson)), { today, weekStartsOn });
+    const wire = toWire(fromDefinition(JSON.parse(sourceJson)), {
+      today,
+      weekStartsOn,
+    });
     return wire ? [wire] : [];
   }, [sourceJson, today, weekStartsOn]);
 }

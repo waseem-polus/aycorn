@@ -10,7 +10,12 @@ type Props<T extends string> = {
 };
 
 /** A row of mutually exclusive choices that always keeps one selected. */
-export function SegmentedControl<T extends string>({ value, options, label, onChange }: Props<T>) {
+export function SegmentedControl<T extends string>({
+  value,
+  options,
+  label,
+  onChange,
+}: Props<T>) {
   return (
     <ToggleGroup
       type="single"

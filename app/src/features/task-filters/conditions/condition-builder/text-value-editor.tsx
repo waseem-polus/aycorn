@@ -25,9 +25,12 @@ export function TextValueEditor({ text, autoFocus, onChange }: Props) {
     if (!timer.current) setDraft(text);
   }, [text]);
 
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
 
   const commit = (value: string) => {
     if (timer.current) clearTimeout(timer.current);

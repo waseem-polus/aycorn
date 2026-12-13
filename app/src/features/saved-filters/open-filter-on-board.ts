@@ -10,8 +10,12 @@ import type { Board } from "@/features/saved-filters/saved-filter-types";
 export const setActiveFilterOnBoard = (board: Board, filterId: number) => {
   try {
     const key = activeFiltersKey(boardScope(board));
-    const stored: unknown = JSON.parse(window.localStorage.getItem(key) ?? "[]");
-    const ids = Array.isArray(stored) ? stored.filter((x): x is number => typeof x === "number") : [];
+    const stored: unknown = JSON.parse(
+      window.localStorage.getItem(key) ?? "[]",
+    );
+    const ids = Array.isArray(stored)
+      ? stored.filter((x): x is number => typeof x === "number")
+      : [];
     if (!ids.includes(filterId)) ids.push(filterId);
     window.localStorage.setItem(key, JSON.stringify(ids));
   } catch {

@@ -8,7 +8,11 @@ import type {
 import type { BoardView } from "@/features/views/view-types";
 import type { BulkResult } from "@/types/types";
 
-const request = async <T>(method: string, url: string, body?: unknown): Promise<T> => {
+const request = async <T>(
+  method: string,
+  url: string,
+  body?: unknown,
+): Promise<T> => {
   const res = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -21,10 +25,15 @@ const request = async <T>(method: string, url: string, body?: unknown): Promise<
 /** Every saved-filter write. Each one refreshes the shared filter list on success. */
 export function useSavedFilterMutations() {
   const queryClient = useQueryClient();
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_KEY });
+  const invalidate = () =>
+    queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_KEY });
 
   const create = useMutation({
-    mutationFn: (body: { name: string; definition: FilterDefinition; viewId?: number }) =>
+    mutationFn: (body: {
+      name: string;
+      definition: FilterDefinition;
+      viewId?: number;
+    }) =>
       request<SavedFilter>("POST", "/api/filter", {
         name: body.name,
         definition: body.definition,
@@ -40,12 +49,14 @@ export function useSavedFilterMutations() {
   });
 
   const duplicate = useMutation({
-    mutationFn: (id: number) => request<SavedFilter>("POST", `/api/filter/${id}/duplicate`),
+    mutationFn: (id: number) =>
+      request<SavedFilter>("POST", `/api/filter/${id}/duplicate`),
     onSuccess: invalidate,
   });
 
   const bulkDelete = useMutation({
-    mutationFn: (ids: number[]) => request<BulkResult>("POST", "/api/filter/bulk/delete", { ids }),
+    mutationFn: (ids: number[]) =>
+      request<BulkResult>("POST", "/api/filter/bulk/delete", { ids }),
     onSuccess: invalidate,
   });
 
@@ -69,10 +80,13 @@ export function useSavedFilterMutations() {
    */
   const setViewFilters = useMutation({
     mutationFn: ({ view, ids }: { view: BoardView; ids: number[] }) =>
-      request<BulkResult>("PUT", `/api/view/${view.ID}/filters`, { filterIds: ids }),
+      request<BulkResult>("PUT", `/api/view/${view.ID}/filters`, {
+        filterIds: ids,
+      }),
     onMutate: async ({ view, ids }) => {
       await queryClient.cancelQueries({ queryKey: SAVED_FILTERS_KEY });
-      const previous = queryClient.getQueryData<SavedFilter[]>(SAVED_FILTERS_KEY);
+      const previous =
+        queryClient.getQueryData<SavedFilter[]>(SAVED_FILTERS_KEY);
       queryClient.setQueryData<SavedFilter[]>(SAVED_FILTERS_KEY, (old) =>
         old?.map((f) => {
           const others = f.Pins.filter((p) => p.ViewID !== view.ID);
@@ -96,7 +110,8 @@ export function useSavedFilterMutations() {
       return { previous };
     },
     onError: (_err, _vars, context) => {
-      if (context?.previous) queryClient.setQueryData(SAVED_FILTERS_KEY, context.previous);
+      if (context?.previous)
+        queryClient.setQueryData(SAVED_FILTERS_KEY, context.previous);
     },
     onSettled: invalidate,
   });

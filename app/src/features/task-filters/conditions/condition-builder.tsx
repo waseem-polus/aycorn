@@ -36,6 +36,11 @@ import { useLinkConditionData } from "@/features/task-filters/conditions/hooks/u
 type Props = {
   tree: ConditionTreeAPI;
   sources: ConditionOptionSources;
+  /**
+   * The "Conditions" label, count and Clear all. Drawer pages hide it and put
+   * Clear (with the count) in their header instead.
+   */
+  showHeader?: boolean;
 };
 
 /** Every droppable carries the group it belongs to; end zones also flag `end`. */
@@ -46,7 +51,7 @@ type DropData = { groupId: string; end?: boolean };
  * and the tree. Owns drag and drop for the whole tree so nodes can move
  * between groups, not just within one.
  */
-export function ConditionBuilder({ tree, sources }: Props) {
+export function ConditionBuilder({ tree, sources, showHeader = true }: Props) {
   const { root } = tree;
   const { linkTypes, linkTaskSource } = useLinkConditionData();
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -54,8 +59,12 @@ export function ConditionBuilder({ tree, sources }: Props) {
   const activeNode = activeId ? (findNode(root, activeId)?.node ?? null) : null;
 
   const sensors = useSensors(
-    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(ScrollSafePointerSensor, {
+      activationConstraint: { distance: 4 },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
 
   /**
@@ -85,8 +94,14 @@ export function ConditionBuilder({ tree, sources }: Props) {
   const trackDropTarget = ({ active, over }: DragMoveEvent) => {
     const data = over?.data.current as DropData | undefined;
     if (!over || !data || !activeNode) return setDropTarget(null);
-    if (!fitsAtDepth(activeNode, groupDepth(root, data.groupId))) return setDropTarget(null);
-    if (data.end) return setDropTarget({ groupId: data.groupId, overId: null, after: false });
+    if (!fitsAtDepth(activeNode, groupDepth(root, data.groupId)))
+      return setDropTarget(null);
+    if (data.end)
+      return setDropTarget({
+        groupId: data.groupId,
+        overId: null,
+        after: false,
+      });
     const dragged = active.rect.current.translated;
     const after = dragged
       ? dragged.top + dragged.height / 2 > over.rect.top + over.rect.height / 2
@@ -102,13 +117,15 @@ export function ConditionBuilder({ tree, sources }: Props) {
     if (!target || !id) return;
 
     const source = findNode(root, id);
-    const group = findNode(root, target.groupId)?.node as ConditionGroup | undefined;
+    const group = findNode(root, target.groupId)?.node as
+      ConditionGroup | undefined;
     if (!source?.parent || !group) return;
 
     // The target index is in the group as it is now; moveNode wants it as it
     // will be once the node is lifted out of its current spot.
     let index = target.overId
-      ? group.children.findIndex((c) => c.id === target.overId) + (target.after ? 1 : 0)
+      ? group.children.findIndex((c) => c.id === target.overId) +
+        (target.after ? 1 : 0)
       : group.children.length;
     if (source.parent.id === target.groupId && source.index < index) index -= 1;
     tree.move(id, target.groupId, index);
@@ -119,25 +136,29 @@ export function ConditionBuilder({ tree, sources }: Props) {
       value={{ tree, sources, linkTypes, linkTaskSource, activeId, dropTarget }}
     >
       <section className="flex flex-col gap-3" data-vaul-no-drag>
-        <div className="flex flex-col gap-1">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Conditions</span>
-              {tree.completeCount > 0 && (
-                <Badge variant="secondary">{tree.completeCount}</Badge>
-              )}
+        {showHeader && (
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">
+                  Conditions
+                </span>
+                {tree.completeCount > 0 && (
+                  <Badge variant="secondary">{tree.completeCount}</Badge>
+                )}
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 text-muted-foreground"
+                disabled={root.children.length === 0}
+                onClick={tree.clearAll}
+              >
+                Clear all
+              </Button>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 text-muted-foreground"
-              disabled={root.children.length === 0}
-              onClick={tree.clearAll}
-            >
-              Clear all
-            </Button>
           </div>
-        </div>
+        )}
 
         <DndContext
           sensors={sensors}
@@ -152,7 +173,10 @@ export function ConditionBuilder({ tree, sources }: Props) {
           }}
         >
           {root.children.length > 1 && (
-            <MatchToggle value={root.match} onChange={(m) => tree.setMatch(root.id, m)} />
+            <MatchToggle
+              value={root.match}
+              onChange={(m) => tree.setMatch(root.id, m)}
+            />
           )}
           <GroupChildren
             group={root}

@@ -9,8 +9,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { allSourceOptions, type OptionSource } from "@/features/task-filters/option-groups";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
+import { EnumValueEditorDrawer } from "@/features/task-filters/conditions/condition-builder/enum-value-editor/enum-value-editor-drawer";
+import {
+  allSourceOptions,
+  type OptionSource,
+} from "@/features/task-filters/option-groups";
 
 type Props = {
   source: OptionSource;
@@ -36,10 +45,28 @@ export function EnumValueEditor({
   onChange,
 }: Props) {
   const options = allSourceOptions(source);
+  const inDrawer = useDrawerSubPages() !== null;
 
   const toggle = (key: string | number) => {
-    onChange(selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key]);
+    onChange(
+      selected.includes(key)
+        ? selected.filter((k) => k !== key)
+        : [...selected, key],
+    );
   };
+
+  if (inDrawer) {
+    return (
+      <EnumValueEditorDrawer
+        source={source}
+        plural={plural}
+        selected={selected}
+        open={open}
+        onOpenChange={onOpenChange}
+        onChange={onChange}
+      />
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -67,7 +94,8 @@ export function EnumValueEditor({
                   variant={option ? "secondary" : "outline"}
                   className={cn(
                     "gap-1 py-0.5 pr-1 pl-1.5",
-                    !option && "border-dashed font-normal text-muted-foreground",
+                    !option &&
+                      "border-dashed font-normal text-muted-foreground",
                   )}
                 >
                   {option?.lead}
@@ -76,7 +104,9 @@ export function EnumValueEditor({
                       <span className="max-w-32 truncate">{label}</span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      {option ? label : "This value doesn't exist on this board, so it matches nothing here."}
+                      {option
+                        ? label
+                        : "This value doesn't exist on this board, so it matches nothing here."}
                     </TooltipContent>
                   </Tooltip>
                   <button
@@ -107,11 +137,7 @@ export function EnumValueEditor({
           </PopoverTrigger>
         </div>
       </PopoverAnchor>
-      <PopoverContent
-        className="w-72 p-0"
-        align="start"
-        data-vaul-no-drag
-      >
+      <PopoverContent className="w-72 p-0" align="start" data-vaul-no-drag>
         <OptionCommandList
           {...source}
           selected={selected}
@@ -119,7 +145,9 @@ export function EnumValueEditor({
           searchPlaceholder={`Search ${plural}…`}
           footer={
             <div className="flex items-center justify-between border-t px-3 py-1.5 text-sm">
-              <span className="text-muted-foreground">{selected.length} selected</span>
+              <span className="text-muted-foreground">
+                {selected.length} selected
+              </span>
               <Button
                 variant="ghost"
                 size="sm"

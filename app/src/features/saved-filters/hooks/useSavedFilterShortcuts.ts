@@ -2,7 +2,8 @@ import { useHotkeys } from "@tanstack/react-hotkeys";
 import type { Hotkey } from "@tanstack/hotkeys";
 
 /** The hotkey for the nth (1-based) pinned saved filter. Also drives the chip's tooltip hint. */
-export const savedFilterHotkey = (position: number) => `Alt+${position}` as Hotkey;
+export const savedFilterHotkey = (position: number) =>
+  `Alt+${position}` as Hotkey;
 
 /** Turns every saved filter off. */
 export const clearSavedFiltersHotkey = "Alt+0" as Hotkey;

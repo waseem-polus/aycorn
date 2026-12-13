@@ -1,4 +1,7 @@
-import { basicToConditions, type LegacyBasicFilters } from "@/features/task-filters/conditions/basic-to-conditions";
+import {
+  basicToConditions,
+  type LegacyBasicFilters,
+} from "@/features/task-filters/conditions/basic-to-conditions";
 import {
   countCompleteLeaves,
   createRoot,
@@ -11,7 +14,9 @@ import type {
 import { upgradeGroup } from "@/features/task-filters/conditions/condition-upgrade";
 
 type StoredCondition = Omit<Condition, "id">;
-type StoredGroup = Omit<ConditionGroup, "id" | "children"> & { children: StoredNode[] };
+type StoredGroup = Omit<ConditionGroup, "id" | "children"> & {
+  children: StoredNode[];
+};
 type StoredNode = StoredCondition | StoredGroup;
 
 /**
@@ -27,7 +32,11 @@ type StoredNode = StoredCondition | StoredGroup;
  */
 export type FilterDefinition =
   | { version: 3; conditions: StoredGroup }
-  | { version: 1 | 2; basic?: Partial<LegacyBasicFilters>; conditions?: StoredGroup };
+  | {
+      version: 1 | 2;
+      basic?: Partial<LegacyBasicFilters>;
+      conditions?: StoredGroup;
+    };
 
 const stripIds = (node: ConditionNode): StoredNode =>
   node.kind === "condition"
@@ -39,7 +48,11 @@ const stripIds = (node: ConditionNode): StoredNode =>
         // Omitted when unset so conditions without a span keep their saved form.
         ...(node.span && { span: node.span }),
       }
-    : { kind: "group", match: node.match, children: node.children.map(stripIds) };
+    : {
+        kind: "group",
+        match: node.match,
+        children: node.children.map(stripIds),
+      };
 
 const addIds = (node: StoredNode): ConditionNode =>
   node.kind === "condition"
@@ -57,8 +70,14 @@ export const toDefinition = (root: ConditionGroup): FilterDefinition => ({
  * both halves were ANDed, so this only works while the root matches "all";
  * an "any" root is wrapped in a group of its own first.
  */
-export const fromDefinition = (definition: FilterDefinition): ConditionGroup => {
-  const conditions = definition.conditions ?? { kind: "group", match: "all", children: [] };
+export const fromDefinition = (
+  definition: FilterDefinition,
+): ConditionGroup => {
+  const conditions = definition.conditions ?? {
+    kind: "group",
+    match: "all",
+    children: [],
+  };
   const tree = upgradeGroup({
     kind: "group",
     id: "root",
@@ -69,7 +88,8 @@ export const fromDefinition = (definition: FilterDefinition): ConditionGroup => 
 
   const basicRows = basicToConditions(definition.basic);
   if (basicRows.length === 0) return tree;
-  if (tree.match === "all") return { ...tree, children: [...basicRows, ...tree.children] };
+  if (tree.match === "all")
+    return { ...tree, children: [...basicRows, ...tree.children] };
   const wrapped: ConditionGroup = { ...tree, id: crypto.randomUUID() };
   return { ...createRoot(), children: [...basicRows, wrapped] };
 };
@@ -78,12 +98,17 @@ export const fromDefinition = (definition: FilterDefinition): ConditionGroup => 
 const stableStringify = (value: unknown): string =>
   JSON.stringify(value, (_key, v: unknown) =>
     v && typeof v === "object" && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)))
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).sort(([a], [b]) =>
+            a.localeCompare(b),
+          ),
+        )
       : v,
   );
 
 /** Canonical form of a tree, so an upgraded old definition equals its own upgrade. */
-export const treeKey = (root: ConditionGroup): string => stableStringify(toDefinition(root));
+export const treeKey = (root: ConditionGroup): string =>
+  stableStringify(toDefinition(root));
 
 export const definitionsEqual = (a: FilterDefinition, b: FilterDefinition) =>
   treeKey(fromDefinition(a)) === treeKey(fromDefinition(b));

@@ -46,10 +46,16 @@ export function useConditionTree(
     });
   };
 
-  const addCondition = (groupId: string, property: PropertyKey | null = null) => {
+  const addCondition = (
+    groupId: string,
+    property: PropertyKey | null = null,
+  ) => {
     const condition = ops.createCondition(property);
     update((r) => ops.addChild(r, groupId, condition));
-    setAutoOpen({ id: condition.id, picker: property ? "operator" : "property" });
+    setAutoOpen({
+      id: condition.id,
+      picker: property ? "operator" : "property",
+    });
   };
 
   /** A new group starts with one empty condition, ready for its property. */
@@ -99,14 +105,16 @@ export function useConditionTree(
     wrapInGroup: (id: string) => update((r) => ops.wrapInGroup(r, id)),
     move: (id: string, toGroupId: string, index: number) =>
       update((r) => ops.moveNode(r, id, toGroupId, index)),
-    shift: (id: string, delta: -1 | 1) => update((r) => ops.shiftNode(r, id, delta)),
+    shift: (id: string, delta: -1 | 1) =>
+      update((r) => ops.shiftNode(r, id, delta)),
     setMatch: (groupId: string, match: MatchMode) =>
       update((r) => ops.setMatch(r, groupId, match)),
     setProperty: (id: string, property: PropertyKey) =>
       update((r) => ops.setProperty(r, id, property)),
     setOperator: (id: string, operator: OperatorKey) =>
       update((r) => ops.setOperator(r, id, operator)),
-    setSpan: (id: string, span: DateSpan) => update((r) => ops.setSpan(r, id, span)),
+    setSpan: (id: string, span: DateSpan) =>
+      update((r) => ops.setSpan(r, id, span)),
     setValue: (id: string, value: ConditionValue) =>
       update((r) => ops.setValue(r, id, value)),
   };

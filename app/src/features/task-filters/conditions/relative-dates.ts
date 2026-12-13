@@ -60,7 +60,10 @@ const periodSpan = (
     }
     case "month": {
       const target = addMonths(day, offset);
-      return { start: startOfMonth(target), end: startOfDay(endOfMonth(target)) };
+      return {
+        start: startOfMonth(target),
+        end: startOfDay(endOfMonth(target)),
+      };
     }
     case "year": {
       const target = addYears(day, offset);
@@ -69,13 +72,17 @@ const periodSpan = (
   }
 };
 
-const resolveAnchor = (anchor: RelativeAnchor, { today, weekStartsOn }: DateContext): DaySpan => {
+const resolveAnchor = (
+  anchor: RelativeAnchor,
+  { today, weekStartsOn }: DateContext,
+): DaySpan => {
   const day = startOfDay(today);
   switch (anchor.type) {
     case "offset": {
       // A day shift is one day; a week, month or year shift is that whole
       // calendar period ("2 weeks from now" = the week that day falls in).
-      if (anchor.unit !== "day") return periodSpan(day, anchor.amount, anchor.unit, weekStartsOn);
+      if (anchor.unit !== "day")
+        return periodSpan(day, anchor.amount, anchor.unit, weekStartsOn);
       const target = addDays(day, anchor.amount);
       return { start: target, end: target };
     }
@@ -112,11 +119,13 @@ export const sameAnchor = (a: RelativeAnchor, b: RelativeAnchor): boolean =>
   a.type === b.type && a.unit === b.unit && signedAmount(a) === signedAmount(b);
 
 /** The one-click days above the custom builder: Yesterday, Today, Tomorrow. */
-export const QUICK_PICK_ANCHORS: RelativeAnchor[] = [-1, 0, 1].map((amount) => ({
-  type: "offset",
-  amount,
-  unit: "day",
-}));
+export const QUICK_PICK_ANCHORS: RelativeAnchor[] = [-1, 0, 1].map(
+  (amount) => ({
+    type: "offset",
+    amount,
+    unit: "day",
+  }),
+);
 
 export const isQuickPick = (anchor: RelativeAnchor): boolean =>
   QUICK_PICK_ANCHORS.some((pick) => sameAnchor(pick, anchor));
@@ -124,7 +133,8 @@ export const isQuickPick = (anchor: RelativeAnchor): boolean =>
 export const isDateRefComplete = (ref: DateRef | null): ref is DateRef =>
   !!ref && (ref.kind === "relative" || !!ref.date);
 
-const plural = (n: number, unit: RelativeUnit) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+const plural = (n: number, unit: RelativeUnit) =>
+  `${n} ${unit}${n === 1 ? "" : "s"}`;
 
 const anchorLabel = (anchor: RelativeAnchor): string => {
   switch (anchor.type) {
@@ -151,7 +161,9 @@ const anchorLabel = (anchor: RelativeAnchor): string => {
 
 /** How a ref reads on its button: the relative name, or the formatted day. */
 export const dateRefLabel = (ref: DateRef): string =>
-  ref.kind === "absolute" ? formatMonthDay(parseLocalDate(ref.date), true) : anchorLabel(ref.anchor);
+  ref.kind === "absolute"
+    ? formatMonthDay(parseLocalDate(ref.date), true)
+    : anchorLabel(ref.anchor);
 
 /** What a relative ref means today, e.g. "Nov 4 – Nov 10", for the muted hint. */
 export const dateSpanHint = (span: DaySpan): string =>
@@ -160,7 +172,10 @@ export const dateSpanHint = (span: DaySpan): string =>
     : `${formatMonthDay(span.start)} – ${formatMonthDay(span.end)}`;
 
 /** Switching to the Relative tab keeps the same day, as an offset from today. */
-export const toRelativeRef = (ref: DateRef | null, ctx: DateContext): DateRef | null =>
+export const toRelativeRef = (
+  ref: DateRef | null,
+  ctx: DateContext,
+): DateRef | null =>
   ref?.kind === "absolute" && ref.date
     ? {
         kind: "relative",

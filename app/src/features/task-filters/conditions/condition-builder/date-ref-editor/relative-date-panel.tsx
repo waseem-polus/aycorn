@@ -21,14 +21,19 @@ type Props = {
   onCommit: (ref: DateRef) => void;
 };
 
-const QUICK_PICKS: RelativeRef[] = QUICK_PICK_ANCHORS.map((anchor) => ({ kind: "relative", anchor }));
+const QUICK_PICKS: RelativeRef[] = QUICK_PICK_ANCHORS.map((anchor) => ({
+  kind: "relative",
+  anchor,
+}));
 
 /** The Relative tab: one-click days above a builder for everything else. */
 export function RelativeDatePanel({ value, ctx, onChange, onCommit }: Props) {
   return (
     <div className="flex w-72 flex-col gap-3 pt-1">
       <div className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-muted-foreground">Quick picks</span>
+        <span className="text-xs font-medium text-muted-foreground">
+          Quick picks
+        </span>
         <div className="grid grid-cols-3 gap-2">
           {QUICK_PICKS.map((pick) => {
             const selected = !!value && sameAnchor(value.anchor, pick.anchor);
@@ -52,7 +57,9 @@ export function RelativeDatePanel({ value, ctx, onChange, onCommit }: Props) {
       </div>
       <div className="flex items-center gap-2">
         <Separator className="flex-1 data-[orientation=horizontal]:w-auto" />
-        <span className="text-xs font-medium text-muted-foreground">Or build a custom range</span>
+        <span className="text-xs font-medium text-muted-foreground">
+          Or build a custom range
+        </span>
         <Separator className="flex-1 data-[orientation=horizontal]:w-auto" />
       </div>
       <CustomRelativeBuilder

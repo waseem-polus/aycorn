@@ -45,7 +45,9 @@ export function ViewOverflowMenu({ views, onSelect, onAdd }: Props) {
               <TooltipTrigger asChild>
                 <span className="truncate">{view.Name}</span>
               </TooltipTrigger>
-              {view.Name && <TooltipContent side="right">{view.Name}</TooltipContent>}
+              {view.Name && (
+                <TooltipContent side="right">{view.Name}</TooltipContent>
+              )}
             </Tooltip>
           </DropdownMenuItem>
         ))}

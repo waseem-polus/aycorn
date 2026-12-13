@@ -41,8 +41,16 @@ type Direction = "last" | "this" | "next";
 type PeriodUnit = Extract<RelativeAnchor, { type: "period" }>["unit"];
 
 const MODES: { value: Mode; label: string; example: string }[] = [
-  { value: "period", label: "Period", example: "e.g. last 7 days, or this month" },
-  { value: "shift", label: "Ago or from now", example: "e.g. 2 weeks from now" },
+  {
+    value: "period",
+    label: "Period",
+    example: "e.g. last 7 days, or this month",
+  },
+  {
+    value: "shift",
+    label: "Ago or from now",
+    example: "e.g. 2 weeks from now",
+  },
 ];
 
 const DIRECTIONS: { value: Direction; label: string }[] = [
@@ -59,24 +67,36 @@ const SHIFT_DIRECTIONS: { value: "ago" | "from_now"; label: string }[] = [
 const UNITS: RelativeUnit[] = ["day", "week", "month", "year"];
 const PERIOD_UNITS: PeriodUnit[] = ["week", "month", "year"];
 
-const DEFAULT_ANCHOR: RelativeAnchor = { type: "window", amount: 7, unit: "day" };
+const DEFAULT_ANCHOR: RelativeAnchor = {
+  type: "window",
+  amount: 7,
+  unit: "day",
+};
 const DEFAULT_AMOUNT = 7;
 
-const modeOf = (anchor: RelativeAnchor): Mode => (anchor.type === "offset" ? "shift" : "period");
+const modeOf = (anchor: RelativeAnchor): Mode =>
+  anchor.type === "offset" ? "shift" : "period";
 
 // The builder only makes "This …" periods; any other offset still shows as one.
 const directionOf = (anchor: RelativeAnchor): Direction =>
   anchor.type === "period" ? "this" : anchor.amount < 0 ? "last" : "next";
 
-const toPeriodUnit = (unit: RelativeUnit): PeriodUnit => (unit === "day" ? "week" : unit);
+const toPeriodUnit = (unit: RelativeUnit): PeriodUnit =>
+  unit === "day" ? "week" : unit;
 
-const unitLabel = (unit: RelativeUnit, plural: boolean) => (plural ? `${unit}s` : unit);
+const unitLabel = (unit: RelativeUnit, plural: boolean) =>
+  plural ? `${unit}s` : unit;
 
 /**
  * Builds any relative date outside the quick picks. Every change applies at
  * once; Enter in the number applies and closes the picker.
  */
-export function CustomRelativeBuilder({ anchor, ctx, onChange, onCommit }: Props) {
+export function CustomRelativeBuilder({
+  anchor,
+  ctx,
+  onChange,
+  onCommit,
+}: Props) {
   // The builder's own value, kept while a quick pick is the current value so
   // picking Tomorrow doesn't wipe what was being built.
   const [draft, setDraft] = useState<RelativeAnchor>(() =>
@@ -84,14 +104,18 @@ export function CustomRelativeBuilder({ anchor, ctx, onChange, onCommit }: Props
   );
   // "This week" has no number, so remember the last one for Last/Next.
   const [lastAmount, setLastAmount] = useState(() =>
-    draft.type === "period" ? DEFAULT_AMOUNT : Math.max(1, Math.abs(draft.amount)),
+    draft.type === "period"
+      ? DEFAULT_AMOUNT
+      : Math.max(1, Math.abs(draft.amount)),
   );
 
   // A quick pick lives above; the builder only shows values it could have made.
-  const applied = !!anchor && (!isQuickPick(anchor) || sameAnchor(anchor, draft));
+  const applied =
+    !!anchor && (!isQuickPick(anchor) || sameAnchor(anchor, draft));
   const current = applied ? anchor : draft;
   const mode = modeOf(current);
-  const magnitude = current.type === "period" ? lastAmount : Math.abs(current.amount);
+  const magnitude =
+    current.type === "period" ? lastAmount : Math.abs(current.amount);
   const sign = current.type !== "period" && current.amount < 0 ? -1 : 1;
 
   const update = (next: RelativeAnchor) => {
@@ -119,7 +143,8 @@ export function CustomRelativeBuilder({ anchor, ctx, onChange, onCommit }: Props
   };
 
   const handleAmountChange = (amount: number) => {
-    if (current.type !== "period") update({ ...current, amount: sign * amount });
+    if (current.type !== "period")
+      update({ ...current, amount: sign * amount });
   };
 
   const handleUnitChange = (unit: string) =>
@@ -145,16 +170,27 @@ export function CustomRelativeBuilder({ anchor, ctx, onChange, onCommit }: Props
 
   return (
     <div className="flex flex-col gap-2">
-      <Select value={mode} onValueChange={(next) => handleModeChange(next as Mode)}>
-        <SelectTrigger size="sm" className="w-full" aria-label="Kind of relative date">
-          <SelectValue>{MODES.find((m) => m.value === mode)?.label}</SelectValue>
+      <Select
+        value={mode}
+        onValueChange={(next) => handleModeChange(next as Mode)}
+      >
+        <SelectTrigger
+          size="sm"
+          className="w-full"
+          aria-label="Kind of relative date"
+        >
+          <SelectValue>
+            {MODES.find((m) => m.value === mode)?.label}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {MODES.map((m) => (
             <SelectItem key={m.value} value={m.value}>
               <span className="flex flex-col">
                 <span>{m.label}</span>
-                <span className="text-xs text-muted-foreground">{m.example}</span>
+                <span className="text-xs text-muted-foreground">
+                  {m.example}
+                </span>
               </span>
             </SelectItem>
           ))}
@@ -191,7 +227,10 @@ export function CustomRelativeBuilder({ anchor, ctx, onChange, onCommit }: Props
           value={sign < 0 ? "ago" : "from_now"}
           options={SHIFT_DIRECTIONS}
           onChange={(direction) =>
-            update({ ...current, amount: (direction === "ago" ? -1 : 1) * magnitude } as RelativeAnchor)
+            update({
+              ...current,
+              amount: (direction === "ago" ? -1 : 1) * magnitude,
+            } as RelativeAnchor)
           }
         />
       )}
@@ -199,7 +238,8 @@ export function CustomRelativeBuilder({ anchor, ctx, onChange, onCommit }: Props
       <div className="flex min-h-7 items-center gap-2 pt-1 text-sm text-muted-foreground">
         <CalendarIcon className="size-4 shrink-0" />
         <span className="flex-1">
-          Today that’s <span className="text-foreground">{dateSpanHint(span)}</span>
+          Today that’s{" "}
+          <span className="text-foreground">{dateSpanHint(span)}</span>
         </span>
         {/* While nothing (or a quick pick) is applied, offer the builder's value. */}
         {!applied && (

@@ -5,7 +5,13 @@ import type { PropertyIconSpec } from "@/features/task-filters/conditions/condit
 import { cn } from "@/lib/utils";
 
 /** A property's icon: a registry icon, or a relationship type's own icon in its color. */
-export function PropertyIcon({ icon, className }: { icon: PropertyIconSpec; className?: string }) {
+export function PropertyIcon({
+  icon,
+  className,
+}: {
+  icon: PropertyIconSpec;
+  className?: string;
+}) {
   if ("color" in icon) {
     return (
       <DynamicIcon

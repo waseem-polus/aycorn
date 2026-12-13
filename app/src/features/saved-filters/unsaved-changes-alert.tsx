@@ -51,7 +51,12 @@ export function UnsavedChangesAlert({
             </Button>
           }
         />
-        <Button size="sm" variant="outline" className="ml-auto" onClick={onDiscard}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="ml-auto"
+          onClick={onDiscard}
+        >
           <Undo2Icon />
           Discard
         </Button>

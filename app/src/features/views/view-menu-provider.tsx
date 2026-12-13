@@ -18,13 +18,17 @@ export function ViewMenuProvider({ children }: { children: React.ReactNode }) {
       setOpenMenu({ viewId, anchor });
     const close = (viewId: number, anchor: ViewMenuAnchor) =>
       setOpenMenu((current) =>
-        current?.viewId === viewId && current.anchor === anchor ? null : current,
+        current?.viewId === viewId && current.anchor === anchor
+          ? null
+          : current,
       );
     const closeAll = () => setOpenMenu(null);
     return { openMenu, open, close, closeAll };
   }, [openMenu]);
 
   return (
-    <ViewMenuContext.Provider value={value}>{children}</ViewMenuContext.Provider>
+    <ViewMenuContext.Provider value={value}>
+      {children}
+    </ViewMenuContext.Provider>
   );
 }

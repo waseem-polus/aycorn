@@ -31,7 +31,8 @@ export function GroupChildren({ group, depth, emptyText }: Props) {
     id: `end:${group.id}`,
     data: { groupId: group.id, end: true },
   });
-  const isEndTarget = dropTarget?.groupId === group.id && dropTarget.overId === null;
+  const isEndTarget =
+    dropTarget?.groupId === group.id && dropTarget.overId === null;
 
   return (
     <SortableContext items={group.children.map((c) => c.id)} strategy={noShift}>
@@ -42,7 +43,11 @@ export function GroupChildren({ group, depth, emptyText }: Props) {
             <SortableNode id={child.id} groupId={group.id}>
               {(handle) =>
                 child.kind === "group" ? (
-                  <ConditionGroupBox group={child} depth={depth + 1} handle={handle} />
+                  <ConditionGroupBox
+                    group={child}
+                    depth={depth + 1}
+                    handle={handle}
+                  />
                 ) : (
                   <ConditionRow condition={child} handle={handle} />
                 )
@@ -57,7 +62,10 @@ export function GroupChildren({ group, depth, emptyText }: Props) {
               {emptyText}
             </div>
           )}
-          <AddNodeButtons groupId={group.id} canAddGroup={depth < MAX_GROUP_DEPTH} />
+          <AddNodeButtons
+            groupId={group.id}
+            canAddGroup={depth < MAX_GROUP_DEPTH}
+          />
         </div>
       </div>
     </SortableContext>

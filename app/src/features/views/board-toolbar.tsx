@@ -12,6 +12,7 @@ import { adhocFilterHotkey } from "@/features/saved-filters/adhoc-filter/adhoc-f
 import {
   BoardToolbarRequestContext,
   type BoardToolbarAction,
+  type BoardToolbarRequest,
 } from "@/features/views/board-toolbar/board-toolbar-requests";
 import { sortHotkey } from "@/features/views/board-toolbar/sort-popover";
 import { useLocalStorage } from "@/features/calendar/hooks";
@@ -58,9 +59,7 @@ export function BoardToolbar({
     "aycorn.board.filterRow",
     true,
   );
-  const [request, setRequest] = useState<{ action: BoardToolbarAction } | null>(
-    null,
-  );
+  const [request, setRequest] = useState<BoardToolbarRequest | null>(null);
   const clearRequest = useCallback(() => setRequest(null), []);
 
   const toggleFilterRow = () => {
@@ -69,9 +68,9 @@ export function BoardToolbar({
   };
 
   /** Shows the filter row if needed; the piece that owns `action` handles it once mounted. */
-  const requestAction = (action: BoardToolbarAction) => {
+  const requestAction = (action: BoardToolbarAction, viewId?: number) => {
     setFilterRowShown(true);
-    setRequest({ action });
+    setRequest({ action, viewId });
   };
 
   // Bound here rather than in the popovers so they work while the row is hidden.
@@ -127,7 +126,9 @@ export function BoardToolbar({
   );
 
   return (
-    <BoardToolbarRequestContext.Provider value={{ request, clearRequest }}>
+    <BoardToolbarRequestContext.Provider
+      value={{ request, clearRequest, requestAction }}
+    >
       <ViewMenuProvider>
         <div className="flex min-w-0 flex-col gap-2">
           {isMobile ? (

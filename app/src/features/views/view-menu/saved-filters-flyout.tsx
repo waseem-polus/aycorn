@@ -1,22 +1,5 @@
 import { useState } from "react";
-import {
-  DndContext,
-  KeyboardSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
-import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
 import { PlusIcon } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { OptionCommandList } from "@/components/ui/option-command-list";
 import {
@@ -24,10 +7,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { viewFilters } from "@/features/saved-filters/board";
-import { useSavedFilterMutations } from "@/features/saved-filters/queries/useSavedFilterMutations";
-import { useSavedFiltersQuery } from "@/features/saved-filters/queries/useSavedFiltersQuery";
-import { PinnedFilterRow } from "@/features/views/view-menu/saved-filters-flyout/pinned-filter-row";
+import { useViewPinnedFilters } from "@/features/views/hooks/useViewPinnedFilters";
+import { PinnedFilterList } from "@/features/views/view-menu/saved-filters-flyout/pinned-filter-list";
 import type { BoardView } from "@/features/views/view-types";
 
 /**
@@ -38,55 +19,12 @@ import type { BoardView } from "@/features/views/view-types";
  */
 export function SavedFiltersFlyout({ view }: { view: BoardView }) {
   const [adding, setAdding] = useState(false);
-  const { data: savedFilters = [] } = useSavedFiltersQuery();
-  const { setViewFilters } = useSavedFilterMutations();
-  const pinned = viewFilters(savedFilters, view.ID);
-  const candidates = savedFilters.filter((f) => !pinned.some((p) => p.ID === f.ID));
-
-  const sensors = useSensors(
-    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
-  const save = (ids: number[]) =>
-    setViewFilters.mutate(
-      { view, ids },
-      { onError: () => toast.error("Couldn't update the view's saved filters. Try again.") },
-    );
-
-  const ids = pinned.map((f) => f.ID);
-
-  const onDragEnd = ({ active, over }: DragEndEvent) => {
-    if (!over || active.id === over.id) return;
-    save(arrayMove(ids, ids.indexOf(Number(active.id)), ids.indexOf(Number(over.id))));
-  };
+  const { savedFilters, pinned, ids, save } = useViewPinnedFilters(view);
+  const candidates = savedFilters.filter((f) => !ids.includes(f.ID));
 
   return (
     <div className="flex flex-col gap-2 p-3">
-      {pinned.length === 0 ? (
-        <div className="rounded-md border border-dashed px-3 py-3 text-center text-sm text-muted-foreground">
-          No saved filters on this view.
-        </div>
-      ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          modifiers={[restrictToVerticalAxis]}
-          onDragEnd={onDragEnd}
-        >
-          <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-            <div className="flex flex-col gap-0.5">
-              {pinned.map((filter) => (
-                <PinnedFilterRow
-                  key={filter.ID}
-                  filter={filter}
-                  onRemove={() => save(ids.filter((id) => id !== filter.ID))}
-                />
-              ))}
-            </div>
-          </SortableContext>
-        </DndContext>
-      )}
+      <PinnedFilterList pinned={pinned} onChange={save} />
 
       <Popover open={adding} onOpenChange={setAdding}>
         <PopoverTrigger asChild>

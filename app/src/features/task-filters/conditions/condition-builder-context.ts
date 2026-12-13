@@ -9,7 +9,9 @@ import type { TaskRelationshipType } from "@/types/types";
  * with no source isn't offered at all — the project page simply omits
  * `project`, since it's already scoped to one.
  */
-export type ConditionOptionSources = Partial<Record<StaticPropertyKey, OptionSource>>;
+export type ConditionOptionSources = Partial<
+  Record<StaticPropertyKey, OptionSource>
+>;
 
 /** Where a dragged node would land: before or after `overId`, or at the end of `groupId` when `overId` is null. */
 export type DropTarget = {
@@ -35,7 +37,9 @@ export const ConditionBuilderContext =
 export function useConditionBuilder(): ConditionBuilderContextValue {
   const ctx = useContext(ConditionBuilderContext);
   if (!ctx) {
-    throw new Error("useConditionBuilder must be used inside a ConditionBuilder");
+    throw new Error(
+      "useConditionBuilder must be used inside a ConditionBuilder",
+    );
   }
   return ctx;
 }

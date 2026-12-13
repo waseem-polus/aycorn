@@ -38,7 +38,8 @@ export const viewSortOptions = (board: Board): SortKey[] =>
   board.surface === "upcoming" ? ["project", ...SORT_KEYS] : SORT_KEYS;
 
 /** Calendars place tasks by time, so only lists and boards honour a sort. */
-export const sortApplies = (type: ViewType) => type === "list" || type === "board";
+export const sortApplies = (type: ViewType) =>
+  type === "list" || type === "board";
 
 /** "Priority ↓" for one rule, "3 sorts" for several, undefined for none. */
 export const sortSummary = (rules: SortRule[]): string | undefined => {

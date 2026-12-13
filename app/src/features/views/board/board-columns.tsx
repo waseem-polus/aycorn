@@ -58,7 +58,9 @@ const stageColumns = <T extends ChecklistTask>(
   return columns.map((stage) => ({
     key: `stage-${stage.ID}`,
     label: stage.Name,
-    description: workflowNames ? workflowNames[stage.Workflow] : stage.Description,
+    description: workflowNames
+      ? workflowNames[stage.Workflow]
+      : stage.Description,
     marker: <StageIcon stage={stage} />,
     color: stage.Color,
     tasks: tasks.filter((t) => t.Stage === stage.ID),
@@ -70,7 +72,9 @@ const stageColumns = <T extends ChecklistTask>(
   }));
 };
 
-const priorityColumns = <T extends ChecklistTask>(tasks: T[]): BoardColumn<T>[] =>
+const priorityColumns = <T extends ChecklistTask>(
+  tasks: T[],
+): BoardColumn<T>[] =>
   PRIORITIES.map((priority) => ({
     key: `priority-${priority}`,
     label: priority,
@@ -88,11 +92,13 @@ const typeColumns = <T extends ChecklistTask>(
   const categoryOrder = new Map(categories.map((c) => [c.ID, c.SortOrder]));
   const types = new Map(taskTypes.map((t) => [t.ID, t]));
   // A task whose type isn't in the list (still loading) keeps its own column.
-  for (const task of tasks) if (!types.has(task.Type.ID)) types.set(task.Type.ID, task.Type);
+  for (const task of tasks)
+    if (!types.has(task.Type.ID)) types.set(task.Type.ID, task.Type);
   return [...types.values()]
     .sort(
       (a, b) =>
-        (categoryOrder.get(a.Category) ?? 999) - (categoryOrder.get(b.Category) ?? 999) ||
+        (categoryOrder.get(a.Category) ?? 999) -
+          (categoryOrder.get(b.Category) ?? 999) ||
         a.Name.localeCompare(b.Name),
     )
     .map((type) => ({

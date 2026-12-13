@@ -1,0 +1,30 @@
+/**
+ * Touch sizes for mobile drawers — the mobile standard the rest of the app
+ * should follow (see docs/mobile-design-standard.md).
+ *
+ * - Anything tappable is at least 44px tall (Apple's minimum touch target).
+ * - Anything you type into is 48px tall, with 16px text so iOS doesn't zoom.
+ */
+export const DRAWER_ICON_BUTTON = "size-11";
+
+/**
+ * Applied once by `ExpandableDrawer`, so shared controls rendered inline in
+ * a drawer page (the condition builder, the view name field, Layout's
+ * toggles…) meet the touch sizes without each one knowing it's in a drawer.
+ * Only raises minimums, so a drawer component's own larger size wins.
+ * Popovers opened from a drawer are portalled outside it and keep their
+ * desktop density.
+ */
+export const DRAWER_TOUCH_SIZING = [
+  "**:data-[slot=button]:min-h-11 **:data-[slot=button]:min-w-11",
+  // Buttons that open a popover or menu take the trigger's slot, not "button".
+  "**:data-[slot=popover-trigger]:min-h-11 **:data-[slot=popover-trigger]:min-w-11",
+  "**:data-[slot=dropdown-menu-trigger]:min-h-11 **:data-[slot=dropdown-menu-trigger]:min-w-11",
+  "**:data-[slot=select-trigger]:min-h-11",
+  // dnd-kit grips (every draggable's handle carries data-drag-handle).
+  "**:data-drag-handle:min-h-11 **:data-drag-handle:min-w-8",
+  "**:data-[slot=toggle]:min-h-11 **:data-[slot=toggle-group-item]:min-h-11",
+  "**:data-[slot=input]:min-h-12 **:data-[slot=input]:text-base",
+  "**:data-[slot=input-group]:min-h-12",
+  "**:data-[slot=textarea]:text-base",
+].join(" ");

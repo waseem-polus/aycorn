@@ -2,7 +2,11 @@ import { toast } from "sonner";
 import type { Board } from "@/features/saved-filters/saved-filter-types";
 import { useViewMutations } from "@/features/views/queries/useViewMutations";
 import { useViewsQuery } from "@/features/views/queries/useViewsQuery";
-import type { BoardView, ViewPatch, ViewType } from "@/features/views/view-types";
+import type {
+  BoardView,
+  ViewPatch,
+  ViewType,
+} from "@/features/views/view-types";
 
 /**
  * A board's views and the one being shown. `requestedId` comes from the URL;
@@ -62,7 +66,17 @@ export function useBoardViews(board: Board, requestedId: number | undefined) {
       onError: () => toast.error("Couldn't reorder views. Try again."),
     });
 
-  return { board, views, active, isPending, create, update, duplicate, remove, reorder };
+  return {
+    board,
+    views,
+    active,
+    isPending,
+    create,
+    update,
+    duplicate,
+    remove,
+    reorder,
+  };
 }
 
 export type BoardViewsAPI = ReturnType<typeof useBoardViews>;

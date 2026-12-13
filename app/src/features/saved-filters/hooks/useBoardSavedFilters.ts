@@ -1,7 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { useLocalStorage } from "@/features/calendar/hooks";
-import { boardScope, pinIsOnBoard, viewFilters } from "@/features/saved-filters/board";
+import {
+  boardScope,
+  pinIsOnBoard,
+  viewFilters,
+} from "@/features/saved-filters/board";
 import {
   fromDefinition,
   toDefinition,
@@ -9,7 +13,10 @@ import {
 } from "@/features/saved-filters/filter-definition";
 import { useSavedFilterMutations } from "@/features/saved-filters/queries/useSavedFilterMutations";
 import { useSavedFiltersQuery } from "@/features/saved-filters/queries/useSavedFiltersQuery";
-import type { Board, SavedFilter } from "@/features/saved-filters/saved-filter-types";
+import type {
+  Board,
+  SavedFilter,
+} from "@/features/saved-filters/saved-filter-types";
 import { useAppSettingsQuery } from "@/features/settings/queries/useAppSettingsQuery";
 import { createRoot } from "@/features/task-filters/conditions/condition-tree-ops";
 import type {
@@ -23,10 +30,13 @@ import type { BoardView } from "@/features/views/view-types";
 
 type Drafts = Record<string, ConditionGroup>;
 
-export const activeFiltersKey = (scope: string) => `aycorn.${scope}.activeFilters`;
+export const activeFiltersKey = (scope: string) =>
+  `aycorn.${scope}.activeFilters`;
 
 export const isTree = (value: unknown): value is ConditionGroup =>
-  !!value && typeof value === "object" && (value as ConditionGroup).kind === "group";
+  !!value &&
+  typeof value === "object" &&
+  (value as ConditionGroup).kind === "group";
 
 /**
  * The saved filters on a view's bar: the ones pinned to the view, which are
@@ -48,15 +58,24 @@ export function useBoardSavedFilters(board: Board, view: BoardView | null) {
   const mutations = useSavedFilterMutations();
   const pinned = viewFilters(savedFilters, view?.ID ?? null);
 
-  const [activeIds, setActiveIds] = useLocalStorage<number[]>(activeFiltersKey(scope), []);
-  const [drafts, setDrafts] = useLocalStorage<Drafts>(`aycorn.${scope}.drafts`, {});
+  const [activeIds, setActiveIds] = useLocalStorage<number[]>(
+    activeFiltersKey(scope),
+    [],
+  );
+  const [drafts, setDrafts] = useLocalStorage<Drafts>(
+    `aycorn.${scope}.drafts`,
+    {},
+  );
 
   // Saved trees get fresh node ids when parsed. Keyed on the definitions'
   // content, so a refetch that only renamed or re-pinned keeps the same ids
   // and an open editor's rows don't remount.
-  const definitionsKey = JSON.stringify(savedFilters.map((f) => [f.ID, f.Definition]));
+  const definitionsKey = JSON.stringify(
+    savedFilters.map((f) => [f.ID, f.Definition]),
+  );
   const savedTrees = useMemo(
-    () => new Map(savedFilters.map((f) => [f.ID, fromDefinition(f.Definition)])),
+    () =>
+      new Map(savedFilters.map((f) => [f.ID, fromDefinition(f.Definition)])),
     // savedFilters is read through its content key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [definitionsKey],
@@ -72,7 +91,8 @@ export function useBoardSavedFilters(board: Board, view: BoardView | null) {
   const find = (id: number) => pinned.find((f) => f.ID === id) ?? null;
 
   /** The tree a filter applies right now: its draft, else what's saved. */
-  const treeOf = (filter: SavedFilter): ConditionGroup => draftOf(filter.ID) ?? savedTree(filter);
+  const treeOf = (filter: SavedFilter): ConditionGroup =>
+    draftOf(filter.ID) ?? savedTree(filter);
 
   const isEdited = (filter: SavedFilter): boolean => {
     const draft = draftOf(filter.ID);
@@ -96,7 +116,9 @@ export function useBoardSavedFilters(board: Board, view: BoardView | null) {
     }
     if (Object.keys(drafts).some((id) => !ids.has(Number(id)))) {
       setDrafts((prev) =>
-        Object.fromEntries(Object.entries(prev).filter(([id]) => ids.has(Number(id)))),
+        Object.fromEntries(
+          Object.entries(prev).filter(([id]) => ids.has(Number(id))),
+        ),
       );
     }
   }, [isPending, onBoardKey, activeIds, drafts, setActiveIds, setDrafts]);
@@ -118,11 +140,17 @@ export function useBoardSavedFilters(board: Board, view: BoardView | null) {
 
   const setActive = (id: number, on: boolean) =>
     setActiveIds((prev) =>
-      on ? (prev.includes(id) ? prev : [...prev, id]) : prev.filter((x) => x !== id),
+      on
+        ? prev.includes(id)
+          ? prev
+          : [...prev, id]
+        : prev.filter((x) => x !== id),
     );
 
   const toggle = (id: number) =>
-    setActiveIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    setActiveIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
 
   const clearDraft = (id: number) =>
     setDrafts((prev) => {
@@ -132,11 +160,16 @@ export function useBoardSavedFilters(board: Board, view: BoardView | null) {
     });
 
   /** Applies a tree edit to a filter's draft, starting one from what's saved. */
-  const updateTree = (id: number, fn: (root: ConditionGroup) => ConditionGroup) => {
+  const updateTree = (
+    id: number,
+    fn: (root: ConditionGroup) => ConditionGroup,
+  ) => {
     const filter = find(id);
     if (!filter) return;
     setDrafts((prev) => {
-      const current = isTree(prev[id]) ? upgradeGroup(prev[id]) : savedTree(filter);
+      const current = isTree(prev[id])
+        ? upgradeGroup(prev[id])
+        : savedTree(filter);
       return { ...prev, [id]: fn(current) };
     });
   };
@@ -146,7 +179,10 @@ export function useBoardSavedFilters(board: Board, view: BoardView | null) {
     const filter = find(id);
     if (!filter) return;
     try {
-      await mutations.update.mutateAsync({ id, patch: { definition: toDefinition(treeOf(filter)) } });
+      await mutations.update.mutateAsync({
+        id,
+        patch: { definition: toDefinition(treeOf(filter)) },
+      });
       clearDraft(id);
       toast.success(`Saved “${filter.Name}”.`);
     } catch {
@@ -155,15 +191,20 @@ export function useBoardSavedFilters(board: Board, view: BoardView | null) {
   };
 
   /**
-   * Creates a filter pinned to this view and toggles it on. Returns it, or
-   * null when the request failed (already reported).
+   * Creates a filter pinned to this view (or `viewId`, another of the board's
+   * views) and toggles it on. Returns it, or null when the request failed
+   * (already reported).
    */
-  const create = async (name: string, root: ConditionGroup = createRoot()) => {
+  const create = async (
+    name: string,
+    root: ConditionGroup = createRoot(),
+    viewId = view?.ID,
+  ) => {
     try {
       const created = await mutations.create.mutateAsync({
         name,
         definition: toDefinition(root),
-        viewId: view?.ID,
+        viewId,
       });
       setActive(created.ID, true);
       return created;

@@ -17,7 +17,9 @@ import {
 import { toApiDayEnd, toApiDayStart } from "@/utils/date";
 
 /** Link properties travel as `taskLink` plus the relationship type and direction. */
-const wireProperty = (c: Condition): Pick<WireCondition, "property" | "linkType" | "direction"> => {
+const wireProperty = (
+  c: Condition,
+): Pick<WireCondition, "property" | "linkType" | "direction"> => {
   const link = parseLinkPropertyKey(c.property!);
   return link
     ? { property: "taskLink", linkType: link.typeId, direction: link.direction }
@@ -35,8 +37,11 @@ const toWireCondition = (c: Condition, ctx: DateContext): WireCondition => {
   const v = c.value;
   if (!v) return base;
   // Only sent when it changes the meaning; "any" is the server's default.
-  const entire = c.span === "entire" && !!STATIC_PROPERTIES[c.property as StaticPropertyKey]?.spansRange;
-  const withSpan = (w: WireCondition): WireCondition => (entire ? { ...w, span: "entire" } : w);
+  const entire =
+    c.span === "entire" &&
+    !!STATIC_PROPERTIES[c.property as StaticPropertyKey]?.spansRange;
+  const withSpan = (w: WireCondition): WireCondition =>
+    entire ? { ...w, span: "entire" } : w;
   switch (v.kind) {
     case "ids":
       return { ...base, values: v.ids };
@@ -55,14 +60,23 @@ const toWireCondition = (c: Condition, ctx: DateContext): WireCondition => {
       // choice (`span`) decides what they're compared against. before = the
       // span's first instant, after = its last, on = the whole span. A single
       // day is a one-day span, so "on This week" and "on Nov 4" work alike.
-      if (c.operator === "before") return withSpan({ ...base, at: toApiDayStart(span.start) });
-      if (c.operator === "after") return withSpan({ ...base, at: toApiDayEnd(span.end) });
-      return withSpan({ ...base, from: toApiDayStart(span.start), to: toApiDayEnd(span.end) });
+      if (c.operator === "before")
+        return withSpan({ ...base, at: toApiDayStart(span.start) });
+      if (c.operator === "after")
+        return withSpan({ ...base, at: toApiDayEnd(span.end) });
+      return withSpan({
+        ...base,
+        from: toApiDayStart(span.start),
+        to: toApiDayEnd(span.end),
+      });
     }
   }
 };
 
-const toWireGroup = (group: ConditionGroup, ctx: DateContext): WireGroup | null => {
+const toWireGroup = (
+  group: ConditionGroup,
+  ctx: DateContext,
+): WireGroup | null => {
   const children: WireGroup["children"] = [];
   for (const child of group.children) {
     if (child.kind === "group") {
@@ -80,18 +94,22 @@ const toWireGroup = (group: ConditionGroup, ctx: DateContext): WireGroup | null 
  * groups left empty by them stripped, so a half-built row never changes the
  * results. Null when nothing applies. `ctx` pins relative dates to a day.
  */
-export const toWire = (root: ConditionGroup, ctx: DateContext): WireGroup | null =>
-  toWireGroup(root, ctx);
+export const toWire = (
+  root: ConditionGroup,
+  ctx: DateContext,
+): WireGroup | null => toWireGroup(root, ctx);
 
 const treeControlsArchived = (group: WireGroup): boolean =>
   group.children.some((c) =>
     "match" in c
       ? treeControlsArchived(c)
-      : c.property === "project" && (c.operator === "is_archived" || c.operator === "is_not_archived"),
+      : c.property === "project" &&
+        (c.operator === "is_archived" || c.operator === "is_not_archived"),
   );
 
 /**
  * Whether any of the trees decides archived-project visibility. /upcoming
  * hides archived projects' tasks by default, unless a condition takes control.
  */
-export const controlsArchived = (trees: WireGroup[]): boolean => trees.some(treeControlsArchived);
+export const controlsArchived = (trees: WireGroup[]): boolean =>
+  trees.some(treeControlsArchived);

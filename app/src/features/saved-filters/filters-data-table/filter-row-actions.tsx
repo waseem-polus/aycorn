@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { CopyIcon, ExternalLinkIcon, MoreHorizontalIcon, Trash2Icon } from "lucide-react";
+import {
+  CopyIcon,
+  ExternalLinkIcon,
+  MoreHorizontalIcon,
+  Trash2Icon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +34,12 @@ export function FilterRowActions({ filter }: { filter: SavedFilter }) {
     setActiveFilterOnBoard(board, filter.ID);
     const search = { view: firstPin.ViewID };
     if (board.surface === "upcoming") navigate({ to: "/upcoming", search });
-    else navigate({ to: "/project/$projectId", params: { projectId: String(board.projectId) }, search });
+    else
+      navigate({
+        to: "/project/$projectId",
+        params: { projectId: String(board.projectId) },
+        search,
+      });
   };
 
   return (
@@ -63,14 +73,21 @@ export function FilterRowActions({ filter }: { filter: SavedFilter }) {
             Duplicate
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={() => setDeleting(true)}
+          >
             <Trash2Icon />
             Delete…
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {/* A sibling of the menu, not a child: portal'd dialog events bubble through the React tree. */}
-      <DeleteSavedFiltersDialog filters={[filter]} open={deleting} onOpenChange={setDeleting} />
+      <DeleteSavedFiltersDialog
+        filters={[filter]}
+        open={deleting}
+        onOpenChange={setDeleting}
+      />
     </>
   );
 }

@@ -28,10 +28,12 @@ import type { BoardViewsAPI } from "@/features/views/hooks/useBoardViews";
 import { useViewActions } from "@/features/views/hooks/useViewActions";
 import { useViewShortcuts } from "@/features/views/hooks/useViewShortcuts";
 import { useVisibleTabs } from "@/features/views/hooks/useVisibleTabs";
-import { ViewMenu } from "@/features/views/view-menu";
 import { useViewMenuState } from "@/features/views/view-menu-context";
 import { ViewOverflowMenu } from "@/features/views/view-tabs/view-overflow-menu";
-import { ViewSelectMobile } from "@/features/views/view-tabs/view-select-mobile";
+import {
+  ViewDrawerMobile,
+  type ViewDrawerPage,
+} from "@/features/views/view-tabs/view-drawer-mobile";
 import { ViewTab } from "@/features/views/view-tabs/view-tab";
 import { useIsMobile } from "@/hooks/useMobile";
 import { useRegisterCommands } from "@/features/command-palette/hooks/useRegisterCommands";
@@ -48,8 +50,8 @@ type Props = {
  * A board's views as a tab strip: select, drag to reorder, and [+] to add
  * one. A roving tablist — ←/→ move, Enter on the selected tab opens its menu —
  * plus Alt+Shift+1…9. Right-click opens a tab's menu (see `ViewMenu`). Tabs
- * that don't fit collapse into a `+N` menu; on mobile the strip is a dropdown
- * instead.
+ * that don't fit collapse into a `+N` menu; on mobile the strip is a drawer
+ * instead (see `ViewDrawerMobile`).
  *
  * Which view's menu is open is shared (see `ViewMenuProvider`) so the
  * toolbar's settings button can open the same one.
@@ -61,9 +63,15 @@ export function ViewTabs({ api, selectedId, onSelect, sources }: Props) {
   const { openMenu, closeAll } = menuState;
   // Which view is being renamed in its tab.
   const [renamingId, setRenamingId] = useState<number | null>(null);
-  // Switching to another view (tab click, shortcut, URL) closes its menu.
+  // Which page the mobile views drawer shows; it opens through `menuState` ("mobile").
+  const [drawerPage, setDrawerPage] = useState<ViewDrawerPage>({
+    kind: "views",
+  });
+  // Switching to another view (tab click, shortcut, URL) closes its menu. The
+  // mobile drawer instead follows the shown view (e.g. onto a new duplicate).
   useEffect(() => {
-    if (openMenu !== null && openMenu.viewId !== selectedId) closeAll();
+    if (openMenu === null || openMenu.anchor === "mobile") return;
+    if (openMenu.viewId !== selectedId) closeAll();
   }, [selectedId, openMenu, closeAll]);
   const actions = useViewActions(api, selectedId, onSelect);
   const { deleting, setDeleting } = actions;
@@ -72,9 +80,13 @@ export function ViewTabs({ api, selectedId, onSelect, sources }: Props) {
   const rowRef = useRef<HTMLDivElement | null>(null);
   const tablistRef = useRef<HTMLDivElement | null>(null);
   const sensors = useSensors(
-    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(ScrollSafePointerSensor, {
+      activationConstraint: { distance: 4 },
+    }),
     // No handle on tabs: touch drag needs a long press so swipes still scroll.
-    useSensor(TouchSensor, { activationConstraint: { delay: 300, tolerance: 5 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 300, tolerance: 5 },
+    }),
   );
 
   useViewShortcuts(
@@ -93,7 +105,10 @@ export function ViewTabs({ api, selectedId, onSelect, sources }: Props) {
     visibleIds === null || visibleIds.has(views[index].ID);
   const hiddenViews = views.filter((_, i) => !isShown(i));
 
-  const selectedIndex = Math.max(views.findIndex((v) => v.ID === selectedId), 0);
+  const selectedIndex = Math.max(
+    views.findIndex((v) => v.ID === selectedId),
+    0,
+  );
   const tabStop =
     focusIndex !== null && focusIndex < views.length && isShown(focusIndex)
       ? focusIndex
@@ -121,19 +136,28 @@ export function ViewTabs({ api, selectedId, onSelect, sources }: Props) {
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
     const ids = views.map((v) => v.ID);
-    api.reorder(arrayMove(ids, ids.indexOf(Number(active.id)), ids.indexOf(Number(over.id))));
+    api.reorder(
+      arrayMove(
+        ids,
+        ids.indexOf(Number(active.id)),
+        ids.indexOf(Number(over.id)),
+      ),
+    );
   };
 
   /**
    * Create-empty-then-edit: a new list view, selected — with its name ready to
-   * type on a tab, or its menu open on mobile (which has no tab to rename).
+   * type on a tab, or its settings open in the drawer on mobile (which has no
+   * tab to rename).
    */
   const addView = async () => {
     const created = await api.create("list");
     if (!created) return;
     onSelect(created.ID);
-    if (isMobile) menuState.open(created.ID, "mobile");
-    else setRenamingId(created.ID);
+    if (isMobile) {
+      setDrawerPage({ kind: "settings", viewId: created.ID });
+      menuState.open(created.ID, "mobile");
+    } else setRenamingId(created.ID);
   };
 
   useRegisterCommands([
@@ -157,43 +181,34 @@ export function ViewTabs({ api, selectedId, onSelect, sources }: Props) {
   );
 
   if (isMobile) {
-    const selectedView = views.find((v) => v.ID === selectedId);
+    // The drawer follows the shown view, so it's open whenever any "mobile" menu is.
+    const drawerOpen = openMenu?.anchor === "mobile";
     return (
       <>
-        <div className="relative min-w-0">
-          <ViewSelectMobile
-            views={views}
-            selectedId={selectedId}
-            onSelect={onSelect}
-            onAdd={() => void addView()}
-            onOpenSettings={() =>
-              selectedId !== null && menuState.open(selectedId, "mobile")
-            }
-          />
-          {selectedView && (
-            <ViewMenu
-              view={selectedView}
-              api={api}
-              sources={sources}
-              isFirst={views[0]?.ID === selectedView.ID}
-              isLast={views[views.length - 1]?.ID === selectedView.ID}
-              open={
-                openMenu?.viewId === selectedView.ID &&
-                openMenu.anchor === "mobile"
-              }
-              onOpenChange={(open) =>
-                open
-                  ? menuState.open(selectedView.ID, "mobile")
-                  : menuState.close(selectedView.ID, "mobile")
-              }
-              onMove={(delta) => actions.move(selectedView.ID, delta)}
-              onDuplicate={() => void actions.duplicate(selectedView.ID)}
-              onDelete={() => setDeleting(selectedView)}
-              // Invisible anchor so the menu lines up with the switcher.
-              trigger={<span className="pointer-events-none absolute inset-0" />}
-            />
-          )}
-        </div>
+        <ViewDrawerMobile
+          api={api}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          sources={sources}
+          open={drawerOpen}
+          onOpenChange={(open) =>
+            open
+              ? selectedId !== null && menuState.open(selectedId, "mobile")
+              : closeAll()
+          }
+          page={drawerPage}
+          onPageChange={setDrawerPage}
+          onAdd={() => void addView()}
+          onMove={actions.move}
+          onDuplicate={(id) => void actions.duplicate(id)}
+          onDelete={(id) => {
+            const view = views.find((v) => v.ID === id);
+            if (!view) return;
+            // The confirm dialog takes over from the drawer.
+            closeAll();
+            setDeleting(view);
+          }}
+        />
         {deleteDialog}
       </>
     );
@@ -213,7 +228,10 @@ export function ViewTabs({ api, selectedId, onSelect, sources }: Props) {
           modifiers={[restrictToHorizontalAxis]}
           onDragEnd={onDragEnd}
         >
-          <SortableContext items={views.map((v) => v.ID)} strategy={horizontalListSortingStrategy}>
+          <SortableContext
+            items={views.map((v) => v.ID)}
+            strategy={horizontalListSortingStrategy}
+          >
             {views.map((view, i) => (
               <ViewTab
                 key={view.ID}

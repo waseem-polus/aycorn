@@ -16,7 +16,13 @@ type Props = {
  * relative ("between Today and Dec 31"). The range runs from the start of
  * `from`'s span to the end of `to`'s.
  */
-export function DateRangeValueEditor({ from, to, open, onOpenChange, onChange }: Props) {
+export function DateRangeValueEditor({
+  from,
+  to,
+  open,
+  onOpenChange,
+  onChange,
+}: Props) {
   // The keyboard flow opens "from"; picking it moves straight on to "to".
   const [toOpen, setToOpen] = useState(false);
 

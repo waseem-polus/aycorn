@@ -67,7 +67,11 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
   const columnIndexOf = (taskId: number) =>
     columns.findIndex((c) => c.tasks.some((t) => t.ID === taskId));
 
-  const animateDrop = (taskIds: Set<number>, fromIndex: number, toIndex: number) => {
+  const animateDrop = (
+    taskIds: Set<number>,
+    fromIndex: number,
+    toIndex: number,
+  ) => {
     const animClass =
       fromIndex < toIndex
         ? "animate-in fade-in slide-in-from-left-3 duration-200"
@@ -88,10 +92,16 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
       if (!task || !target || isUnchangedBy(task, target.changes)) return;
       const reason = target.rejects(task);
       if (reason) {
-        toast.error(`Can't move “${task.Name || "Untitled Task"}” there. ${reason}`);
+        toast.error(
+          `Can't move “${task.Name || "Untitled Task"}” there. ${reason}`,
+        );
         return;
       }
-      animateDrop(new Set([task.ID]), columnIndexOf(task.ID), columns.indexOf(target));
+      animateDrop(
+        new Set([task.ID]),
+        columnIndexOf(task.ID),
+        columns.indexOf(target),
+      );
       update.mutate({ ...task, ...target.changes } as Task);
     },
     (ids, over) => {
@@ -108,11 +118,16 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
         (t) => !isUnchangedBy(t, target.changes) && target.rejects(t),
       ).length;
       if (moving.length === 0) {
-        if (refused > 0) toast.error(`Can't move these tasks to “${target.label}”.`);
+        if (refused > 0)
+          toast.error(`Can't move these tasks to “${target.label}”.`);
         return;
       }
       if (sourceIndex >= 0) {
-        animateDrop(new Set(moving.map((t) => t.ID)), sourceIndex, columns.indexOf(target));
+        animateDrop(
+          new Set(moving.map((t) => t.ID)),
+          sourceIndex,
+          columns.indexOf(target),
+        );
       }
       bulkUpdate.mutate(
         { tasks: moving, changes: target.changes },
@@ -129,11 +144,15 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
   );
 
   const handleDragStart = wrapDragStart((e: DragStartEvent) => {
-    setDraggedTask((e.active.data?.current?.task as ChecklistTask | null) ?? null);
+    setDraggedTask(
+      (e.active.data?.current?.task as ChecklistTask | null) ?? null,
+    );
   });
 
   const sensors = useSensors(
-    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(ScrollSafePointerSensor, {
+      activationConstraint: { distance: 8 },
+    }),
     useSensor(TouchSensor, {
       // Long press (300ms) on the drag handle to distinguish drag from scroll/tap.
       // Tolerance is kept at 3px — below the browser's ~4px scroll-commit threshold —

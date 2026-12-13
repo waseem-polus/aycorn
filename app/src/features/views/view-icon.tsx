@@ -14,7 +14,11 @@ export function ViewIcon({
   return (
     <DynamicIcon
       name={(view.Icon || "rows-3") as IconName}
-      className={cn("size-4 shrink-0", stageStrokeClass(view.Color || "gray"), className)}
+      className={cn(
+        "size-4 shrink-0",
+        stageStrokeClass(view.Color || "gray"),
+        className,
+      )}
       fallback={() => <span className="size-4 shrink-0" />}
     />
   );

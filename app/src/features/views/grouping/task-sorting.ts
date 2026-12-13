@@ -7,7 +7,10 @@ type SortableTask = Task & { ProjectID?: number; ChecklistName?: string };
 /** Lookups for properties a task only holds as an id. */
 export type SortData = {
   projectById: Record<number, { Name: string }>;
-  stageById: Record<number, { Type?: StageType; Position?: number; Workflow?: number }>;
+  stageById: Record<
+    number,
+    { Type?: StageType; Position?: number; Workflow?: number }
+  >;
 };
 
 export const PRIORITY_ORDER = ["Urgent", "High", "Medium", "Low"] as const;
@@ -16,7 +19,12 @@ export const priRank = (p: string) => {
   return i < 0 ? 99 : i;
 };
 
-export const STAGE_TYPE_ORDER: Record<StageType, number> = { open: 0, todo: 1, doing: 2, done: 3 };
+export const STAGE_TYPE_ORDER: Record<StageType, number> = {
+  open: 0,
+  todo: 1,
+  doing: 2,
+  done: 3,
+};
 
 const time = (raw: string | null) => (raw ? new Date(raw).getTime() : null);
 const text = (s: string | undefined) => (s ? s : null);
@@ -29,7 +37,8 @@ const compareDefault = (a: Task, b: Task) => {
   return priRank(a.Priority) - priRank(b.Priority);
 };
 
-export const sortTasks = <T extends Task>(tasks: T[]): T[] => [...tasks].sort(compareDefault);
+export const sortTasks = <T extends Task>(tasks: T[]): T[] =>
+  [...tasks].sort(compareDefault);
 
 type Value = number | string | null;
 
@@ -49,7 +58,10 @@ const VALUE: Record<SortKey, (t: SortableTask, data: SortData) => Value> = {
   type: (t) => text(t.Type.Name),
   assignee: (t) => text(t.Assignee),
   checklist: (t) => text(t.ChecklistName),
-  project: (t, d) => text(t.ProjectID !== undefined ? d.projectById[t.ProjectID]?.Name : undefined),
+  project: (t, d) =>
+    text(
+      t.ProjectID !== undefined ? d.projectById[t.ProjectID]?.Name : undefined,
+    ),
   timePlanned: (t) => time(t.TimePlannedStart),
   timeCompleted: (t) => time(t.TimeCompleted),
   timeCreated: (t) => time(t.TimeCreated),
@@ -86,5 +98,9 @@ export const compareTasks = (rules: SortRule[], data: SortData) => {
 };
 
 /** Tasks in a view's sort order. With no rules the input order is kept as is. */
-export const applySort = <T extends SortableTask>(tasks: T[], rules: SortRule[], data: SortData): T[] =>
+export const applySort = <T extends SortableTask>(
+  tasks: T[],
+  rules: SortRule[],
+  data: SortData,
+): T[] =>
   rules.length === 0 ? tasks : [...tasks].sort(compareTasks(rules, data));

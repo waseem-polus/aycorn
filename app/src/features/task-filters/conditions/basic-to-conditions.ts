@@ -37,7 +37,14 @@ export type LegacyBasicFilters = {
   };
 };
 
-const FILTER_DIMS = ["project", "stage", "type", "priority", "assignee", "checklist"] as const;
+const FILTER_DIMS = [
+  "project",
+  "stage",
+  "type",
+  "priority",
+  "assignee",
+  "checklist",
+] as const;
 type FilterDim = (typeof FILTER_DIMS)[number];
 
 /** Basic filter dimensions and the condition property each one becomes. */
@@ -76,10 +83,16 @@ const dateCondition = (
   if (!mode || mode === "all") return null;
   if (mode === "none") return condition(property, "is_not_set");
   if (from && to) {
-    return condition(property, "between", { kind: "range", from: day(from), to: day(to) });
+    return condition(property, "between", {
+      kind: "range",
+      from: day(from),
+      to: day(to),
+    });
   }
-  if (from) return condition(property, "after", { kind: "date", ref: day(from, -1) });
-  if (to) return condition(property, "before", { kind: "date", ref: day(to, 1) });
+  if (from)
+    return condition(property, "after", { kind: "date", ref: day(from, -1) });
+  if (to)
+    return condition(property, "before", { kind: "date", ref: day(to, 1) });
   return condition(property, "is_set");
 };
 
@@ -87,14 +100,22 @@ const dateCondition = (
  * The legacy drawer filters as condition rows, ANDed — how pre-v3 saved
  * filters fold their basic half into the tree.
  */
-export const basicToConditions = (basic: Partial<LegacyBasicFilters>): Condition[] => {
+export const basicToConditions = (
+  basic: Partial<LegacyBasicFilters>,
+): Condition[] => {
   const rows: Condition[] = [];
   for (const dim of FILTER_DIMS) {
     const ids = (basic[dim] ?? []) as (string | number)[];
-    if (ids.length > 0) rows.push(condition(DIM_PROPERTY[dim], "is", { kind: "ids", ids }));
+    if (ids.length > 0)
+      rows.push(condition(DIM_PROPERTY[dim], "is", { kind: "ids", ids }));
   }
   const dates = basic.dates ?? {};
-  const planned = dateCondition("timePlanned", dates.plannedMode, dates.plannedFrom, dates.plannedTo);
+  const planned = dateCondition(
+    "timePlanned",
+    dates.plannedMode,
+    dates.plannedFrom,
+    dates.plannedTo,
+  );
   const completed = dateCondition(
     "timeCompleted",
     dates.completedMode,

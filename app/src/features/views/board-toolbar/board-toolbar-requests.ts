@@ -7,16 +7,29 @@ import { createContext, useContext, useEffect, useEffectEvent } from "react";
  */
 export type BoardToolbarAction = "sort" | "filter" | "createSavedFilter";
 
+/** `viewId`: the view it's for, when that may not be the shown one yet (e.g. just switched to). */
+export type BoardToolbarRequest = {
+  action: BoardToolbarAction;
+  viewId?: number;
+};
+
 type BoardToolbarRequestValue = {
-  request: { action: BoardToolbarAction } | null;
+  request: BoardToolbarRequest | null;
   clearRequest: () => void;
+  /** Shows the filter row if hidden and asks the piece that owns `action` to run it. */
+  requestAction: (action: BoardToolbarAction, viewId?: number) => void;
 };
 
 export const BoardToolbarRequestContext =
   createContext<BoardToolbarRequestValue>({
     request: null,
     clearRequest: () => {},
+    requestAction: () => {},
   });
+
+/** Asks the board toolbar for an action from elsewhere on the board (e.g. a view's settings). */
+export const useBoardToolbarRequester = () =>
+  useContext(BoardToolbarRequestContext).requestAction;
 
 /**
  * Runs `handle` once per request for `action`, in the component that owns
@@ -25,7 +38,7 @@ export const BoardToolbarRequestContext =
  */
 export const useBoardToolbarRequest = (
   action: BoardToolbarAction,
-  handle: () => void,
+  handle: (request: BoardToolbarRequest) => void,
 ) => {
   const { request, clearRequest } = useContext(BoardToolbarRequestContext);
   const onRequest = useEffectEvent(handle);
@@ -33,6 +46,6 @@ export const useBoardToolbarRequest = (
   useEffect(() => {
     if (request?.action !== action) return;
     clearRequest();
-    onRequest();
+    onRequest(request);
   }, [request, action, clearRequest]);
 };

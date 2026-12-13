@@ -9,7 +9,10 @@ import {
   OPERATORS,
 } from "@/features/task-filters/conditions/condition-operators";
 import { resolveProperty } from "@/features/task-filters/conditions/condition-properties";
-import type { Condition, StaticPropertyKey } from "@/features/task-filters/conditions/condition-types";
+import type {
+  Condition,
+  StaticPropertyKey,
+} from "@/features/task-filters/conditions/condition-types";
 
 type Props = {
   condition: Condition;
@@ -24,10 +27,15 @@ const SENTINELS: (string | number)[] = [LINK_ANY, LINK_NONE];
  * "Any task" and "No task" stand alone: picking one replaces the selection,
  * and picking a real task drops whichever sentinel was there.
  */
-const exclusiveLinkIds = (prev: (string | number)[], next: (string | number)[]) => {
+const exclusiveLinkIds = (
+  prev: (string | number)[],
+  next: (string | number)[],
+) => {
   const added = next.find((k) => !prev.includes(k));
   if (added === undefined) return next;
-  return SENTINELS.includes(added) ? [added] : next.filter((k) => !SENTINELS.includes(k));
+  return SENTINELS.includes(added)
+    ? [added]
+    : next.filter((k) => !SENTINELS.includes(k));
 };
 
 /** Renders the editor the operator needs, or nothing for presence checks. */
@@ -43,7 +51,9 @@ export function ValueEditor({ condition, open, onOpenChange }: Props) {
 
     case "ids": {
       const isLink = meta.valueKind === "link";
-      const source = isLink ? linkTaskSource : sources[property as StaticPropertyKey];
+      const source = isLink
+        ? linkTaskSource
+        : sources[property as StaticPropertyKey];
       if (!source) return null;
       const selected = value?.kind === "ids" ? value.ids : [];
       return (
@@ -69,7 +79,9 @@ export function ValueEditor({ condition, open, onOpenChange }: Props) {
           edge={operator === "after" ? "end" : "start"}
           open={open}
           onOpenChange={onOpenChange}
-          onChange={(ref) => tree.setValue(id, ref ? { kind: "date", ref } : null)}
+          onChange={(ref) =>
+            tree.setValue(id, ref ? { kind: "date", ref } : null)
+          }
         />
       );
 
@@ -91,7 +103,9 @@ export function ValueEditor({ condition, open, onOpenChange }: Props) {
         <TextValueEditor
           text={value?.kind === "text" ? value.text : ""}
           autoFocus={open}
-          onChange={(text) => tree.setValue(id, text ? { kind: "text", text } : null)}
+          onChange={(text) =>
+            tree.setValue(id, text ? { kind: "text", text } : null)
+          }
         />
       );
   }

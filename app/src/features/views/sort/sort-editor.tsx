@@ -11,7 +11,6 @@ import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
 import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
 import {
   SortableContext,
-  arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
@@ -23,7 +22,6 @@ import {
   PlusIcon,
   XIcon,
 } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { OptionCommandList } from "@/components/ui/option-command-list";
 import {
@@ -39,11 +37,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { Board } from "@/features/saved-filters/saved-filter-types";
-import {
-  MAX_SORT_RULES,
-  SORT_LABELS,
-  viewSortOptions,
-} from "@/features/views/view-sorts";
+import { useSortRules } from "@/features/views/sort/useSortRules";
+import { SORT_LABELS } from "@/features/views/view-sorts";
 import type {
   BoardView,
   SortDirection,
@@ -69,30 +64,21 @@ type Props = {
  * reorder in place while the save is in flight.
  */
 export function SortEditor({ view, board, onChange }: Props) {
-  const [rules, setRules] = useState(view.Sort);
-  // Re-seed when the server's copy (or the view) changes — during render, not in an effect.
-  const serverKey = `${view.ID}:${JSON.stringify(view.Sort)}`;
-  const [seededKey, setSeededKey] = useState(serverKey);
-  if (seededKey !== serverKey) {
-    setSeededKey(serverKey);
-    setRules(view.Sort);
-  }
+  const sort = useSortRules(view, board, onChange);
+  const { rules, unused } = sort;
 
   // Only a sort that's empty when the editor mounts shows the bare property list.
   const [bare, setBare] = useState(view.Sort.length === 0);
 
-  const change = (next: SortRule[]) => {
-    if (next.length > 0) setBare(false);
-    setRules(next);
-    onChange(next);
+  const addRule = (property: SortKey) => {
+    setBare(false);
+    sort.addRule(property);
   };
 
-  const options = viewSortOptions(board);
-  const used = new Set(rules.map((r) => r.property));
-  const unused = options.filter((key) => !used.has(key));
-
   const sensors = useSensors(
-    useSensor(ScrollSafePointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(ScrollSafePointerSensor, {
+      activationConstraint: { distance: 4 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -100,22 +86,8 @@ export function SortEditor({ view, board, onChange }: Props) {
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     if (!over || active.id === over.id) return;
-    const from = rules.findIndex((r) => r.property === active.id);
-    const to = rules.findIndex((r) => r.property === over.id);
-    if (from < 0 || to < 0) return;
-    change(arrayMove(rules, from, to));
+    sort.moveRule(active.id as SortKey, over.id as SortKey);
   };
-
-  const clearAll = () => {
-    const snapshot = rules;
-    change([]);
-    toast("Sorts cleared.", {
-      action: { label: "Undo", onClick: () => change(snapshot) },
-    });
-  };
-
-  const addRule = (property: SortKey) =>
-    change([...rules, { property, direction: "asc" }]);
 
   if (rules.length === 0 && bare) {
     return <PropertyList options={unused} onPick={addRule} className="w-56" />;
@@ -144,10 +116,8 @@ export function SortEditor({ view, board, onChange }: Props) {
                 key={rule.property}
                 rule={rule}
                 options={[rule.property, ...unused]}
-                onChange={(next) =>
-                  change(rules.map((r, j) => (j === i ? next : r)))
-                }
-                onRemove={() => change(rules.filter((_, j) => j !== i))}
+                onChange={(next) => sort.updateRule(i, next)}
+                onRemove={() => sort.removeRule(i)}
               />
             ))}
           </div>
@@ -160,7 +130,7 @@ export function SortEditor({ view, board, onChange }: Props) {
             variant="ghost"
             size="sm"
             className="text-muted-foreground"
-            disabled={unused.length === 0 || rules.length >= MAX_SORT_RULES}
+            disabled={!sort.canAdd}
           >
             <PlusIcon />
             Add sort
@@ -171,7 +141,7 @@ export function SortEditor({ view, board, onChange }: Props) {
             variant="ghost"
             size="sm"
             className="text-muted-foreground"
-            onClick={clearAll}
+            onClick={sort.clearAll}
           >
             Clear all
           </Button>

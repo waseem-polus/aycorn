@@ -7,7 +7,11 @@ import {
   sortTasks,
   type SortData,
 } from "@/features/views/grouping/task-sorting";
-import type { Granularity, GroupByKey, SortRule } from "@/features/views/view-types";
+import type {
+  Granularity,
+  GroupByKey,
+  SortRule,
+} from "@/features/views/view-types";
 import { STAGE_TYPE_COLORS } from "@/features/workflows/shared/stage-type-rules";
 import type { Priority, StageType, Task } from "@/types/types";
 import {
@@ -21,14 +25,20 @@ import {
  * Any task a view can group: a project's tasks (`ChecklistTask`) or
  * /upcoming's cross-project ones (`TaskWithProject`).
  */
-export type GroupableTask = Task & { ProjectID?: number; ChecklistName?: string };
+export type GroupableTask = Task & {
+  ProjectID?: number;
+  ChecklistName?: string;
+};
 
 type Visual = { Name: string; Icon: string; Color: string };
 
 /** Lookups the category buckets label themselves from (and sorts read). */
 export type GroupingData = SortData & {
   projectById: Record<number, Visual>;
-  stageById: Record<number, Visual & { Type?: StageType; Position?: number; Workflow?: number }>;
+  stageById: Record<
+    number,
+    Visual & { Type?: StageType; Position?: number; Workflow?: number }
+  >;
 };
 
 export type TaskGroup<T extends GroupableTask = GroupableTask> = {
@@ -45,7 +55,10 @@ export type TaskGroup<T extends GroupableTask = GroupableTask> = {
 
 type Bucket = Omit<TaskGroup, "tasks">;
 
-export { PRIORITY_ORDER, sortTasks } from "@/features/views/grouping/task-sorting";
+export {
+  PRIORITY_ORDER,
+  sortTasks,
+} from "@/features/views/grouping/task-sorting";
 
 const startOfWeek = (date: Date) => {
   const x = startOfDay(date);
@@ -62,7 +75,9 @@ const addDays = (date: Date, n: number) => {
 const dayDiff = (a: Date, b: Date) =>
   Math.round((startOfDay(a).getTime() - startOfDay(b).getTime()) / 86400000);
 const weekDiff = (a: Date, b: Date) =>
-  Math.round((startOfWeek(a).getTime() - startOfWeek(b).getTime()) / (7 * 86400000));
+  Math.round(
+    (startOfWeek(a).getTime() - startOfWeek(b).getTime()) / (7 * 86400000),
+  );
 
 const fmtWeekRange = (ws: Date) => {
   const we = addDays(ws, 6);
@@ -82,7 +97,12 @@ const DATE_FIELD: Record<DateKey, (t: Task) => string | null> = {
 
 const isDateKey = (key: GroupByKey): key is DateKey => key in DATE_FIELD;
 
-function timeBucket(task: Task, field: DateKey, gran: Granularity, today: Date): Bucket {
+function timeBucket(
+  task: Task,
+  field: DateKey,
+  gran: Granularity,
+  today: Date,
+): Bucket {
   const raw = DATE_FIELD[field](task);
   if (!raw) {
     return {
@@ -102,16 +122,29 @@ function timeBucket(task: Task, field: DateKey, gran: Granularity, today: Date):
       (gran === "day" && dayDiff(d, today) < 0) ||
       (gran === "week" && weekDiff(d, today) < 0) ||
       (gran === "month" &&
-        d.getFullYear() * 12 + d.getMonth() < today.getFullYear() * 12 + today.getMonth());
+        d.getFullYear() * 12 + d.getMonth() <
+          today.getFullYear() * 12 + today.getMonth());
     if (overdue)
-      return { key: "__overdue", label: "Overdue", icon: "circle-alert", tone: "danger", order: -1e9 };
+      return {
+        key: "__overdue",
+        label: "Overdue",
+        icon: "circle-alert",
+        tone: "danger",
+        order: -1e9,
+      };
   }
 
   if (gran === "day") {
     const diff = dayDiff(d, today);
     const ds = startOfDay(d);
     const relative =
-      diff === 0 ? "Today" : diff === 1 ? "Tomorrow" : diff === -1 ? "Yesterday" : null;
+      diff === 0
+        ? "Today"
+        : diff === 1
+          ? "Tomorrow"
+          : diff === -1
+            ? "Yesterday"
+            : null;
     return {
       key: "d" + ds.getTime(),
       label: relative ?? formatWeekdayMonthDay(ds),
@@ -122,9 +155,17 @@ function timeBucket(task: Task, field: DateKey, gran: Granularity, today: Date):
   }
   if (gran === "month") {
     const mDiff =
-      d.getFullYear() * 12 + d.getMonth() - (today.getFullYear() * 12 + today.getMonth());
+      d.getFullYear() * 12 +
+      d.getMonth() -
+      (today.getFullYear() * 12 + today.getMonth());
     const relative =
-      mDiff === 0 ? "This month" : mDiff === 1 ? "Next month" : mDiff === -1 ? "Last month" : null;
+      mDiff === 0
+        ? "This month"
+        : mDiff === 1
+          ? "Next month"
+          : mDiff === -1
+            ? "Last month"
+            : null;
     return {
       key: "m" + d.getFullYear() + "-" + d.getMonth(),
       label: relative ?? formatMonthYear(d),
@@ -136,7 +177,13 @@ function timeBucket(task: Task, field: DateKey, gran: Granularity, today: Date):
   const ws = startOfWeek(d);
   const diff = weekDiff(d, today);
   const relative =
-    diff === 0 ? "This week" : diff === 1 ? "Next week" : diff === -1 ? "Last week" : null;
+    diff === 0
+      ? "This week"
+      : diff === 1
+        ? "Next week"
+        : diff === -1
+          ? "Last week"
+          : null;
   return {
     key: "w" + ws.getTime(),
     label: relative ?? fmtWeekRange(ws),
@@ -146,7 +193,11 @@ function timeBucket(task: Task, field: DateKey, gran: Granularity, today: Date):
   };
 }
 
-function categoryBucket(task: GroupableTask, dim: GroupByKey, data: GroupingData): Bucket {
+function categoryBucket(
+  task: GroupableTask,
+  dim: GroupByKey,
+  data: GroupingData,
+): Bucket {
   switch (dim) {
     case "project": {
       const id = task.ProjectID ?? 0;
@@ -171,7 +222,13 @@ function categoryBucket(task: GroupableTask, dim: GroupByKey, data: GroupingData
     }
     case "stageType": {
       const type = data.stageById[task.Stage]?.Type;
-      if (!type) return { key: "st-unknown", label: "Unknown", tone: "muted", order: 99 };
+      if (!type)
+        return {
+          key: "st-unknown",
+          label: "Unknown",
+          tone: "muted",
+          order: 99,
+        };
       return {
         key: "st-" + type,
         label: STAGE_TYPE_LABELS[type],
@@ -197,14 +254,28 @@ function categoryBucket(task: GroupableTask, dim: GroupByKey, data: GroupingData
       };
     case "assignee":
       return task.Assignee
-        ? { key: "a-" + task.Assignee, label: task.Assignee, icon: "user", order: task.Assignee.charCodeAt(0) }
-        : { key: "a-none", label: "Not assigned", icon: "user", tone: "muted", order: 1e6 };
+        ? {
+            key: "a-" + task.Assignee,
+            label: task.Assignee,
+            icon: "user",
+            order: task.Assignee.charCodeAt(0),
+          }
+        : {
+            key: "a-none",
+            label: "Not assigned",
+            icon: "user",
+            tone: "muted",
+            order: 1e6,
+          };
     case "checklist": {
       const projectId = task.ProjectID ?? 0;
       return {
         key: "cl-" + projectId + "-" + task.Checklist,
         label: task.ChecklistName ?? `Checklist ${task.Checklist}`,
-        sublabel: task.ProjectID !== undefined ? data.projectById[projectId]?.Name : undefined,
+        sublabel:
+          task.ProjectID !== undefined
+            ? data.projectById[projectId]?.Name
+            : undefined,
         icon: "land-plot",
         order: projectId * 1000 + task.Checklist,
       };
@@ -242,6 +313,7 @@ export function buildGroups<T extends GroupableTask>(
 
   const groups = [...map.values()].sort((a, b) => a.order - b.order);
   const compare = sort.length > 0 ? compareTasks(sort, data) : null;
-  for (const g of groups) g.tasks = compare ? [...g.tasks].sort(compare) : sortTasks(g.tasks);
+  for (const g of groups)
+    g.tasks = compare ? [...g.tasks].sort(compare) : sortTasks(g.tasks);
   return groups;
 }

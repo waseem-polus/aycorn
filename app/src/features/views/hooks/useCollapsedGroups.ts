@@ -2,7 +2,10 @@ import { useLocalStorage } from "@/features/calendar/hooks";
 
 /** Which groups of a grouped view are collapsed, remembered under `storageKey`. */
 export function useCollapsedGroups(storageKey: string) {
-  const [collapsedKeys, setCollapsedKeys] = useLocalStorage<string[]>(storageKey, []);
+  const [collapsedKeys, setCollapsedKeys] = useLocalStorage<string[]>(
+    storageKey,
+    [],
+  );
 
   const toggleCollapsed = (key: string) =>
     setCollapsedKeys((prev) =>

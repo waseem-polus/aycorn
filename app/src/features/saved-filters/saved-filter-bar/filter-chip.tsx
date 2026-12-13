@@ -50,7 +50,9 @@ type Props = {
   isLast: boolean;
   editing: ChipEditing;
   /** Takes an updater too, for changes that land after an await. */
-  onEditingChange: (next: ChipEditing | ((prev: ChipEditing) => ChipEditing)) => void;
+  onEditingChange: (
+    next: ChipEditing | ((prev: ChipEditing) => ChipEditing),
+  ) => void;
   /** Whether the name is being edited inline on the chip. */
   renaming: boolean;
   onRenamingChange: (renaming: boolean) => void;
@@ -117,7 +119,8 @@ export function FilterChip({
   const commitRename = () => {
     onRenamingChange(false);
     if (cancelledRename.current) return;
-    if (name.trim() && name.trim() !== filter.Name) void api.rename(filter.ID, name.trim());
+    if (name.trim() && name.trim() !== filter.Name)
+      void api.rename(filter.ID, name.trim());
   };
 
   /** Editing previews live, so it turns the filter on. */
@@ -139,7 +142,10 @@ export function FilterChip({
   return (
     // The editor is a sibling of the toggle, not inside it: portal'd clicks
     // bubble through the React tree and would toggle the filter.
-    <Popover open={!!editing} onOpenChange={(open) => !open && onEditingChange(null)}>
+    <Popover
+      open={!!editing}
+      onOpenChange={(open) => !open && onEditingChange(null)}
+    >
       <PopoverAnchor asChild>
         <div
           ref={setNodeRef}
@@ -184,7 +190,11 @@ export function FilterChip({
                   onFocus={onFocus}
                   onDoubleClick={() => openEditor()}
                 >
-                  <SavedFilterLabel filter={filter} edited={edited} tooltip={false} />
+                  <SavedFilterLabel
+                    filter={filter}
+                    edited={edited}
+                    tooltip={false}
+                  />
                 </button>
               </TooltipTrigger>
               <TooltipContent className="flex items-center gap-3">
@@ -272,7 +282,9 @@ export function FilterChip({
           api={api}
           sources={sources}
           saveAsOpen={editing.saveAs}
-          onSaveAsOpenChange={(saveAs) => onEditingChange((prev) => prev && { ...prev, saveAs })}
+          onSaveAsOpenChange={(saveAs) =>
+            onEditingChange((prev) => prev && { ...prev, saveAs })
+          }
           onClose={() => onEditingChange(null)}
         />
       )}

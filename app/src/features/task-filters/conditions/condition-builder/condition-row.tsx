@@ -1,4 +1,7 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { DrawerSelect } from "@/features/drawer-pages/drawer-select";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
+import { cn } from "@/lib/utils";
 import { useEffect, useState, type ReactNode } from "react";
 import { useConditionBuilder } from "@/features/task-filters/conditions/condition-builder-context";
 import { NodeActionsMenu } from "@/features/task-filters/conditions/condition-builder/node-actions-menu";
@@ -13,6 +16,19 @@ import type {
   DateSpan,
   StaticPropertyKey,
 } from "@/features/task-filters/conditions/condition-types";
+
+const SPAN_OPTIONS: { key: DateSpan; label: string; description: string }[] = [
+  {
+    key: "any",
+    label: "Any part",
+    description: "The task's dates overlap the value.",
+  },
+  {
+    key: "entire",
+    label: "Entire range",
+    description: "All of the task's dates fall in the value.",
+  },
+];
 
 type OpenPicker = "property" | "operator" | "value" | null;
 
@@ -53,6 +69,8 @@ export function ConditionRow({ condition, handle }: Props) {
     ["date", "range"].includes(OPERATORS[operator!].arity) &&
     !!property &&
     !!STATIC_PROPERTIES[property as StaticPropertyKey]?.spansRange;
+  // In a mobile drawer the value spans the whole row and toggles become selects.
+  const inDrawer = useDrawerSubPages() !== null;
   const pending = !!operator && !isComplete(condition) && openPicker === null;
 
   return (
@@ -79,9 +97,32 @@ export function ConditionRow({ condition, handle }: Props) {
         <NodeActionsMenu nodeId={id} kind="condition" />
       </div>
       {needsValue && (
-        <div className="flex flex-col gap-1 pr-9.5 pl-6.5">
+        <div
+          className={cn(
+            "flex flex-col gap-1",
+            inDrawer ? "gap-2" : "pr-9.5 pl-6.5",
+          )}
+        >
           <ValueEditor condition={condition} {...pickerProps("value")} />
-          {showSpan && (
+          {showSpan && inDrawer && (
+            <DrawerSelect
+              title="Match dates"
+              description="Choose whether part or all of a task's dates must match."
+              aria-label="Date span"
+              options={SPAN_OPTIONS}
+              selected={[condition.span ?? "any"]}
+              onSelect={(key) => tree.setSpan(id, key as DateSpan)}
+              searchable={false}
+              className="self-start px-3"
+            >
+              <span className="text-muted-foreground">Matches</span>
+              {
+                SPAN_OPTIONS.find((o) => o.key === (condition.span ?? "any"))
+                  ?.label
+              }
+            </DrawerSelect>
+          )}
+          {showSpan && !inDrawer && (
             <ToggleGroup
               type="single"
               variant="outline"

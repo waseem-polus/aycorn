@@ -5,8 +5,16 @@ import { ArrowUpDownIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useBoardToolbarRequest } from "@/features/views/board-toolbar/board-toolbar-requests";
 import type { BoardViewsAPI } from "@/features/views/hooks/useBoardViews";
 import { SortEditor } from "@/features/views/sort/sort-editor";

@@ -47,7 +47,12 @@ const COLUMN_WIDTHS: Record<string, string | undefined> = {
 };
 
 /** Every saved filter: rename in place, choose its boards, duplicate or delete (bulk too). */
-export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Props) {
+export function FiltersDataTable({
+  data,
+  projects,
+  isLoading,
+  emptyMessage,
+}: Props) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const { getItemProps, selectedIds, setSelectedIds } = useSharedSelection();
   const { toFormatted } = useDateFormat();
@@ -57,7 +62,8 @@ export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Pr
     [selectedIds],
   );
   const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (updater) => {
-    const next = typeof updater === "function" ? updater(rowSelection) : updater;
+    const next =
+      typeof updater === "function" ? updater(rowSelection) : updater;
     setSelectedIds(new Set(Object.keys(next).filter((id) => next[id])));
   };
 
@@ -71,7 +77,9 @@ export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Pr
               table.getIsAllPageRowsSelected() ||
               (table.getIsSomePageRowsSelected() && "indeterminate")
             }
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+            onCheckedChange={(value) =>
+              table.toggleAllPageRowsSelected(!!value)
+            }
             aria-label="Select all"
           />
         ),
@@ -94,20 +102,28 @@ export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Pr
       {
         id: "pins",
         header: () => "Pinned to",
-        cell: ({ row }) => <FilterPinsCell filter={row.original} projects={projects} />,
+        cell: ({ row }) => (
+          <FilterPinsCell filter={row.original} projects={projects} />
+        ),
         enableSorting: false,
       },
       {
         id: "rules",
         accessorFn: (f) => definitionRuleCount(f.Definition),
-        header: ({ column }) => <SortableHeader label="Conditions" column={column} />,
+        header: ({ column }) => (
+          <SortableHeader label="Conditions" column={column} />
+        ),
         cell: ({ getValue }) => (
-          <span className="text-sm text-muted-foreground">{getValue<number>()}</span>
+          <span className="text-sm text-muted-foreground">
+            {getValue<number>()}
+          </span>
         ),
       },
       {
         accessorKey: "TimeModified",
-        header: ({ column }) => <SortableHeader label="Modified" column={column} />,
+        header: ({ column }) => (
+          <SortableHeader label="Modified" column={column} />
+        ),
         cell: ({ row }) => (
           <span className="text-sm text-muted-foreground">
             {toFormatted(row.original.TimeModified)}
@@ -144,10 +160,16 @@ export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Pr
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id}>
                 {group.headers.map((header) => (
-                  <TableHead key={header.id} style={{ width: COLUMN_WIDTHS[header.column.id] }}>
+                  <TableHead
+                    key={header.id}
+                    style={{ width: COLUMN_WIDTHS[header.column.id] }}
+                  >
                     {header.isPlaceholder
                       ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                   </TableHead>
                 ))}
               </TableRow>
@@ -171,7 +193,10 @@ export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Pr
                   >
                     {row.getVisibleCells().map((cell) => (
                       <TableCell key={cell.id} className="align-middle">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
                       </TableCell>
                     ))}
                   </TableRow>
@@ -179,7 +204,10 @@ export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Pr
               })
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center text-muted-foreground"
+                >
                   {isLoading ? "Loading…" : emptyMessage}
                 </TableCell>
               </TableRow>
@@ -188,7 +216,10 @@ export function FiltersDataTable({ data, projects, isLoading, emptyMessage }: Pr
         </Table>
       </div>
 
-      <FiltersBulkActionsToolbar selected={selected} onClear={() => setSelectedIds(new Set())} />
+      <FiltersBulkActionsToolbar
+        selected={selected}
+        onClear={() => setSelectedIds(new Set())}
+      />
     </div>
   );
 }

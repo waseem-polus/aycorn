@@ -18,7 +18,9 @@ export function FiltersPage() {
   const { data: filters = [], isPending } = useSavedFiltersQuery();
   const { data: projects = [] } = useAllProjectsQuery();
   const query = search.trim().toLowerCase();
-  const shown = query ? filters.filter((f) => f.Name.toLowerCase().includes(query)) : filters;
+  const shown = query
+    ? filters.filter((f) => f.Name.toLowerCase().includes(query))
+    : filters;
 
   return (
     <div className="flex flex-col gap-4">

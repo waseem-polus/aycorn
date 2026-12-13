@@ -33,7 +33,10 @@ export function useBoardFilter(board: Board, view: BoardView | null) {
   };
 
   const conditionWires = useMemo(
-    () => (adhocConditions.wire ? [adhocConditions.wire, ...saved.wires] : saved.wires),
+    () =>
+      adhocConditions.wire
+        ? [adhocConditions.wire, ...saved.wires]
+        : saved.wires,
     [adhocConditions.wire, saved.wires],
   );
 

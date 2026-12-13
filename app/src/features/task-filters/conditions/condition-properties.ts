@@ -44,7 +44,9 @@ export type PropertyMeta = {
   /** Noun for the value picker's search placeholder ("Search priorities…"). */
   plural: string;
   /** Rewording of shared operators where the generic copy reads badly ("Task links are empty"). */
-  operatorOverrides?: Partial<Record<OperatorKey, { label: string; description: string }>>;
+  operatorOverrides?: Partial<
+    Record<OperatorKey, { label: string; description: string }>
+  >;
   /**
    * Only offered where the drawer provides this other property's source — the
    * project page has no Project source, so Project name is hidden there too.
@@ -55,9 +57,25 @@ export type PropertyMeta = {
 };
 
 const ENUM_OPERATORS: OperatorKey[] = ["is", "is_not"];
-const NULLABLE_ENUM_OPERATORS: OperatorKey[] = [...ENUM_OPERATORS, "is_empty", "is_not_empty"];
-const TEXT_OPERATORS: OperatorKey[] = ["contains", "does_not_contain", "equals", "not_equals"];
-const DATE_OPERATORS: OperatorKey[] = ["on", "before", "after", "between", "is_set", "is_not_set"];
+const NULLABLE_ENUM_OPERATORS: OperatorKey[] = [
+  ...ENUM_OPERATORS,
+  "is_empty",
+  "is_not_empty",
+];
+const TEXT_OPERATORS: OperatorKey[] = [
+  "contains",
+  "does_not_contain",
+  "equals",
+  "not_equals",
+];
+const DATE_OPERATORS: OperatorKey[] = [
+  "on",
+  "before",
+  "after",
+  "between",
+  "is_set",
+  "is_not_set",
+];
 const LINK_OPERATORS: OperatorKey[] = ["is", "is_not"];
 
 /**
@@ -180,34 +198,55 @@ export const STATIC_PROPERTIES: Record<StaticPropertyKey, PropertyMeta> = {
     plural: "links",
     operatorOverrides: {
       is_empty: { label: "are empty", description: "No links of any kind" },
-      is_not_empty: { label: "are not empty", description: "At least one link of any kind" },
+      is_not_empty: {
+        label: "are not empty",
+        description: "At least one link of any kind",
+      },
     },
   },
 };
 
-export const PROPERTY_SECTIONS: PropertySection[] = ["Project", "Task", "Dates", "Links"];
+export const PROPERTY_SECTIONS: PropertySection[] = [
+  "Project",
+  "Task",
+  "Dates",
+  "Links",
+];
 
-export const STATIC_PROPERTY_KEYS = Object.keys(STATIC_PROPERTIES) as StaticPropertyKey[];
+export const STATIC_PROPERTY_KEYS = Object.keys(
+  STATIC_PROPERTIES,
+) as StaticPropertyKey[];
 
 /* ------------------------------------------------------------------ *
  * Link properties — one per direction of each relationship type
  * ------------------------------------------------------------------ */
 
-export const linkPropertyKey = (typeId: number, direction: LinkDirection): LinkPropertyKey =>
-  `link:${typeId}:${direction}`;
+export const linkPropertyKey = (
+  typeId: number,
+  direction: LinkDirection,
+): LinkPropertyKey => `link:${typeId}:${direction}`;
 
 export const parseLinkPropertyKey = (key: PropertyKey) => {
   const match = /^link:(\d+):(from|to)$/.exec(key);
-  return match ? { typeId: Number(match[1]), direction: match[2] as LinkDirection } : null;
+  return match
+    ? { typeId: Number(match[1]), direction: match[2] as LinkDirection }
+    : null;
 };
 
 /** Every link property the given relationship types produce, both directions each. */
-export const linkPropertyKeys = (types: TaskRelationshipType[]): LinkPropertyKey[] =>
-  types.flatMap((t) => [linkPropertyKey(t.ID, "from"), linkPropertyKey(t.ID, "to")]);
+export const linkPropertyKeys = (
+  types: TaskRelationshipType[],
+): LinkPropertyKey[] =>
+  types.flatMap((t) => [
+    linkPropertyKey(t.ID, "from"),
+    linkPropertyKey(t.ID, "to"),
+  ]);
 
 /** Operators don't depend on relationship type data, so tree edits can stay pure. */
 export const operatorsFor = (key: PropertyKey): OperatorKey[] =>
-  parseLinkPropertyKey(key) ? LINK_OPERATORS : STATIC_PROPERTIES[key as StaticPropertyKey].operators;
+  parseLinkPropertyKey(key)
+    ? LINK_OPERATORS
+    : STATIC_PROPERTIES[key as StaticPropertyKey].operators;
 
 /**
  * The display metadata for any property. Link properties take their label,
@@ -223,7 +262,11 @@ export const resolveProperty = (
 
   const type = linkTypes.find((t) => t.ID === link.typeId);
   return {
-    label: type ? (link.direction === "from" ? type.FromName : type.ToName) : "Deleted link",
+    label: type
+      ? link.direction === "from"
+        ? type.FromName
+        : type.ToName
+      : "Deleted link",
     icon: type ? { name: type.Icon, color: type.Color } : Link2Icon,
     section: "Links",
     valueKind: "link",

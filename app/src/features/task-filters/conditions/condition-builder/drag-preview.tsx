@@ -21,13 +21,17 @@ export function DragPreview({ node }: { node: ConditionNode }) {
         </>
       );
     }
-    const meta = node.property ? resolveProperty(node.property, linkTypes) : null;
+    const meta = node.property
+      ? resolveProperty(node.property, linkTypes)
+      : null;
     return (
       <>
         {meta && <PropertyIcon icon={meta.icon} className="size-4" />}
         {meta?.label ?? "New condition"}
         {meta && node.operator && (
-          <span className="text-muted-foreground">{operatorCopy(meta, node.operator).label}</span>
+          <span className="text-muted-foreground">
+            {operatorCopy(meta, node.operator).label}
+          </span>
         )}
       </>
     );

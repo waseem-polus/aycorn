@@ -40,7 +40,8 @@ export function NodeActionsMenu({ nodeId, kind }: Props) {
 
   const siblings = found.parent.children.length;
   const canAddSubgroup =
-    kind === "group" && fitsAtDepth(createGroup(), groupDepth(tree.root, nodeId));
+    kind === "group" &&
+    fitsAtDepth(createGroup(), groupDepth(tree.root, nodeId));
 
   return (
     <DropdownMenu>
@@ -95,7 +96,10 @@ export function NodeActionsMenu({ nodeId, kind }: Props) {
           Move down
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={() => tree.remove(nodeId)}>
+        <DropdownMenuItem
+          variant="destructive"
+          onSelect={() => tree.remove(nodeId)}
+        >
           <Trash2Icon />
           {kind === "group" ? "Delete group" : "Delete condition"}
         </DropdownMenuItem>

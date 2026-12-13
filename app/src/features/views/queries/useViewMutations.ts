@@ -3,10 +3,18 @@ import { boardToWire } from "@/features/saved-filters/board";
 import { SAVED_FILTERS_KEY } from "@/features/saved-filters/queries/useSavedFiltersQuery";
 import type { Board } from "@/features/saved-filters/saved-filter-types";
 import { viewsKey } from "@/features/views/queries/useViewsQuery";
-import type { BoardView, ViewPatch, ViewType } from "@/features/views/view-types";
+import type {
+  BoardView,
+  ViewPatch,
+  ViewType,
+} from "@/features/views/view-types";
 import type { BulkResult } from "@/types/types";
 
-const request = async <T>(method: string, url: string, body?: unknown): Promise<T> => {
+const request = async <T>(
+  method: string,
+  url: string,
+  body?: unknown,
+): Promise<T> => {
   const res = await fetch(url, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -24,11 +32,17 @@ export function useViewMutations(board: Board) {
   // Saved filters carry their pins' views (id and name): duplicating a view
   // copies its pins, deleting one drops them, renaming changes the name.
   const invalidateWithPins = () =>
-    Promise.all([invalidate(), queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_KEY })]);
+    Promise.all([
+      invalidate(),
+      queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_KEY }),
+    ]);
 
   const create = useMutation({
     mutationFn: (type: ViewType) =>
-      request<BoardView>("POST", "/api/view", { board: boardToWire(board), type }),
+      request<BoardView>("POST", "/api/view", {
+        board: boardToWire(board),
+        type,
+      }),
     onSuccess: invalidate,
   });
 
@@ -47,7 +61,8 @@ export function useViewMutations(board: Board) {
   });
 
   const duplicate = useMutation({
-    mutationFn: (id: number) => request<BoardView>("POST", `/api/view/${id}/duplicate`),
+    mutationFn: (id: number) =>
+      request<BoardView>("POST", `/api/view/${id}/duplicate`),
     onSuccess: invalidateWithPins,
   });
 
@@ -62,12 +77,17 @@ export function useViewMutations(board: Board) {
    */
   const reorder = useMutation({
     mutationFn: (ids: number[]) =>
-      request<BulkResult>("PUT", "/api/view/order", { board: boardToWire(board), viewIds: ids }),
+      request<BulkResult>("PUT", "/api/view/order", {
+        board: boardToWire(board),
+        viewIds: ids,
+      }),
     onMutate: async (ids) => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<BoardView[]>(key);
       queryClient.setQueryData<BoardView[]>(key, (old) =>
-        old ? [...old].sort((a, b) => ids.indexOf(a.ID) - ids.indexOf(b.ID)) : old,
+        old
+          ? [...old].sort((a, b) => ids.indexOf(a.ID) - ids.indexOf(b.ID))
+          : old,
       );
       return { previous };
     },

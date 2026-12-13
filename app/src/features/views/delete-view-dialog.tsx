@@ -18,7 +18,12 @@ type Props = {
 };
 
 /** Confirms deleting a view. Tasks aren't touched — only this way of looking at them. */
-export function DeleteViewDialog({ view, open, onOpenChange, onConfirm }: Props) {
+export function DeleteViewDialog({
+  view,
+  open,
+  onOpenChange,
+  onConfirm,
+}: Props) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
