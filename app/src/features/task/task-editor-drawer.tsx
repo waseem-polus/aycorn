@@ -196,7 +196,19 @@ export default function TaskEditorDrawer({
                   </Button>
                 </CollapsibleTrigger>
               </div>
-              {!propertiesOpen && (
+              {/* The summary collapses in step with the properties below it
+                  (grid-rows 0fr↔1fr animates to the row's natural height),
+                  so the two trade places instead of the summary popping. */}
+              <div
+                inert={propertiesOpen}
+                className={cn(
+                  "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+                  propertiesOpen
+                    ? "grid-rows-[0fr] opacity-0"
+                    : "grid-rows-[1fr] opacity-100",
+                )}
+              >
+                <div className="overflow-hidden min-h-0">
                 <div className="flex flex-wrap items-center gap-1.5 mx-3 sm:mx-6 pb-2">
                   <Badge variant="secondary">
                     <LandPlotIcon className="size-2" />
@@ -226,9 +238,15 @@ export default function TaskEditorDrawer({
 
                   <TaskRelationshipBadges taskId={task.ID} withSeparator />
                 </div>
-              )}
-              <CollapsibleContent className="border mx-3 sm:mx-6 pl-3 p-2 sm:p-5 rounded-lg overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up mb-2">
-                <section ref={propertiesRef} className="flex flex-col gap-2">
+                </div>
+              </div>
+              {/* The animated element carries no padding, border or margin:
+                  those can't shrink to height 0, so they'd snap at the ends. */}
+              <CollapsibleContent className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0">
+                <section
+                  ref={propertiesRef}
+                  className="flex flex-col gap-2 border mx-3 sm:mx-6 mb-2 pl-3 p-2 sm:p-5 rounded-lg"
+                >
                   <TaskPropertiesList onChange={handleTaskChanges} />
 
                   <Separator orientation="horizontal" className="my-2" />
