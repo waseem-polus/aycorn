@@ -1,23 +1,22 @@
 import { useState } from "react";
-import { CalendarIcon, ClockIcon, X } from "lucide-react";
+import { CalendarIcon, TrashIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { Switch } from "@/components/ui/switch";
+  DateRangeFields,
+  type DateRangeDraft,
+} from "@/components/ui/date-range-picker/date-range-fields";
+import { DrawerHeaderButton } from "@/features/drawer-pages/drawer-header-button";
+import { DrawerSubPage } from "@/features/drawer-pages/drawer-sub-page";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 import { useDateFormat } from "@/hooks/useDateFormatter";
 import type { DateRange } from "react-day-picker";
 import { isSameDay } from "date-fns";
 import {
-  clearTimeFromISO,
   getTimeFromISO,
   parseLocalDate,
   setTimeOnDate,
@@ -42,12 +41,7 @@ type Props = {
   ) => void;
 };
 
-type Draft = {
-  from: string | null;
-  to: string | null;
-  hasFromTime: boolean;
-  hasToTime: boolean;
-};
+type Draft = DateRangeDraft;
 
 export function DateRangePicker({
   id,
@@ -60,6 +54,8 @@ export function DateRangePicker({
   onRangeChange,
 }: Props) {
   const [open, setOpen] = useState(false);
+  // Inside a phone drawer the picker opens as a page over it.
+  const inDrawer = useDrawerSubPages() !== null;
   const { toFormatted, toFormattedTime } = useDateFormat();
 
   // Edits made while the popover is open go into a draft and are committed
@@ -134,11 +130,15 @@ export function DateRangePicker({
     );
   };
 
-  // Clearing is a single deliberate action from the trigger, so it commits now.
-  const handleClear = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  // Clearing is a single deliberate action, so it commits now.
+  const clear = () => {
     setDraft({ from: null, to: null, hasFromTime: false, hasToTime: false });
     onRangeChange(null, null, false, false);
+  };
+
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    clear();
   };
 
   const label = (() => {
@@ -165,6 +165,68 @@ export function DateRangePicker({
     );
   })();
 
+  const triggerContent = (
+    <>
+      <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
+      {label ?? <span className="text-muted-foreground">{placeholder}</span>}
+    </>
+  );
+
+  if (inDrawer) {
+    const hasDate = !!(localRange?.from || localRange?.to);
+    // Back and Done both close, which commits the draft (as closing the popover does).
+    return (
+      <>
+        <Button
+          id={id}
+          variant="outline"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          className="w-full justify-start font-normal"
+          onClick={() => setOpen(true)}
+        >
+          {triggerContent}
+        </Button>
+        <DrawerSubPage
+          open={open}
+          onOpenChange={handleOpenChange}
+          title="Date"
+          description="Pick a date or a range, and optionally times."
+          actions={
+            <>
+              <DrawerHeaderButton
+                label="Clear date"
+                icon={<TrashIcon />}
+                disabled={!hasDate}
+                onClick={clear}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                className="px-3.5"
+                onClick={() => handleOpenChange(false)}
+              >
+                Done
+              </Button>
+            </>
+          }
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto p-4" data-vaul-no-drag>
+            <DateRangeFields
+              large
+              draft={draft}
+              range={localRange}
+              mode={mode}
+              onSelect={handleSelect}
+              onTimeChange={handleTimeChange}
+              setDraft={setDraft}
+            />
+          </div>
+        </DrawerSubPage>
+      </>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
@@ -173,10 +235,7 @@ export function DateRangePicker({
           variant="outline"
           className="w-full justify-start font-normal"
         >
-          <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
-          {label ?? (
-            <span className="text-muted-foreground">{placeholder}</span>
-          )}
+          {triggerContent}
           {(localRange?.from || localRange?.to) && (
             <span
               role="button"
@@ -194,72 +253,14 @@ export function DateRangePicker({
         align="start"
         data-vaul-no-drag
       >
-        <Calendar
-          mode="range"
-          className="p-0"
-          selected={localRange}
-          captionLayout="dropdown"
+        <DateRangeFields
+          draft={draft}
+          range={localRange}
+          mode={mode}
           onSelect={handleSelect}
+          onTimeChange={handleTimeChange}
+          setDraft={setDraft}
         />
-
-        {mode === "datetime" && (
-          <>
-            <InputGroup>
-              <InputGroupAddon>
-                <ClockIcon />
-              </InputGroupAddon>
-              <InputGroupInput
-                className="w-full"
-                type="time"
-                disabled={!draft.hasFromTime}
-                value={draft.hasFromTime ? getTimeFromISO(draft.from) : ""}
-                onChange={(e) => handleTimeChange("from", e.target.value)}
-              />
-              <div className="flex items-center pr-2">
-                <Switch
-                  checked={draft.hasFromTime}
-                  onCheckedChange={(checked) =>
-                    setDraft((d) => ({
-                      ...d,
-                      from: checked ? d.from : clearTimeFromISO(d.from),
-                      hasFromTime: checked,
-                    }))
-                  }
-                  className="hover:cursor-pointer"
-                />
-              </div>
-            </InputGroup>
-
-            {draft.hasFromTime && (
-              <InputGroup>
-                <InputGroupAddon>
-                  <ClockIcon />
-                </InputGroupAddon>
-                <InputGroupInput
-                  className="w-full"
-                  type="time"
-                  disabled={!draft.hasToTime || !localRange?.to}
-                  value={draft.hasToTime ? getTimeFromISO(draft.to) : ""}
-                  onChange={(e) => handleTimeChange("to", e.target.value)}
-                />
-                <div className="flex items-center pr-2">
-                  <Switch
-                    checked={draft.hasToTime}
-                    disabled={!localRange?.to}
-                    onCheckedChange={(checked) =>
-                      setDraft((d) => ({
-                        ...d,
-                        to: checked ? d.to : clearTimeFromISO(d.to),
-                        hasToTime: checked,
-                      }))
-                    }
-                    className="hover:cursor-pointer"
-                  />
-                </div>
-              </InputGroup>
-            )}
-          </>
-        )}
       </PopoverContent>
     </Popover>
   );

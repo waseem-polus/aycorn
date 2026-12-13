@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import TaskPriorityIcon from "./icons/TaskPriorityIcon";
+import { DrawerSelect } from "@/features/drawer-pages/drawer-select";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 
 const PRIORITIES: Task["Priority"][] = ["Low", "Medium", "High", "Urgent"];
 
@@ -37,6 +39,8 @@ export function SelectTaskPriority({
   const { state, setState } = useContext(TaskContext);
   const isControlled = onValueChange !== undefined;
   const [open, setOpen] = useState(false);
+  // Inside a phone drawer the list opens as a page over it.
+  const inDrawer = useDrawerSubPages() !== null;
 
   const current = isControlled ? value : state.Priority;
 
@@ -50,6 +54,41 @@ export function SelectTaskPriority({
     onChange({ ...state, Priority: priority });
   };
 
+  const triggerContent = (
+    <>
+      {current ? (
+        <TaskPriorityIcon variant={current} />
+      ) : (
+        <SignalIcon className="size-4 shrink-0 text-muted-foreground" />
+      )}
+      <span className={cn("truncate", !current && "text-muted-foreground")}>
+        {current ?? placeholder}
+      </span>
+    </>
+  );
+
+  if (inDrawer) {
+    return (
+      <DrawerSelect
+        id="priority"
+        title="Priority"
+        description="Pick the task's priority."
+        aria-label="Priority"
+        className="w-full"
+        searchable={false}
+        options={PRIORITIES.map((priority) => ({
+          key: priority,
+          label: priority,
+          lead: <TaskPriorityIcon variant={priority} />,
+        }))}
+        selected={current ? [current] : []}
+        onSelect={(key) => handleSelect(key as Task["Priority"])}
+      >
+        {triggerContent}
+      </DrawerSelect>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -61,16 +100,7 @@ export function SelectTaskPriority({
           className="w-full justify-between font-normal"
         >
           <span className="flex items-center gap-2 min-w-0">
-            {current ? (
-              <TaskPriorityIcon variant={current} />
-            ) : (
-                <SignalIcon className="size-4 shrink-0 text-muted-foreground" />
-            )}
-            <span
-              className={cn("truncate", !current && "text-muted-foreground")}
-            >
-              {current ?? placeholder}
-            </span>
+            {triggerContent}
           </span>
           <ChevronDown className="size-4 shrink-0 opacity-50" />
         </Button>

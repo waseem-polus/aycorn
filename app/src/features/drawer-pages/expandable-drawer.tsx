@@ -1,13 +1,11 @@
-import { useMemo, useState } from "react";
+import { useRef, useState } from "react";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { cn } from "@/lib/utils";
 import { DRAWER_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
 import {
-  DrawerSubPageContext,
-  type DrawerSubPages,
-  type DrawerSubPageSpec,
-} from "@/features/drawer-pages/drawer-sub-page-context";
-import { DrawerSubPageLayer } from "@/features/drawer-pages/expandable-drawer/drawer-sub-page-layer";
+  DrawerSubPageHost,
+  type DrawerSubPageHostHandle,
+} from "@/features/drawer-pages/drawer-sub-page-host";
 
 /** Where the drawer rests (fractions of the screen): its usual height, then full screen. */
 const SNAP_POINTS = [0.75, 1];
@@ -48,17 +46,7 @@ export function ExpandableDrawer({
   const fraction = typeof snap === "number" ? snap : COLLAPSED;
 
   // A page a control opened over the current one (see `DrawerSubPage`).
-  const [subPage, setSubPage] = useState<
-    (DrawerSubPageSpec & { key: string }) | null
-  >(null);
-  const subPages = useMemo<DrawerSubPages>(
-    () => ({
-      show: (key, page) => setSubPage({ key, ...page }),
-      hide: (key) =>
-        setSubPage((current) => (current?.key === key ? null : current)),
-    }),
-    [],
-  );
+  const subPageHost = useRef<DrawerSubPageHostHandle>(null);
 
   return (
     <Drawer
@@ -83,9 +71,8 @@ export function ExpandableDrawer({
         }}
         onEscapeKeyDown={(e) => {
           // Escape closes a sub-page first, then whatever the drawer's own pages do.
-          if (subPage) {
+          if (subPageHost.current?.closeSubPage()) {
             e.preventDefault();
-            subPage.onBack();
             return;
           }
           onEscapeKeyDown?.(e);
@@ -99,9 +86,7 @@ export function ExpandableDrawer({
           // Less the handle above (1rem margin + 0.25rem bar).
           style={{ height: `calc(${fraction * 100}dvh - 1.25rem)` }}
         >
-          <DrawerSubPageContext value={subPages}>
-            <DrawerSubPageLayer page={subPage}>{children}</DrawerSubPageLayer>
-          </DrawerSubPageContext>
+          <DrawerSubPageHost ref={subPageHost}>{children}</DrawerSubPageHost>
         </div>
       </DrawerContent>
     </Drawer>

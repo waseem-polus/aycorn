@@ -30,6 +30,8 @@ import { ProjectIcon } from "@/features/projects/project-icon";
 import { useAllProjectsQuery } from "@/queries/useAllProjectsQuery";
 import type { Project } from "@/types/types";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/useMobile";
+import { MENU_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
 
 // One nested-page entry per destination project, for "Move/Copy to project".
 const projectItems = (
@@ -75,6 +77,7 @@ export function TaskActionsMenu({
   triggerClassName,
   contentClassName,
 }: Props) {
+  const isMobile = useIsMobile();
   const transfer = useTaskTransfer({
     tasks: [task],
     excludeProjectId: projectId,
@@ -161,7 +164,15 @@ export function TaskActionsMenu({
             <Ellipsis className="size-4" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className={cn("min-w-48", contentClassName)}>
+        <DropdownMenuContent
+          align="end"
+          className={cn(
+            "min-w-48",
+            // Touch-sized rows on a phone (the task drawer and the task page).
+            isMobile && MENU_TOUCH_SIZING,
+            contentClassName,
+          )}
+        >
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={transfer.duplicate}>
               <CopyCheckIcon className="text-muted-foreground" />
@@ -178,23 +189,40 @@ export function TaskActionsMenu({
 
             <DropdownMenuSeparator />
 
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger>
-                <ClipboardIcon className="text-muted-foreground" />
-                Copy as
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent>
+            {/* A flyout has no room beside the menu on a phone: list both. */}
+            {isMobile ? (
+              <>
                 <DropdownMenuItem
                   disabled={!isEditorReady}
                   onClick={onCopyAsMarkdown}
                 >
-                  Markdown
+                  <ClipboardIcon className="text-muted-foreground" />
+                  Copy as Markdown
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={onCopyAsPlainText}>
-                  Plain text
+                  <FileTextIcon className="text-muted-foreground" />
+                  Copy as plain text
                 </DropdownMenuItem>
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
+              </>
+            ) : (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <ClipboardIcon className="text-muted-foreground" />
+                  Copy as
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuItem
+                    disabled={!isEditorReady}
+                    onClick={onCopyAsMarkdown}
+                  >
+                    Markdown
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={onCopyAsPlainText}>
+                    Plain text
+                  </DropdownMenuItem>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            )}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>

@@ -46,7 +46,8 @@ Build new mobile surfaces from these pieces, and bring the rest of the app up to
 
 ## Behaviour
 
-- **Controls deep in a shared component** switch to their drawer form with `useDrawerSubPages()`: it's non-null only inside an `ExpandableDrawer`, so desktop keeps its popovers and nothing needs an `isMobile` prop (the condition builder is the reference).
+- **Controls deep in a shared component** switch to their drawer form with `useDrawerSubPages()`: it's non-null only inside an `ExpandableDrawer` (or another drawer wrapped in `DrawerSubPageHost`, like the mobile task drawer), so desktop keeps its popovers and nothing needs an `isMobile` prop (the condition builder and the task property selectors are the references).
+- **A drawer that isn't an `ExpandableDrawer`** hosts sub-pages by wrapping its content in `DrawerSubPageHost` and calling its handle's `closeSubPage()` first on Escape. The host owns the sub-page state; keep it out of the component that renders the pickers, or showing a page re-renders the picker and loops.
 - **No toggle groups.** Segmented choices are too wide for a phone: use a `DrawerSelect` ("Match [All ▾] of the following"), with a description on each option.
 - **Reorderable lists** use a grip at the row's left (`data-drag-handle`, `touch-action: none`) — only the grip drags, so the list still scrolls.
 - **Rows with a secondary action** (a view's settings, a filter's edit) put a 44px ghost icon button at the row's right edge. The row's own tap still does the main thing.

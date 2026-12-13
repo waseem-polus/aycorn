@@ -1,4 +1,4 @@
-import { ChevronDownIcon, TrashIcon } from "lucide-react";
+import { ChevronRightIcon, TrashIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -87,7 +87,7 @@ export function EnumValueEditorDrawer({
             );
           })}
         </div>
-        <ChevronDownIcon className="size-4 shrink-0 opacity-50" />
+        <ChevronRightIcon className="size-4 shrink-0 opacity-50" />
       </button>
 
       <DrawerSubPage

@@ -19,6 +19,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { DrawerSelect } from "@/features/drawer-pages/drawer-select";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 
 type Props = {
   onChange?: (task: Task) => void;
@@ -37,6 +39,8 @@ export function SelectTaskStage({
   const { Stages } = useContext(ProjectContext);
   const isControlled = onValueChange !== undefined;
   const [open, setOpen] = useState(false);
+  // Inside a phone drawer the list opens as a page over it.
+  const inDrawer = useDrawerSubPages() !== null;
 
   const currentId = isControlled ? value : state.Stage;
   const current = Stages.find((s) => s.ID === currentId);
@@ -51,6 +55,41 @@ export function SelectTaskStage({
     onChange({ ...state, Stage: stageId });
   };
 
+  const triggerContent = (
+    <>
+      {current ? (
+        <StageIcon stage={current} />
+      ) : (
+        <Layers2 className="size-4 shrink-0 text-muted-foreground" />
+      )}
+      <span className={cn("truncate", !current && "text-muted-foreground")}>
+        {current ? current.Name : placeholder}
+      </span>
+    </>
+  );
+
+  if (inDrawer) {
+    return (
+      <DrawerSelect
+        id="stage"
+        title="Stage"
+        description="Move the task to a stage."
+        aria-label="Stage"
+        className="w-full"
+        searchPlaceholder="Search stages…"
+        options={Stages.map((stage) => ({
+          key: stage.ID,
+          label: stage.Name,
+          lead: <StageIcon stage={stage} />,
+        }))}
+        selected={currentId !== undefined ? [currentId] : []}
+        onSelect={(key) => handleSelect(Number(key))}
+      >
+        {triggerContent}
+      </DrawerSelect>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -62,16 +101,7 @@ export function SelectTaskStage({
           className="w-full justify-between font-normal"
         >
           <span className="flex items-center gap-2 min-w-0">
-            {current ? (
-              <StageIcon stage={current} />
-            ) : (
-              <Layers2 className="size-4 shrink-0 text-muted-foreground" />
-            )}
-            <span
-              className={cn("truncate", !current && "text-muted-foreground")}
-            >
-              {current ? current.Name : placeholder}
-            </span>
+            {triggerContent}
           </span>
           <ChevronDown className="size-4 shrink-0 opacity-50" />
         </Button>

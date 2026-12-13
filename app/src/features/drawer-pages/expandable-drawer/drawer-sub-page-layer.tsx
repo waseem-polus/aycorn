@@ -2,6 +2,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { DrawerPageHeader } from "@/features/drawer-pages/drawer-page-header";
 import type { DrawerSubPageSpec } from "@/features/drawer-pages/drawer-sub-page-context";
 import { COVERED, PAGE_TRANSITION } from "@/features/drawer-pages/page-motion";
+import { DRAWER_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
+import { cn } from "@/lib/utils";
 
 type Props = {
   page: (DrawerSubPageSpec & { key: string }) | null;
@@ -35,7 +37,11 @@ export function DrawerSubPageLayer({ page, children }: Props) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={transition}
-            className="absolute inset-0 flex flex-col bg-popover shadow-[0_0_24px_-8px] shadow-black/40"
+            className={cn(
+              "absolute inset-0 flex flex-col bg-popover shadow-[0_0_24px_-8px] shadow-black/40",
+              // Touch-sized even in a drawer that doesn't size all its content (the task drawer).
+              DRAWER_TOUCH_SIZING,
+            )}
           >
             <DrawerPageHeader
               title={page.title}

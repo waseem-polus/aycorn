@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { priorityOutlineBadgeClass } from "../properties/task-priority-palette";
 import TaskPriorityIcon from "../properties/icons/TaskPriorityIcon";
 import { cn } from "@/lib/utils";
+import { DRAWER_ICON_BUTTON } from "@/features/drawer-pages/drawer-sizes";
 import TaskTypeBadge from "../properties/task-type-badge";
 
 export function TaskEditorHeader({
@@ -76,7 +77,11 @@ export function TaskEditorHeader({
           <Button
             variant="ghost"
             size="icon-sm"
-            className="text-muted-foreground"
+            aria-label="Open full page"
+            className={cn(
+              "text-muted-foreground",
+              isMobile && DRAWER_ICON_BUTTON,
+            )}
             onClick={() => {
               setOpen(false);
               navigate({
@@ -85,7 +90,7 @@ export function TaskEditorHeader({
               });
             }}
           >
-            <Maximize2 className="size-3.5" />
+            <Maximize2 className={isMobile ? "size-4.5" : "size-3.5"} />
           </Button>
 
           <RelativeTimeWithTooltip
@@ -118,7 +123,10 @@ export function TaskEditorHeader({
             onCopyAsPlainText={onCopyAsPlainText}
             isEditorReady={isEditorReady}
             onMoved={() => setOpen(false)}
-            triggerClassName="size-7 flex"
+            triggerClassName={cn(
+              "flex",
+              isMobile ? cn(DRAWER_ICON_BUTTON, "[&_svg]:size-5") : "size-7",
+            )}
           />
         </div>
       </div>

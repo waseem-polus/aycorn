@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type {
   MultiSelectOption,
@@ -28,6 +28,10 @@ type Props = {
   children: React.ReactNode;
   /** Names the trigger for screen readers. */
   "aria-label": string;
+  /** The trigger's id, e.g. for a `<label htmlFor>` or a command that focuses it. */
+  id?: string;
+  /** See `DrawerOptionList`'s `onCreate`. Creating also closes a single select. */
+  onCreate?: (name: string) => void;
   disabled?: boolean;
   className?: string;
 };
@@ -52,6 +56,8 @@ export function DrawerSelect({
   onOpenChange,
   children,
   "aria-label": ariaLabel,
+  id,
+  onCreate,
   disabled,
   className,
 }: Props) {
@@ -65,6 +71,7 @@ export function DrawerSelect({
   return (
     <>
       <Button
+        id={id}
         variant="outline"
         role="combobox"
         aria-expanded={open}
@@ -74,7 +81,7 @@ export function DrawerSelect({
         onClick={() => setOpen(true)}
       >
         <span className="flex min-w-0 items-center gap-2">{children}</span>
-        <ChevronDownIcon className="size-4 shrink-0 opacity-50" />
+        <ChevronRightIcon className="size-4 shrink-0 opacity-50" />
       </Button>
       <DrawerSubPage
         open={open}
@@ -102,6 +109,13 @@ export function DrawerSelect({
           mode={mode}
           searchable={searchable}
           searchPlaceholder={searchPlaceholder}
+          onCreate={
+            onCreate &&
+            ((name) => {
+              if (mode === "single") setOpen(false);
+              onCreate(name);
+            })
+          }
           onSelect={(key) => {
             // Close first, so a select that opens the next one (property, then
             // operator) isn't closed again after it.

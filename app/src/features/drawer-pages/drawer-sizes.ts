@@ -28,3 +28,16 @@ export const DRAWER_TOUCH_SIZING = [
   "**:data-[slot=input-group]:min-h-12",
   "**:data-[slot=textarea]:text-base",
 ].join(" ");
+
+/**
+ * For a dropdown menu's content (and sub-content) on a phone, where a menu
+ * hasn't become a drawer yet: 44px rows with 16px text and icons. Apply it
+ * only when `useIsMobile()`, so desktop menus keep their density.
+ */
+export const MENU_TOUCH_SIZING = [
+  "min-w-56",
+  "**:data-[slot=dropdown-menu-item]:min-h-11 **:data-[slot=dropdown-menu-item]:text-base",
+  "**:data-[slot=dropdown-menu-sub-trigger]:min-h-11 **:data-[slot=dropdown-menu-sub-trigger]:text-base",
+  "**:data-[slot=dropdown-menu-item]:gap-3 **:data-[slot=dropdown-menu-sub-trigger]:gap-3",
+  "**:[svg]:size-5!",
+].join(" ");

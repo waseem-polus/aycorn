@@ -26,6 +26,8 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { useChecklistMutation } from "@/queries/useChecklistMutation";
 import { toast } from "sonner";
+import { DrawerSelect } from "@/features/drawer-pages/drawer-select";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 
 type Props = {
   onChange?: (task: Task) => void;
@@ -41,12 +43,11 @@ export function SelectChecklist({
   placeholder = "Select a checklist",
 }: Props) {
   const { state: task, setState: setTask } = useContext(TaskContext);
-  const {
-    Checklists: checklists,
-    Project,
-  } = useContext(ProjectContext);
+  const { Checklists: checklists, Project } = useContext(ProjectContext);
   const isControlled = onValueChange !== undefined;
   const [open, setOpen] = useState(false);
+  // Inside a phone drawer the list opens as a page over it.
+  const inDrawer = useDrawerSubPages() !== null;
   const [searchValue, setSearchValue] = useState("");
   const { create } = useChecklistMutation(Project.ID);
 
@@ -78,14 +79,49 @@ export function SelectChecklist({
     onChange({ ...task, Checklist: checklistId });
   };
 
-  const handleCreate = () => {
-    create.mutate(searchValue.trim(), {
+  const handleCreate = (name = searchValue.trim()) => {
+    create.mutate(name, {
       onSuccess: (newChecklist: Checklist) => {
         handleSelect(newChecklist.ID);
       },
       onError: () => toast.error("Failed to create checklist"),
     });
   };
+
+  const triggerContent = (
+    <>
+      <LandPlotIcon
+        className={cn("size-4 shrink-0", !current && "text-muted-foreground")}
+      />
+      <span className={cn("truncate", !current && "text-muted-foreground")}>
+        {displayName}
+      </span>
+    </>
+  );
+
+  if (inDrawer) {
+    return (
+      <DrawerSelect
+        id="checklist"
+        title="Checklist"
+        description="Pick the checklist the task belongs to, or create one."
+        aria-label="Checklist"
+        className="w-full"
+        searchPlaceholder="Search or create…"
+        options={checklists.map((checklist) => ({
+          key: checklist.ID,
+          label: checklist.Name !== "" ? checklist.Name : "Untitled Checklist",
+          lead: <LandPlotIcon />,
+          sublabel: checklist.IsDefault ? "Default" : undefined,
+        }))}
+        selected={currentId !== undefined ? [currentId] : []}
+        onSelect={(key) => handleSelect(Number(key))}
+        onCreate={handleCreate}
+      >
+        {triggerContent}
+      </DrawerSelect>
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -98,17 +134,7 @@ export function SelectChecklist({
           className="w-full justify-between font-normal"
         >
           <span className="flex items-center gap-2 min-w-0">
-            <LandPlotIcon
-              className={cn(
-                "size-4 shrink-0",
-                !current && "text-muted-foreground",
-              )}
-            />
-            <span
-              className={cn("truncate", !current && "text-muted-foreground")}
-            >
-              {displayName}
-            </span>
+            {triggerContent}
           </span>
           <ChevronDown className="size-4 shrink-0 opacity-50" />
         </Button>
@@ -164,7 +190,7 @@ export function SelectChecklist({
                 <CommandGroup>
                   <CommandItem
                     value={`__create__${searchValue}`}
-                    onSelect={handleCreate}
+                    onSelect={() => handleCreate()}
                   >
                     <Plus className="size-4 shrink-0" />
                     <span>

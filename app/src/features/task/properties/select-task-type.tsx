@@ -3,8 +3,6 @@ import { useContext, useMemo, useState } from "react";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { useTaskTypesQuery } from "@/features/task-types/queries/useTaskTypesQuery";
 import { useTaskTypeCategoriesQuery } from "@/features/task-types/queries/useTaskTypeCategoriesQuery";
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
-import { stageStrokeClass } from "@/features/stage/stage-palette";
 import {
   Command,
   CommandEmpty,
@@ -22,7 +20,10 @@ import { Button } from "@/components/ui/button";
 import { ChevronDown, ShapesIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
+import TaskTypeIcon from "@/features/task/properties/task-type-icon";
 import { toTaskType } from "@/features/task/shared/shared-task-type";
+import { DrawerSelect } from "@/features/drawer-pages/drawer-select";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 
 type Props = {
   onChange?: (task: Task) => void;
@@ -56,7 +57,11 @@ const groupByCategory = (
   // they'd be unpickable.
   const orphans = types.filter((t) => !known.has(t.Category));
   if (orphans.length > 0) {
-    groups.push({ key: "uncategorized", heading: "Uncategorized", types: orphans });
+    groups.push({
+      key: "uncategorized",
+      heading: "Uncategorized",
+      types: orphans,
+    });
   }
   return groups;
 };
@@ -70,6 +75,8 @@ export function SelectTaskType({
   const { state: task, setState: setTask } = useContext(TaskContext);
   const isControlled = onValueChange !== undefined;
   const [open, setOpen] = useState(false);
+  // Inside a phone drawer the list opens as a page over it.
+  const inDrawer = useDrawerSubPages() !== null;
 
   const { data: types = [] } = useTaskTypesQuery();
   const { data: categories = [] } = useTaskTypeCategoriesQuery();
@@ -93,6 +100,47 @@ export function SelectTaskType({
     onChange({ ...task, Type: type });
   };
 
+  const triggerContent = (
+    <>
+      {current?.ID ? (
+        <TaskTypeIcon type={current} tooltip={false} />
+      ) : (
+        <ShapesIcon className="size-4 shrink-0 text-muted-foreground" />
+      )}
+      <span className={cn("truncate", !current?.ID && "text-muted-foreground")}>
+        {displayName}
+      </span>
+    </>
+  );
+
+  if (inDrawer) {
+    return (
+      <DrawerSelect
+        id="type"
+        title="Type"
+        description="Pick the task's type."
+        aria-label="Type"
+        className="w-full"
+        searchPlaceholder="Search types…"
+        groups={groups.map((group) => ({
+          label: group.heading,
+          options: group.types.map((tt) => ({
+            key: tt.ID,
+            label: tt.Name,
+            lead: <TaskTypeIcon type={tt} tooltip={false} />,
+          })),
+        }))}
+        selected={current?.ID ? [current.ID] : []}
+        onSelect={(key) => {
+          const picked = types.find((tt) => tt.ID === key);
+          if (picked) handleSelect(picked);
+        }}
+      >
+        {triggerContent}
+      </DrawerSelect>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -104,26 +152,7 @@ export function SelectTaskType({
           className="w-full justify-between font-normal"
         >
           <span className="flex items-center gap-2 min-w-0">
-            {current?.ID ? (
-              <DynamicIcon
-                name={current.Icon as IconName}
-                className={cn(
-                  "size-4 shrink-0",
-                  stageStrokeClass(current.Color),
-                )}
-                fallback={() => <span className="size-4 shrink-0" />}
-              />
-            ) : (
-                <ShapesIcon className="size-4 shrink-0 text-muted-foreground" />
-            )}
-            <span
-              className={cn(
-                "truncate",
-                current?.ID ? "" : "text-muted-foreground",
-              )}
-            >
-              {displayName}
-            </span>
+            {triggerContent}
           </span>
           <ChevronDown className="size-4 shrink-0 opacity-50" />
         </Button>
@@ -152,14 +181,7 @@ export function SelectTaskType({
                     value={tt.Name}
                     onSelect={() => handleSelect(tt)}
                   >
-                    <DynamicIcon
-                      name={tt.Icon as IconName}
-                      className={cn(
-                        "size-4 shrink-0",
-                        stageStrokeClass(tt.Color),
-                      )}
-                      fallback={() => <span className="size-4 shrink-0" />}
-                    />
+                    <TaskTypeIcon type={tt} tooltip={false} />
                     <span>{tt.Name}</span>
                   </CommandItem>
                 ))}

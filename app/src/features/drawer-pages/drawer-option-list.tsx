@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import { SearchIcon } from "lucide-react";
+import { PlusIcon, SearchIcon } from "lucide-react";
 import type {
   MultiSelectOption,
   MultiSelectOptionGroup,
@@ -25,6 +25,11 @@ type Props = {
   emptyMessage?: string;
   /** Labels the list for screen readers. */
   label: string;
+  /**
+   * Offers "Create "<search>"" under the matches when the search names no
+   * option exactly — e.g. a new checklist, picked as it's made.
+   */
+  onCreate?: (name: string) => void;
   className?: string;
 };
 
@@ -59,6 +64,7 @@ export function DrawerOptionList({
   searchPlaceholder = "Search…",
   emptyMessage = "Nothing to pick.",
   label,
+  onCreate,
   className,
 }: Props) {
   const [query, setQuery] = useState("");
@@ -75,6 +81,16 @@ export function DrawerOptionList({
     .map((g) => ({ ...g, options: g.options.filter(matches) }))
     .filter((g) => g.options.length > 0);
   const total = allGroups.reduce((n, g) => n + g.options.length, 0);
+  const canCreate =
+    !!onCreate &&
+    ql !== "" &&
+    !allGroups.some((g) => g.options.some((o) => o.label.toLowerCase() === ql));
+
+  const create = () => {
+    const name = query.trim();
+    setQuery("");
+    onCreate?.(name);
+  };
 
   useHotkeys(
     [
@@ -97,6 +113,7 @@ export function DrawerOptionList({
   const pickFirstMatch = () => {
     const first = shownGroups[0]?.options[0];
     if (first) select(first.key);
+    else if (canCreate) create();
   };
 
   return (
@@ -104,7 +121,7 @@ export function DrawerOptionList({
       ref={rootRef}
       className={cn("flex min-h-0 flex-1 flex-col", className)}
     >
-      {searchable && total > 0 && (
+      {searchable && (total > 0 || onCreate) && (
         <div className="shrink-0 px-3 pt-3 pb-1">
           <label className="flex h-12 items-center gap-2.5 rounded-lg border border-input bg-muted/40 px-3.5 text-muted-foreground focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50">
             <SearchIcon className="size-5 shrink-0" />
@@ -133,14 +150,16 @@ export function DrawerOptionList({
       )}
 
       <div className="min-h-0 flex-1 overflow-y-auto p-2" data-vaul-no-drag>
-        {total === 0 ? (
+        {total === 0 && !canCreate ? (
           <div className="m-2 rounded-md border border-dashed px-3 py-6 text-center text-sm text-muted-foreground">
             {emptyMessage}
           </div>
         ) : shownGroups.length === 0 ? (
-          <div className="py-6 text-center text-sm text-muted-foreground">
-            No matches.
-          </div>
+          !canCreate && (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              No matches.
+            </div>
+          )
         ) : (
           <div
             role="listbox"
@@ -180,6 +199,15 @@ export function DrawerOptionList({
               </div>
             ))}
           </div>
+        )}
+        {canCreate && (
+          <DrawerOptionRow
+            selected={false}
+            icon={<PlusIcon />}
+            onClick={create}
+          >
+            Create <span className="font-medium">"{query.trim()}"</span>
+          </DrawerOptionRow>
         )}
       </div>
     </div>

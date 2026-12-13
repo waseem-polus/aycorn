@@ -36,6 +36,14 @@ import { useNavigate } from "@tanstack/react-router";
 import { CommandScopeContext } from "@/features/command-palette/command-scope-context";
 import { useTaskEditorCommands } from "@/features/task/hooks/useTaskEditorCommands";
 import { EnclosingTaskDrawerContext } from "@/features/task/task-drawer/enclosing-task-drawer-context";
+import {
+  DrawerSubPageHost,
+  type DrawerSubPageHostHandle,
+} from "@/features/drawer-pages/drawer-sub-page-host";
+import {
+  DRAWER_ICON_BUTTON,
+  DRAWER_TOUCH_SIZING,
+} from "@/features/drawer-pages/drawer-sizes";
 
 export default function TaskEditorDrawer({
   children,
@@ -58,6 +66,8 @@ export default function TaskEditorDrawer({
   // The body as it was last persisted (or as the editor normalised it on mount).
   // Only used to decide whether the close-flush has anything to write.
   const savedBodyRef = useRef<Value | null>(null);
+  // On a phone, property pickers open as pages over the drawer (DrawerSelect).
+  const subPageHost = useRef<DrawerSubPageHostHandle>(null);
 
   const { state: task, setState: setTask } = useContext(TaskContext);
   const { Project, Stages } = useContext(ProjectContext);
@@ -153,6 +163,134 @@ export default function TaskEditorDrawer({
     enabled: open,
   });
 
+  const content = (
+    <>
+      <TaskEditorHeader
+        setOpen={setOpen}
+        onCopyAsMarkdown={handleCopyAsMarkdown}
+        onCopyAsPlainText={handleCopyAsPlainText}
+        isEditorReady={editorReady}
+        taskStage={stage}
+      />
+      <div
+        className="flex-1 min-h-0 overflow-y-auto"
+        data-vaul-no-drag
+        onWheel={(e) => e.stopPropagation()}
+      >
+        <Collapsible open={propertiesOpen} onOpenChange={setPropertiesOpen}>
+          <div className="flex items-start gap-1 mx-3 sm:mx-6 mt-3 sm:mt-6">
+            <EditableTaskName ref={nameRef} onChange={handleTaskChanges} />
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={
+                  propertiesOpen ? "Hide properties" : "Show properties"
+                }
+                className={cn(
+                  "shrink-0 self-start",
+                  isMobile && cn(DRAWER_ICON_BUTTON, "-mt-1"),
+                )}
+              >
+                <ChevronDown
+                  className={cn(
+                    "transition-transform duration-200",
+                    propertiesOpen && "rotate-180",
+                  )}
+                />
+              </Button>
+            </CollapsibleTrigger>
+          </div>
+          {/* The summary collapses in step with the properties below it
+                  (grid-rows 0fr↔1fr animates to the row's natural height),
+                  so the two trade places instead of the summary popping. */}
+          <div
+            inert={propertiesOpen}
+            className={cn(
+              "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
+              propertiesOpen
+                ? "grid-rows-[0fr] opacity-0"
+                : "grid-rows-[1fr] opacity-100",
+            )}
+          >
+            <div className="overflow-hidden min-h-0">
+              <div className="flex flex-wrap items-center gap-1.5 mx-3 sm:mx-6 pb-2">
+                <Badge variant="secondary">
+                  <LandPlotIcon className="size-2" />
+                  {task.ChecklistName}
+                </Badge>
+
+                <Badge
+                  variant={task.Assignee !== "" ? "secondary" : "outline"}
+                  className={
+                    task.Assignee !== "" ? "" : "text-muted-foreground"
+                  }
+                >
+                  <User className="size-2" />
+                  {task.Assignee !== "" ? task.Assignee : "—"}
+                </Badge>
+
+                <RelativePlannedDateBadge
+                  start={task.TimePlannedStart}
+                  end={task.TimePlannedEnd}
+                  overdue={
+                    task.TimePlannedStart !== null &&
+                    new Date(task.TimePlannedEnd ?? task.TimePlannedStart) <
+                      new Date() &&
+                    stage.Type !== "done"
+                  }
+                />
+
+                <TaskRelationshipBadges taskId={task.ID} withSeparator />
+              </div>
+            </div>
+          </div>
+          {/* The animated element carries no padding, border or margin:
+                  those can't shrink to height 0, so they'd snap at the ends. */}
+          <CollapsibleContent className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0">
+            <section
+              ref={propertiesRef}
+              className={cn(
+                "flex flex-col gap-2 border mx-3 sm:mx-6 mb-2 pl-3 p-2 sm:p-5 rounded-lg",
+                // Touch-sized property controls on a phone.
+                isMobile && DRAWER_TOUCH_SIZING,
+              )}
+            >
+              <TaskPropertiesList onChange={handleTaskChanges} />
+
+              <Separator orientation="horizontal" className="my-2" />
+
+              <TaskRelationshipsCard linkRequest={linkRequest} />
+            </section>
+          </CollapsibleContent>
+        </Collapsible>
+
+        {open &&
+        (task.ID === 0 || (data !== undefined && !isFetching && !isPending)) ? (
+          <div data-vaul-no-drag>
+            <RichEditor
+              key={`${task.ID}-${open}`}
+              onDebounceChange={handleEditorValueChange}
+              onEditorReady={(editor) => {
+                editorRef.current = editor;
+                savedBodyRef.current = editor.children;
+                setEditorReady(true);
+              }}
+              debounceDuration={250}
+              initialValue={data}
+            />
+          </div>
+        ) : (
+          <div className="flex w-full flex-col gap-2 py-4 px-8">
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-3/4" />
+          </div>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <Drawer
       handleOnly={!isMobile}
@@ -162,125 +300,23 @@ export default function TaskEditorDrawer({
       onOpenChange={handleOpenChange}
     >
       {children && <DrawerTrigger asChild>{children}</DrawerTrigger>}
-      <DrawerContent className="md:min-w-3xl p-0 overflow-x-visible box-border rounded-lg data-[vaul-drawer-direction=bottom]:h-[calc(100dvh-var(--header-height))] data-[vaul-drawer-direction=bottom]:max-h-dvh">
+      <DrawerContent
+        className="md:min-w-3xl p-0 overflow-x-visible box-border rounded-lg data-[vaul-drawer-direction=bottom]:h-[calc(100dvh-var(--header-height))] data-[vaul-drawer-direction=bottom]:max-h-dvh"
+        // Escape closes an open picker page before the drawer.
+        onEscapeKeyDown={(e) => {
+          if (subPageHost.current?.closeSubPage()) e.preventDefault();
+        }}
+      >
         {/* Commands from inside the drawer (its actions menu) list first. */}
         <CommandScopeContext.Provider value="overlay">
-        <EnclosingTaskDrawerContext.Provider value={enclosingDrawer}>
-          <TaskEditorHeader
-            setOpen={setOpen}
-            onCopyAsMarkdown={handleCopyAsMarkdown}
-            onCopyAsPlainText={handleCopyAsPlainText}
-            isEditorReady={editorReady}
-            taskStage={stage}
-          />
-          <div
-            className="flex-1 min-h-0 overflow-y-auto"
-            data-vaul-no-drag
-            onWheel={(e) => e.stopPropagation()}
-          >
-            <Collapsible open={propertiesOpen} onOpenChange={setPropertiesOpen}>
-              <div className="flex items-start gap-1 mx-3 sm:mx-6 mt-3 sm:mt-6">
-                <EditableTaskName ref={nameRef} onChange={handleTaskChanges} />
-                <CollapsibleTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="shrink-0 self-start"
-                  >
-                    <ChevronDown
-                      className={cn(
-                        "transition-transform duration-200",
-                        propertiesOpen && "rotate-180",
-                      )}
-                    />
-                  </Button>
-                </CollapsibleTrigger>
-              </div>
-              {/* The summary collapses in step with the properties below it
-                  (grid-rows 0fr↔1fr animates to the row's natural height),
-                  so the two trade places instead of the summary popping. */}
-              <div
-                inert={propertiesOpen}
-                className={cn(
-                  "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
-                  propertiesOpen
-                    ? "grid-rows-[0fr] opacity-0"
-                    : "grid-rows-[1fr] opacity-100",
-                )}
-              >
-                <div className="overflow-hidden min-h-0">
-                <div className="flex flex-wrap items-center gap-1.5 mx-3 sm:mx-6 pb-2">
-                  <Badge variant="secondary">
-                    <LandPlotIcon className="size-2" />
-                    {task.ChecklistName}
-                  </Badge>
-
-                  <Badge
-                    variant={task.Assignee !== "" ? "secondary" : "outline"}
-                    className={
-                      task.Assignee !== "" ? "" : "text-muted-foreground"
-                    }
-                  >
-                    <User className="size-2" />
-                    {task.Assignee !== "" ? task.Assignee : "—"}
-                  </Badge>
-
-                  <RelativePlannedDateBadge
-                    start={task.TimePlannedStart}
-                    end={task.TimePlannedEnd}
-                    overdue={
-                      task.TimePlannedStart !== null &&
-                      new Date(task.TimePlannedEnd ?? task.TimePlannedStart) <
-                        new Date() &&
-                      stage.Type !== "done"
-                    }
-                  />
-
-                  <TaskRelationshipBadges taskId={task.ID} withSeparator />
-                </div>
-                </div>
-              </div>
-              {/* The animated element carries no padding, border or margin:
-                  those can't shrink to height 0, so they'd snap at the ends. */}
-              <CollapsibleContent className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0">
-                <section
-                  ref={propertiesRef}
-                  className="flex flex-col gap-2 border mx-3 sm:mx-6 mb-2 pl-3 p-2 sm:p-5 rounded-lg"
-                >
-                  <TaskPropertiesList onChange={handleTaskChanges} />
-
-                  <Separator orientation="horizontal" className="my-2" />
-
-                  <TaskRelationshipsCard linkRequest={linkRequest} />
-                </section>
-              </CollapsibleContent>
-            </Collapsible>
-
-            {open &&
-            (task.ID === 0 ||
-              (data !== undefined && !isFetching && !isPending)) ? (
-              <div data-vaul-no-drag>
-                <RichEditor
-                  key={`${task.ID}-${open}`}
-                  onDebounceChange={handleEditorValueChange}
-                  onEditorReady={(editor) => {
-                    editorRef.current = editor;
-                    savedBodyRef.current = editor.children;
-                    setEditorReady(true);
-                  }}
-                  debounceDuration={250}
-                  initialValue={data}
-                />
-              </div>
+          <EnclosingTaskDrawerContext.Provider value={enclosingDrawer}>
+            {/* Desktop keeps its popovers, so only a phone hosts pages. */}
+            {isMobile ? (
+              <DrawerSubPageHost ref={subPageHost}>{content}</DrawerSubPageHost>
             ) : (
-              <div className="flex w-full flex-col gap-2 py-4 px-8">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-3/4" />
-              </div>
+              content
             )}
-          </div>
-        </EnclosingTaskDrawerContext.Provider>
+          </EnclosingTaskDrawerContext.Provider>
         </CommandScopeContext.Provider>
       </DrawerContent>
     </Drawer>
