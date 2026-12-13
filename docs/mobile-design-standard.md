@@ -7,6 +7,32 @@ The paged drawers on the board toolbar are the reference for how Aycorn should l
 
 Build new mobile surfaces from these pieces, and bring the rest of the app up to them over time. `mobile-drawer-audit.md` lists what still needs converting.
 
+## What "mobile friendly" means in Aycorn
+
+A feature is mobile friendly when, at 375px wide:
+
+1. **Every tap target is at least 44px** and every field 48px with 16px text (see Sizes). Nothing is smaller than that, however dense the desktop version is.
+2. **Nothing opens a popover, dropdown or flyout** that a drawer could replace. Pickers, editors and menus become pages in a bottom drawer that slide in from the right.
+3. **Actions on a page's content sit in its header** as ghost icon buttons, not as rows inside it.
+4. **Desktop is unchanged.** Mobile is a branch, not a compromise: the same component picks its drawer form on a phone and keeps its popover on desktop.
+5. **It's checked at 375 × 812**, and at a desktop width for regressions.
+
+New features get this by default: build pickers with `DrawerSelect`/`DrawerSubPage` and the sizes below from the start, instead of converting later.
+
+### When asked for "bigger" on mobile
+
+"Bigger" means **up to the touch sizes**, not by some ratio of the desktop size:
+
+| Element | Mobile size |
+|---|---|
+| Icon buttons (headers, row actions, the ⋯ trigger) | 44 × 44px (`size-11` / `DRAWER_ICON_BUTTON`), icon 16–20px |
+| Buttons, select triggers, rows, menu items | at least 44px tall, 16px text in menus |
+| Fields | 48px tall, 16px text |
+| Dropdown triggers inside a widget (a calendar's month and year) | 44px tall, 16px text |
+| Grids such as a calendar | fill the page width, capped (calendar cells ≤ 56px) |
+
+If something is already at these sizes and still feels small, the next step is 48px targets and 20px icons. Say so rather than going further silently.
+
 ## Sizes
 
 | What | Size | Tailwind |
@@ -16,11 +42,12 @@ Build new mobile surfaces from these pieces, and bring the rest of the app up to
 | Anything you type into: search, name fields | 48px tall, 16px text | `h-12 text-base` |
 | Page header | at least 56px, with 44px Back and actions | `DrawerPageHeader` |
 | Row text | 14px (`text-sm`), 16–18px icons | |
+| Menu rows (a dropdown kept on mobile) | 44px, 16px text, 20px icons | `MENU_TOUCH_SIZING` |
 | Gaps between rows | 2px (`gap-0.5`); padding around a list is `p-2` | |
 
 16px text in fields matters beyond looks: iOS zooms the page into any field whose text is smaller.
 
-`ExpandableDrawer` applies `DRAWER_TOUCH_SIZING` (`features/drawer-pages/drawer-sizes.ts`) to its whole content. Every shadcn button, select trigger, toggle and input rendered inline in a drawer, including shared desktop components like the condition builder, is raised to these minimums automatically. Popovers opened from inside a drawer are portalled out and keep desktop density. Those popovers are what's left to convert.
+`ExpandableDrawer` applies `DRAWER_TOUCH_SIZING` (`features/drawer-pages/drawer-sizes.ts`) to its whole content, and every sub-page gets it too. Every shadcn button, select trigger, toggle and input rendered inline in a drawer, including shared desktop components like the condition builder, is raised to these minimums automatically. A drawer that isn't an `ExpandableDrawer` (the task drawer) applies `DRAWER_TOUCH_SIZING` itself on mobile to the parts with controls. Popovers opened from inside a drawer are portalled out and keep desktop density. Those popovers are what's left to convert.
 
 ## Structure
 
@@ -33,7 +60,7 @@ Build new mobile surfaces from these pieces, and bring the rest of the app up to
 
 | Component | Use it for | Desktop equivalent |
 |---|---|---|
-| `DrawerOptionList` | Picking from options: search, then one (check) or several (checkboxes); an `actions` slot for rows like "New saved filter" | `OptionCommandList` / command-based selects |
+| `DrawerOptionList` | Picking from options: search, then one (check) or several (checkboxes); `onCreate` offers "Create "…"" for a search that matches nothing (a new checklist) | `OptionCommandList` / command-based selects |
 | `DrawerSelect` | A select or toggle group inside a drawer page: a trigger showing the value that opens a `DrawerOptionList` page over the drawer | `Select`, popover combobox, `ToggleGroup` |
 | `DrawerSubPage` | Any popover opened from inside a drawer page (renders nothing in place; the drawer slides the page over, keeping the page underneath mounted) | `Popover` |
 | `DrawerOptionRow` | One option row, if you need a custom list | `CommandItem` |
@@ -43,11 +70,18 @@ Build new mobile surfaces from these pieces, and bring the rest of the app up to
 | `DrawerHeaderButton` | A header action: ghost icon, 44px, label, optional count badge | an inline "Clear all" / "+ Add" row |
 | `DrawerPageStack` | Animating between pages | — |
 | `ExpandableDrawer` | The drawer itself, with snap points, touch sizing and the toast guard | `Popover` / `DropdownMenu` |
+| `DrawerSubPageHost` | Lets another drawer (the task drawer) host `DrawerSubPage`s | — |
+| `MENU_TOUCH_SIZING` | A `DropdownMenuContent` that stays a menu on mobile (apply only when `useIsMobile()`) | — |
 
 ## Behaviour
 
 - **Controls deep in a shared component** switch to their drawer form with `useDrawerSubPages()`: it's non-null only inside an `ExpandableDrawer` (or another drawer wrapped in `DrawerSubPageHost`, like the mobile task drawer), so desktop keeps its popovers and nothing needs an `isMobile` prop (the condition builder and the task property selectors are the references).
 - **A drawer that isn't an `ExpandableDrawer`** hosts sub-pages by wrapping its content in `DrawerSubPageHost` and calling its handle's `closeSubPage()` first on Escape. The host owns the sub-page state; keep it out of the component that renders the pickers, or showing a page re-renders the picker and loops.
+- **Triggers point where the page comes from.** A trigger that opens a page over the drawer (`DrawerSelect`) shows a right chevron, not a down one. Desktop popovers keep the down chevron.
+- **Pickers that edit a draft commit on leaving.** Back, Escape and Done all save, as closing the desktop popover does. Clear in the header commits immediately. The date page is the reference (`components/ui/date-range-picker.tsx`).
+- **Use the width.** A page with a fixed-size widget (a calendar) scales it to the page, with a cap, instead of leaving it centred at desktop size. The date page sets the calendar's `--cell-size` from a container query.
+- **Menus that stay menus** (the task ⋯ menu) use `MENU_TOUCH_SIZING` and have **no submenus**: on a phone a flyout opens off screen, so flatten it into plain items ("Copy as Markdown", "Copy as plain text"). A menu with many actions or a sub-flow (move to project) should become a drawer instead; see the audit.
+- **Non-paged surfaces count too.** The task drawer's header buttons and its properties box follow the same sizes, even though they aren't drawer pages.
 - **No toggle groups.** Segmented choices are too wide for a phone: use a `DrawerSelect` ("Match [All ▾] of the following"), with a description on each option.
 - **Reorderable lists** use a grip at the row's left (`data-drag-handle`, `touch-action: none`) — only the grip drags, so the list still scrolls.
 - **Rows with a secondary action** (a view's settings, a filter's edit) put a 44px ghost icon button at the row's right edge. The row's own tap still does the main thing.
@@ -60,3 +94,8 @@ Build new mobile surfaces from these pieces, and bring the rest of the app up to
 ## Checking a mobile change
 
 Emulate 375 × 812 in the browser pane. Look at the first page at ¾ height and at full screen, and check that the last row is reachable. Go one page deep and back, and confirm nothing is smaller than the sizes above.
+
+- **Measure, don't eyeball.** Read the rendered size (`getBoundingClientRect`). A shared minimum (`min-h-11`, `min-w-11`) can silently override a component's own size: the calendar's days stayed at 44px until its root went full width.
+- **Check desktop too**, at an explicit 1280 × 800. The browser pane is often narrower than 768px, which `useIsMobile` treats as a phone.
+- **Wait for the slide.** Pages animate in, and a tap during the slide lands on the wrong spot.
+- **Test both ways out** of anything that saves on leaving: Back and Escape.

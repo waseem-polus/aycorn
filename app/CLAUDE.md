@@ -62,6 +62,27 @@ src/
 
 ---
 
+## Mobile
+
+"Mobile friendly" / "mobile responsive" in Aycorn has a specific meaning; `docs/mobile-design-standard.md` is the full standard. Every new UI feature meets it when it ships. Below 768px (`useIsMobile`):
+
+- **Touch sizes.** Taps are at least **44px** (`size-11` / `min-h-11`, `DRAWER_ICON_BUTTON`). Fields are **48px with 16px text** (smaller text makes iOS zoom). When the user asks for something "bigger" on mobile, that means up to these sizes, not a percentage bump. Past them, the next step is 48px targets and 20px icons; say so rather than going further silently.
+- **Drawers, not popovers.** Pickers, editors and menus become pages in a bottom drawer that slide in from the right, never nested popovers or flyouts. Build from `features/drawer-pages/`:
+  - `ExpandableDrawer` is the drawer itself.
+  - `DrawerPageStack` holds the pages: a list, then a settings page, then one setting. Escape goes back.
+  - `DrawerSelect` / `DrawerOptionList` replace `Select`, comboboxes and toggle groups. Their triggers show a right chevron.
+  - `DrawerSubPage` opens any popover's content as a page.
+- **Shared controls detect the drawer** with `useDrawerSubPages()`: it's non-null only inside a drawer (`ExpandableDrawer`, or one wrapped in `DrawerSubPageHost` like the task drawer). They then render their drawer form, so desktop keeps its popover and nothing needs an `isMobile` prop. The references are the condition builder's pickers, the task property selectors and `DateRangePicker`. Keep a `DrawerSubPageHost`'s state out of the component that renders the pickers, or showing a page loops.
+- **Header actions.** Actions on a page's content as a whole (add, clear all, duplicate, delete) go in `DrawerPageHeader` as `DrawerHeaderButton`s: ghost, 44px. A clear action carries a count badge of what it clears. Per-item actions stay on rows; worded actions (Move up) stay as `DrawerActionRow`s.
+- **Drafts commit on leaving.** A picker that edits a draft saves on Back, Escape and Done alike; Clear commits immediately.
+- **Use the width.** Fixed-size widgets (a calendar) scale to the page, capped.
+- **Menus kept as menus** get `MENU_TOUCH_SIZING` (only when `useIsMobile()`) and no submenus: flatten them, since flyouts open off screen.
+- **Desktop is unchanged.** Mobile is a branch; check both. Verify at 375 × 812, then at an explicit 1280 × 800, because the browser pane is often under 768px. Measure rendered sizes rather than eyeballing, since shared minimums can override a component's own size.
+
+Remaining popovers and dropdowns to convert are tracked in `docs/mobile-drawer-audit.md`.
+
+---
+
 ## Frontend Gotcha: portal'd dialogs/menus bubble through the React tree
 
 Radix primitives (`AlertDialog`, `DropdownMenu`, etc., via shadcn) render their content through a **portal** — it's elsewhere in the DOM, but React **synthetic events still bubble through the React component tree**, not the DOM tree.
@@ -127,7 +148,7 @@ A board (a project page or `/upcoming`) filters tasks in three layers, all ANDed
 2. **Saved filters** (`useBoardSavedFilters(board, view)`): named, reusable filters **pinned to a view** as chips that **stack** as toggles (Alt+1…9, Alt+0 clears). Pins are per view (`saved_filter_pin.view`; each pin carries its view's board and name), edited from the bar (`[+]`, chip menu, drag) and the view menu's **Saved filters** flyout (add / remove / reorder via `PUT /api/view/{id}/filters`). Toggles are per **board** (`aycorn.<scope>.activeFilters`): a filter on in one view is on in every view of the board that pins it, and only the current view's pinned filters apply. A toggle is dropped only once the filter is pinned to none of the board's views. Unsaved edits are local drafts in one map (`aycorn.<scope>.drafts`) committed via Save / Save as new / Discard from the chip's edit popover. Saved filters are always condition trees (definition v3). They are managed on the `/filters` page, which shows pins read-only ("N views").
 3. **The Filter popover** (`useAdhocConditions`, `AdhocFilterPopover`): the toolbar's unsaved condition tree, remembered **per view** (`aycorn.<board>.view.<id>.conditions`). "Save filter" turns it into a saved filter pinned to the current view. The filter row (Sort, Filter, chips) is shown or hidden by the toggle next to search (`aycorn.board.filterRow`).
 
-**Mobile:** `docs/mobile-design-standard.md` is the standard for every mobile surface (touch sizes: 44px taps, 48px fields; paged drawers; header actions) — follow it and the drawers it points to. The view switcher and the saved filter bar become paged bottom drawers (`view-tabs/view-drawer-mobile.tsx`, `saved-filter-bar/saved-filters-drawer.tsx`) — a list, then a settings/editor page, then one setting — built from `features/drawer-pages/`. Flyouts don't nest on a phone, so mobile surfaces with sub-menus swap pages in one drawer (Escape goes back) rather than opening popovers. Wrap a drawer's pages in `DrawerPageStack` (pass a `pageKey` and `depth`) so moving between them slides like a navigation stack — deeper pushes in from the right, back pops off. Remaining dropdowns to convert are tracked in `docs/mobile-drawer-audit.md`. Selectors inside drawers use `DrawerOptionList` (`features/drawer-pages/`), the mobile counterpart of `OptionCommandList`: same `options`/`groups`/`selected`/`onSelect` shape, search, `mode` single (check) or multiple (checkboxes). Reach for it (or `DrawerSelect`, its trigger + page wrapper) instead of a popover, `Select` or toggle group on mobile; a control inside a drawer page opens its own page over the drawer with `DrawerSubPage` and detects the drawer with `useDrawerSubPages()` (the condition builder's pickers and the task property selectors in the mobile task drawer do this). A drawer that isn't an `ExpandableDrawer` gets sub-pages by wrapping its content in `DrawerSubPageHost`.
+**Mobile:** the view switcher and the saved filter bar become paged bottom drawers (`view-tabs/view-drawer-mobile.tsx`, `saved-filter-bar/saved-filters-drawer.tsx`) — a list, then a settings/editor page, then one setting — and the toolbar's Sort and Filter open drawers too. These are the reference drawers for the Mobile section above.
 
 Vocabulary: **Filter** = the unsaved popover; **saved filter** = named and reusable, optionally pinned; **conditions** = a tree's rules. Don't call saved filters "quick filters".
 

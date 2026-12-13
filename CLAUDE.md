@@ -70,6 +70,7 @@ When a list of entities supports multi-select operations:
 ## UX Constraints
 
 - **Keyboard-first.** Every feature should be operable without a mouse. Think about keyboard shortcuts, focus management, and command-palette patterns from the start — not as an afterthought. Shortcuts and shortcut hints use TanStack Hotkeys (format) + shadcn `Kbd` — see `app/CLAUDE.md`.
+- **Mobile friendly by default.** Every UI feature works on a phone (below 768px) when it ships, not as a later pass: touch sizes, drawers instead of popovers, desktop unchanged. What that means concretely is in `docs/mobile-design-standard.md` and the Mobile section of `app/CLAUDE.md`.
 - **No over-engineering.** This is a personal tool. Avoid enterprise patterns.
 
 ---
