@@ -123,11 +123,15 @@ export function PageHeader({
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
       <div className="flex w-full items-center gap-1 px-1 md:px-4 lg:gap-2 lg:px-6">
-        <SidebarTrigger className="max-md:size-11 max-md:[&_svg]:size-5 md:-ml-1" />
-        <Separator
-          orientation="vertical"
-          className="mx-2 hidden data-[orientation=vertical]:h-4 md:block"
-        />
+        {!isMobile && (
+          <>
+            <SidebarTrigger className="-ml-1" />
+            <Separator
+              orientation="vertical"
+              className="mx-2 data-[orientation=vertical]:h-4"
+            />
+          </>
+        )}
         {isMobile ? (
           <MobileBreadcrumb
             breadcrumb={breadcrumb}
@@ -175,8 +179,11 @@ export function PageHeader({
             </BreadcrumbList>
           </Breadcrumb>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 md:gap-2">
           <CommandPaletteButton />
+          {isMobile && (
+            <SidebarTrigger className="size-11 text-muted-foreground [&_svg]:size-5" />
+          )}
           {children}
         </div>
       </div>

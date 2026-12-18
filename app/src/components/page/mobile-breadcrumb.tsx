@@ -6,6 +6,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import type { Crumb } from "@/components/page/Page";
 
 /**
@@ -58,7 +59,11 @@ export function MobileBreadcrumb({
         <TooltipTrigger asChild>
           <span
             aria-current="page"
-            className="min-w-0 truncate px-1 text-base font-medium"
+            className={cn(
+              "min-w-0 truncate text-base font-medium",
+              // With no Back button, line the title up with the page's content.
+              parent ? "px-1" : "px-2",
+            )}
           >
             {title}
           </span>
