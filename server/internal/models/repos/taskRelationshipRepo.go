@@ -342,10 +342,11 @@ func (repo *TaskRelationshipRepo) Delete(id int) error {
 	return nil
 }
 
-// Replace swaps relationship id for a new (fromTask, toTask, relationshipType)
-// row in one transaction. It deletes and re-inserts rather than updating in
+// Replace points relationship id at a new (fromTask, toTask, relationshipType)
+// in one transaction. It deletes and re-inserts rather than updating in
 // place so the linkRemoved/linkAdded activity triggers record the change on
-// both tasks. Returns the new row's id; sql.ErrNoRows if id doesn't exist.
+// both tasks. The link keeps its id, so a client showing it doesn't lose it.
+// Returns sql.ErrNoRows if id doesn't exist.
 func (repo *TaskRelationshipRepo) Replace(id, fromTaskID, toTaskID, typeID int) (int64, error) {
 	tx, err := repo.DB.Begin()
 	if err != nil {
@@ -367,8 +368,8 @@ func (repo *TaskRelationshipRepo) Replace(id, fromTaskID, toTaskID, typeID int) 
 
 	var newID int64
 	err = tx.QueryRow(
-		`INSERT INTO task_relationship (fromTask, toTask, relationshipType) VALUES (?, ?, ?) RETURNING id`,
-		fromTaskID, toTaskID, typeID,
+		`INSERT INTO task_relationship (id, fromTask, toTask, relationshipType) VALUES (?, ?, ?, ?) RETURNING id`,
+		id, fromTaskID, toTaskID, typeID,
 	).Scan(&newID)
 	if err != nil {
 		return 0, err

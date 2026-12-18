@@ -44,6 +44,7 @@ export function LinkedTaskAssignee({ id, value, onSave }: Props) {
         id={id}
         value={draft}
         placeholder="Assignee"
+        className="text-ellipsis"
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => save(draft)}
         onKeyDown={(e) => {

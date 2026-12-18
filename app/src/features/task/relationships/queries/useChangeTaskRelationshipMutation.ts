@@ -23,10 +23,17 @@ export function useChangeTaskRelationshipMutation() {
       if (!res.ok) throw new Error(await res.text());
     },
     onSuccess: (_data, input) => {
-      queryClient.invalidateQueries({ queryKey: ["taskRelationships", input.fromTaskId] });
-      queryClient.invalidateQueries({ queryKey: ["taskRelationships", input.toTaskId] });
       invalidateTaskActivity();
       invalidateRelationshipCounts();
+      // Pending until both tasks' links are fresh, so a quick second change
+      // doesn't start from the old direction.
+      return Promise.all(
+        [input.fromTaskId, input.toTaskId].map((taskId) =>
+          queryClient.invalidateQueries({
+            queryKey: ["taskRelationships", taskId],
+          }),
+        ),
+      );
     },
     onError: (err) => toast.error(err.message || "Failed to change link type."),
   });
