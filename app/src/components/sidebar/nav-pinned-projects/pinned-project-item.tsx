@@ -23,6 +23,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { MENU_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
 import { ProjectIcon } from "@/features/projects/project-icon";
 import { useProjectMutation } from "@/queries/useProjectMutation";
 import { cn } from "@/lib/utils";
@@ -84,7 +85,6 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
       >
         <SidebarMenuButton
           asChild
-          size={isMobile ? "lg" : "default"}
           className="cursor-grab active:cursor-grabbing"
         >
           <div
@@ -103,7 +103,8 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
 
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild size={isMobile ? "lg" : "default"}>
+      {/* On a phone, room for the touch-sized ⋯ button. */}
+      <SidebarMenuButton asChild className={cn(isMobile && "pr-12!")}>
         <Link to="/project/$projectId" params={{ projectId: String(project.ID) }}>
           <ProjectIcon project={project} />
           <span className="truncate">{displayName}</span>
@@ -120,7 +121,7 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
           </SidebarMenuAction>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          className="rounded-lg"
+          className={cn("rounded-lg", isMobile && MENU_TOUCH_SIZING)}
           side={isMobile ? "bottom" : "right"}
           align={isMobile ? "end" : "start"}
         >

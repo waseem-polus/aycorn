@@ -9,23 +9,17 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import React from "react";
 import { Toaster } from "@/components/ui/sonner";
-import { MoreHorizontal } from "lucide-react";
 import { SelectionContext, useSelection } from "@/hooks/useSelection";
 import { useIsMobile } from "@/hooks/useMobile";
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
+import { MobileBreadcrumb } from "@/components/page/mobile-breadcrumb";
 import { CommandPaletteButton } from "@/features/command-palette/command-palette-button";
 
 export function Page({ children }: { children: React.ReactNode }) {
@@ -89,12 +83,12 @@ export function PageTitle({
 }) {
   return (
     // Kept compact so the page's real content gets the vertical space. On
-    // mobile the description is hidden: the breadcrumb already names the page.
-    <div className="flex flex-col gap-0.5">
-      <h1 className="flex items-center gap-2 text-lg sm:text-xl font-semibold">
+    // mobile it's for screen readers only: the top nav already names the page.
+    <div className="flex flex-col gap-0.5 max-md:sr-only">
+      <h1 className="flex items-center gap-2 text-xl font-semibold">
         {title}
       </h1>
-      <p className="hidden sm:block text-sm text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {description}
       </p>
     </div>
@@ -103,7 +97,13 @@ export function PageTitle({
 
 export type Crumb =
   | string
-  | { label: string; to?: string; params?: Record<string, string> };
+  | {
+      label: string;
+      /** Replaces the label on a phone, where the crumbs before it aren't shown. */
+      mobileLabel?: string;
+      to?: string;
+      params?: Record<string, string>;
+    };
 
 export function PageHeader({
   breadcrumb = [],
@@ -113,90 +113,59 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
-  const collapseMiddle = isMobile && breadcrumb.length > 1;
-  const collapsedCrumbs = collapseMiddle ? breadcrumb.slice(0, -1) : [];
-  const visibleCrumbs = collapseMiddle
-    ? [breadcrumb[breadcrumb.length - 1]]
-    : breadcrumb;
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
-      <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-        <SidebarTrigger className="-ml-1" />
+      <div className="flex w-full items-center gap-1 px-1 md:px-4 lg:gap-2 lg:px-6">
+        <SidebarTrigger className="max-md:size-11 max-md:[&_svg]:size-5 md:-ml-1" />
         <Separator
           orientation="vertical"
-          className="mx-2 data-[orientation=vertical]:h-4"
+          className="mx-2 hidden data-[orientation=vertical]:h-4 md:block"
         />
-        <Breadcrumb className="flex-1 min-w-0 overflow-hidden w-fit">
-          <BreadcrumbList className="flex-nowrap w-full">
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link to="/">Home</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            {collapseMiddle && (
-              <>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger className="flex size-9 items-center justify-center">
-                      <MoreHorizontal className="size-4" />
-                      <span className="sr-only">More</span>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start">
-                      {collapsedCrumbs.map((crumb) => {
-                        const item =
-                          typeof crumb === "string" ? { label: crumb } : crumb;
-                        return (
-                          <DropdownMenuItem key={item.label} asChild>
-                            {item.to ? (
-                              <Link to={item.to as string} params={item.params}>
-                                {item.label}
-                              </Link>
-                            ) : (
-                              <span>{item.label}</span>
-                            )}
-                          </DropdownMenuItem>
-                        );
-                      })}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </BreadcrumbItem>
-              </>
-            )}
-            {visibleCrumbs.map((crumb, index) => {
-              const item = typeof crumb === "string" ? { label: crumb } : crumb;
-              const isLast = index === visibleCrumbs.length - 1;
-              return (
-                <React.Fragment key={item.label}>
-                  <BreadcrumbSeparator />
-                  <BreadcrumbItem
-                    className={isLast ? "min-w-0" : "min-w-0 w-fit text-nowrap"}
-                  >
-                    {!isLast && item.to ? (
-                      <BreadcrumbLink asChild>
-                        <Link to={item.to as string} params={item.params}>
-                          {item.label}
-                        </Link>
-                      </BreadcrumbLink>
-                    ) : (
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <BreadcrumbPage className="block truncate">
+        {isMobile ? (
+          <MobileBreadcrumb breadcrumb={breadcrumb} />
+        ) : (
+          <Breadcrumb className="flex-1 min-w-0 overflow-hidden w-fit">
+            <BreadcrumbList className="flex-nowrap w-full">
+              <BreadcrumbItem>
+                <BreadcrumbLink asChild>
+                  <Link to="/">Home</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              {breadcrumb.map((crumb, index) => {
+                const item = typeof crumb === "string" ? { label: crumb } : crumb;
+                const isLast = index === breadcrumb.length - 1;
+                return (
+                  <React.Fragment key={item.label}>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem
+                      className={isLast ? "min-w-0" : "min-w-0 w-fit text-nowrap"}
+                    >
+                      {!isLast && item.to ? (
+                        <BreadcrumbLink asChild>
+                          <Link to={item.to as string} params={item.params}>
                             {item.label}
-                          </BreadcrumbPage>
-                        </TooltipTrigger>
-                        {item.label.length > 0 && (
-                          <TooltipContent>{item.label}</TooltipContent>
-                        )}
-                      </Tooltip>
-                    )}
-                  </BreadcrumbItem>
-                </React.Fragment>
-              );
-            })}
-          </BreadcrumbList>
-        </Breadcrumb>
+                          </Link>
+                        </BreadcrumbLink>
+                      ) : (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <BreadcrumbPage className="block truncate">
+                              {item.label}
+                            </BreadcrumbPage>
+                          </TooltipTrigger>
+                          {item.label.length > 0 && (
+                            <TooltipContent>{item.label}</TooltipContent>
+                          )}
+                        </Tooltip>
+                      )}
+                    </BreadcrumbItem>
+                  </React.Fragment>
+                );
+              })}
+            </BreadcrumbList>
+          </Breadcrumb>
+        )}
         <div className="ml-auto flex items-center gap-2">
           <CommandPaletteButton />
           {children}

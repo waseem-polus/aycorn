@@ -9,7 +9,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { useIsMobile } from "@/hooks/useMobile";
 
 export function NavMain({
   items,
@@ -23,8 +22,6 @@ export function NavMain({
   }[];
   label?: string;
 }) {
-  const isMobile = useIsMobile();
-
   return (
     <SidebarGroup>
       {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
@@ -32,11 +29,7 @@ export function NavMain({
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
-              <SidebarMenuButton
-                size={isMobile ? "lg" : "default"}
-                tooltip={item.title}
-                asChild
-              >
+              <SidebarMenuButton tooltip={item.title} asChild>
                 <Link to={item.url} className="flex">
                   {item.icon && <item.icon />}
                   <span>{item.title}</span>

@@ -1,6 +1,7 @@
 import { useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/useMobile";
 import { Kbd } from "@/components/ui/kbd";
 import {
   Tooltip,
@@ -17,14 +18,15 @@ import {
 export function CommandPaletteButton() {
   const { openPalette } = useCommandPalette();
   const format = useFormatForDisplay();
+  const isMobile = useIsMobile();
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="outline"
-          size="sm"
-          className="text-muted-foreground"
+          variant={isMobile ? "ghost" : "outline"}
+          size={isMobile ? "icon" : "sm"}
+          className="text-muted-foreground max-md:size-11 max-md:[&_svg]:size-5"
           onClick={() => openPalette("search")}
         >
           <SearchIcon />

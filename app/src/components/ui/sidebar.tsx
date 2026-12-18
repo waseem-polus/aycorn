@@ -31,6 +31,25 @@ const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
 const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "18rem";
 const SIDEBAR_WIDTH_ICON = "3rem";
+/**
+ * Applied once to the phone's sidebar sheet, so every row and action inside
+ * meets the touch sizes (docs/mobile-design-standard.md) without each nav
+ * group knowing it's on a phone: 48px rows with 16px text and 20px icons,
+ * and 44px actions centred on their row. Matches on data-sidebar because a
+ * menu trigger replaces an action's data-slot.
+ */
+const SIDEBAR_TOUCH_SIZING = [
+  "**:data-[sidebar=menu-button]:h-12 **:data-[sidebar=menu-button]:gap-3 **:data-[sidebar=menu-button]:pl-3! **:data-[sidebar=menu-button]:text-base",
+  "**:data-[sidebar=menu-button]:[&>svg]:size-5",
+  "**:data-[sidebar=menu-action]:top-0.5! **:data-[sidebar=menu-action]:right-0.5 **:data-[sidebar=menu-action]:w-11 **:data-[sidebar=menu-action]:after:hidden",
+  "**:data-[sidebar=menu-action]:[&>svg]:size-5",
+  "**:data-[sidebar=menu-badge]:top-0! **:data-[sidebar=menu-badge]:right-2 **:data-[sidebar=menu-badge]:h-12",
+  "**:data-[sidebar=group-label]:h-11 **:data-[sidebar=group-label]:px-3 **:data-[sidebar=group-label]:text-sm",
+  "**:data-[sidebar=group-action]:top-2 **:data-[sidebar=group-action]:right-2 **:data-[sidebar=group-action]:h-11 **:data-[sidebar=group-action]:min-w-11 **:data-[sidebar=group-action]:px-3 **:data-[sidebar=group-action]:text-sm **:data-[sidebar=group-action]:after:hidden",
+  // Scrolls on short screens. The bottom padding keeps the last row clear of
+  // rounded screen corners and the home indicator.
+  "**:data-[sidebar=content]:overflow-y-auto **:data-[sidebar=content]:overscroll-contain **:data-[sidebar=content]:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+].join(" ");
 /** Toggles the sidebar. Also drives the trigger's tooltip hint. */
 export const sidebarHotkey = "Mod+B" as Hotkey;
 
@@ -188,7 +207,11 @@ function Sidebar({
             <SheetTitle>Sidebar</SheetTitle>
             <SheetDescription>Displays the mobile sidebar.</SheetDescription>
           </SheetHeader>
-          <div className="flex h-full w-full flex-col">{children}</div>
+          <div
+            className={cn("flex h-full w-full flex-col", SIDEBAR_TOUCH_SIZING)}
+          >
+            {children}
+          </div>
         </SheetContent>
       </Sheet>
     );

@@ -90,6 +90,13 @@
   --header-height: 48px;
 }
 
+/* Phones (below useIsMobile's breakpoint): room for 44px header buttons. */
+@media (width < 48rem) {
+  :root {
+    --header-height: 56px;
+  }
+}
+
 .dark {
   --background: oklch(0.148 0.004 228.8);
   --foreground: oklch(0.987 0.002 197.1);

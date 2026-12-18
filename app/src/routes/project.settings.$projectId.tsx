@@ -36,7 +36,7 @@ function RouteComponent() {
             to: "/project/$projectId",
             params: { projectId },
           },
-          { label: "Settings" },
+          { label: "Settings", mobileLabel: "Project Settings" },
         ]}
       />
       <PageContent>

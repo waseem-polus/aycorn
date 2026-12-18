@@ -82,6 +82,9 @@ If something is already at these sizes and still feels small, the next step is 4
 - **Use the width.** A page with a fixed-size widget (a calendar) scales it to the page, with a cap, instead of leaving it centred at desktop size. The date page sets the calendar's `--cell-size` from a container query.
 - **Menus that stay menus** (the task ⋯ menu) use `MENU_TOUCH_SIZING` and have **no submenus**: on a phone a flyout opens off screen, so flatten it into plain items ("Copy as Markdown", "Copy as plain text"). A menu with many actions or a sub-flow (move to project) should become a drawer instead; see the audit.
 - **Non-paged surfaces count too.** The task drawer's header buttons and its properties box follow the same sizes, even though they aren't drawer pages.
+- **Page header.** 56px tall (`--header-height`), with 44px ghost buttons. The breadcrumb trail becomes Back to the closest parent plus the page's name (`components/page/mobile-breadcrumb.tsx`). Since it names the page, `PageTitle` is hidden on a phone; don't repeat the name in the content.
+- **Sidebar.** Stays a side sheet, not a bottom drawer. `SIDEBAR_TOUCH_SIZING` (`components/ui/sidebar.tsx`) gives everything in it 48px rows and 44px actions.
+- **Screen corners.** Anything pinned to the bottom edge keeps clear of rounded corners and the home indicator: `pb-[max(1.5rem,env(safe-area-inset-bottom))]` for a list. Don't rely on `env()` alone; it's 0 on many phones.
 - **No toggle groups.** Segmented choices are too wide for a phone: use a `DrawerSelect` ("Match [All ▾] of the following"), with a description on each option.
 - **Reorderable lists** use a grip at the row's left (`data-drag-handle`, `touch-action: none`) — only the grip drags, so the list still scrolls.
 - **Rows with a secondary action** (a view's settings, a filter's edit) put a 44px ghost icon button at the row's right edge. The row's own tap still does the main thing.
