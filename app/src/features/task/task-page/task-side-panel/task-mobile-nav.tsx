@@ -60,20 +60,7 @@ export function TaskMobileNav({
         type="button"
         aria-label={ariaLabel}
         aria-pressed={active}
-        // Like the rail, act on press rather than release: a tap's click only
-        // fires once the finger lifts (and may wait out a double-tap check).
-        // Preventing the default also keeps focus off the button, so the open
-        // sheet's focus trap doesn't fight it.
-        onPointerDown={(e) => {
-          if (e.button !== 0) return;
-          e.preventDefault();
-          onToggle(value);
-        }}
-        // Enter and Space still arrive as a click, with no pointer behind it
-        // (detail 0); a tap's own click was already handled on press.
-        onClick={(e) => {
-          if (e.detail === 0) onToggle(value);
-        }}
+        onClick={() => onToggle(value)}
         className={cn(
           "relative flex min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1.5 rounded-md text-xs font-medium text-muted-foreground outline-none transition-colors",
           "focus-visible:ring-2 focus-visible:ring-ring",
