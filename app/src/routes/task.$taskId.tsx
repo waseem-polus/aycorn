@@ -19,7 +19,6 @@ function TaskPageHeader({ projectId }: { projectId: number }) {
 
   return (
     <PageHeader
-      backToPrevious
       breadcrumb={[
         { label: "Projects", to: "/" },
         {
@@ -43,7 +42,6 @@ function RouteComponent() {
     return (
       <Page>
         <PageHeader
-          backToPrevious
           breadcrumb={[{ label: "Projects", to: "/" }, "Loading..."]}
         />
         <PageContent>

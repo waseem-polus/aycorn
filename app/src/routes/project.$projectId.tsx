@@ -19,7 +19,9 @@ export const Route = createFileRoute("/project/$projectId")({
 function ProjectPageHeader() {
   const { Project } = useContext(ProjectContext);
   return (
-    <PageHeader breadcrumb={[{ label: "Projects", to: "/" }, Project.Name]}>
+    <PageHeader
+      breadcrumb={[{ label: "Projects", to: "/" }, Project.Name]}
+    >
       <ProjectHeader />
     </PageHeader>
   );

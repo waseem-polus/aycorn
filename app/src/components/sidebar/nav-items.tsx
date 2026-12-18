@@ -44,3 +44,9 @@ export const navSecondary: NavItem[] = [
   { title: "Usage", url: "/usage", icon: ChartAreaIcon },
   { title: "Settings", url: "/settings", icon: SettingsIcon },
 ];
+
+/** The built-in page at `pathname`, if it is one. */
+export const navItemAt = (pathname: string) =>
+  [...navMain, ...navConfigure, ...navSecondary].find(
+    (item) => item.url === pathname,
+  );

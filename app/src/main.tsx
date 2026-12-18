@@ -6,12 +6,15 @@ import "./index.css";
 import "katex/dist/katex.min.css";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/lib/query-client";
+import { trackPageHistory } from "@/features/navigation/page-history";
 
 const router = createRouter({
   routeTree,
   defaultPreload: "intent",
   scrollRestoration: true,
 });
+
+trackPageHistory(router.history);
 
 declare module "@tanstack/react-router" {
   interface Register {

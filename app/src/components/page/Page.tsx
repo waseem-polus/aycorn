@@ -77,14 +77,20 @@ export function PageContent({
 export function PageTitle({
   title,
   description,
+  showOnMobile = false,
 }: {
   title: string;
   description: string;
+  /** For a page below another, whose phone header names the previous page. */
+  showOnMobile?: boolean;
 }) {
   return (
     // Kept compact so the page's real content gets the vertical space. On
-    // mobile it's for screen readers only: the top nav already names the page.
-    <div className="flex flex-col gap-0.5 max-md:sr-only">
+    // mobile a built-in page's is for screen readers only: the top nav already
+    // names it.
+    <div
+      className={cn("flex flex-col gap-0.5", !showOnMobile && "max-md:sr-only")}
+    >
       <h1 className="flex items-center gap-2 text-xl font-semibold">
         {title}
       </h1>
@@ -99,23 +105,15 @@ export type Crumb =
   | string
   | {
       label: string;
-      /** Replaces the label on a phone, where the crumbs before it aren't shown. */
-      mobileLabel?: string;
       to?: string;
       params?: Record<string, string>;
     };
 
 export function PageHeader({
   breadcrumb = [],
-  backToPrevious = false,
   children = <></>,
 }: {
   breadcrumb: Crumb[];
-  /**
-   * On a phone, Back goes to the page the user came from rather than up to the
-   * parent: for pages reached from many places, such as a task.
-   */
-  backToPrevious?: boolean;
   children?: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
@@ -133,10 +131,7 @@ export function PageHeader({
           </>
         )}
         {isMobile ? (
-          <MobileBreadcrumb
-            breadcrumb={breadcrumb}
-            backToPrevious={backToPrevious}
-          />
+          <MobileBreadcrumb breadcrumb={breadcrumb} />
         ) : (
           <Breadcrumb className="flex-1 min-w-0 overflow-hidden w-fit">
             <BreadcrumbList className="flex-nowrap w-full">
