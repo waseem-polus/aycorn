@@ -1,3 +1,4 @@
+import { useBlocker } from "@tanstack/react-router";
 import { useContext, useEffect, useRef, useState, type RefObject } from "react";
 import {
   Drawer,
@@ -69,6 +70,14 @@ export function TaskSidePanel({
   const linkCount = data?.length ?? 0;
   // On a phone, pickers open as pages over the sheet (DrawerSelect).
   const subPageHost = useRef<DrawerSubPageHostHandle>(null);
+  // The phone's back gesture closes an open picker page first. The rest of the
+  // sheet has history entries of its own (see `useTaskSheet`).
+  useBlocker({
+    shouldBlockFn: ({ action }) =>
+      action === "BACK" && !!subPageHost.current?.closeSubPageForBack(),
+    enableBeforeUnload: false,
+    disabled: !isMobile || !open,
+  });
 
   // The mobile nav stays above its sheet until the sheet has slid away, so
   // the sheet never covers it on the way down. Timed rather than taken from

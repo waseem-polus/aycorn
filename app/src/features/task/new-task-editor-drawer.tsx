@@ -2,6 +2,7 @@ import {
   defaultTaskContextValue,
   TaskContext,
 } from "@/contexts/task/TaskContext";
+import { useTaskPageOnMobile } from "@/features/task/hooks/useTaskPageOnMobile";
 import { useTaskMutation } from "@/queries/useTaskMutation";
 import TaskEditorDrawer from "./task-editor-drawer";
 import { Button } from "@/components/ui/button";
@@ -30,29 +31,53 @@ export function NewTaskEditorDrawer({
   const { setState: setTask } = useContext(TaskContext);
   const { Project, Checklists, Stages } = useContext(ProjectContext);
   const { create } = useTaskMutation(Project.ID);
+  const { isMobile, openTaskPage, claimCreate, releaseCreate } =
+    useTaskPageOnMobile();
 
   // Always build from the defaults, never from whatever the (long-lived)
   // context happens to hold — a leftover value would be baked into the new task.
-  const handleAddTask = useCallback(
-    () =>
-      create.mutate(
-        {
-          ...defaultTaskContextValue.state,
-          Checklist: getDefaultChecklistId(Checklists),
-          Stage:
-            Stages.find((s) => s.Type === "open")?.ID ??
-            Stages[0]?.ID ??
-            0,
-          ...defaults,
+  const handleAddTask = useCallback(() => {
+    if (!claimCreate()) return;
+    create.mutate(
+      {
+        ...defaultTaskContextValue.state,
+        Checklist: getDefaultChecklistId(Checklists),
+        Stage: Stages.find((s) => s.Type === "open")?.ID ?? Stages[0]?.ID ?? 0,
+        ...defaults,
+      },
+      {
+        onSuccess: (newTask: ChecklistTask) => {
+          if (isMobile) openTaskPage(newTask.ID);
+          else setTask(newTask);
         },
-        {
-          onSuccess: (newTask: ChecklistTask) => {
-            setTask(newTask);
-          },
-        },
-      ),
-    [create, Checklists, Stages, setTask, defaults],
+        onError: releaseCreate,
+      },
+    );
+  }, [
+    create,
+    Checklists,
+    Stages,
+    setTask,
+    defaults,
+    isMobile,
+    openTaskPage,
+    claimCreate,
+    releaseCreate,
+  ]);
+
+  const trigger = (
+    <Slot ref={triggerRef} onClick={handleAddTask}>
+      {children ?? (
+        <Button className="hover:cursor-pointer">
+          <Plus />
+          New Task
+        </Button>
+      )}
+    </Slot>
   );
+
+  // A phone goes to the new task's page once it exists.
+  if (isMobile) return trigger;
 
   return (
     <TaskEditorDrawer
@@ -63,14 +88,7 @@ export function NewTaskEditorDrawer({
         }
       }}
     >
-      <Slot ref={triggerRef} onClick={handleAddTask}>
-        {children ?? (
-          <Button className="hover:cursor-pointer">
-            <Plus />
-            New Task
-          </Button>
-        )}
-      </Slot>
+      {trigger}
     </TaskEditorDrawer>
   );
 }

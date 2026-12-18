@@ -167,6 +167,7 @@ export function useTaskMutation(projectId: number | null) {
   const create = useMutation({
     mutationFn: getSaveTaskQuery(true),
     onSuccess: () => invalidateQueries(projectId),
+    onError: () => toast.error("Failed to create task"),
   });
   const deleteTask = useMutation({
     mutationFn: async (taskId: number) => {

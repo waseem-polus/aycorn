@@ -9,7 +9,9 @@ import {
 import { KanbanItem } from "@/components/project/views/kanbanView/kanban-item";
 import { stageTintClass } from "@/features/stage/stage-visual";
 import type { BoardColumn as Column } from "@/features/views/board/board-columns";
+import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { useDropZone } from "@/hooks/useDropZone";
+import { useMergedRefs } from "@/hooks/useMergedRefs";
 import { cn } from "@/lib/utils";
 
 type DragListeners = Record<string, (e: SyntheticEvent) => void>;
@@ -28,6 +30,10 @@ type Props = {
 /** One board column: header (marker, label, count, description) over a drop zone of cards. */
 export function BoardColumn({ column, getItemProps, lastDrop, create }: Props) {
   const { setNodeRef, isOver } = useDropZone(column.key);
+  const listRef = useMergedRefs(
+    setNodeRef,
+    useRestoredScroll(`column-${column.key}`),
+  );
 
   return (
     <div className="min-w-64 w-full overflow-hidden flex flex-col gap-2 p-1 h-full min-h-full">
@@ -64,7 +70,7 @@ export function BoardColumn({ column, getItemProps, lastDrop, create }: Props) {
           "h-full overflow-y-scroll w-full min-w-0 overflow-x-visible flex flex-col gap-2 p-2 rounded-xl",
           isOver && stageTintClass(column.color),
         )}
-        ref={setNodeRef}
+        ref={listRef}
       >
         {column.tasks.map((task) => (
           <KanbanItem

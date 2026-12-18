@@ -107,9 +107,15 @@ export type Crumb =
 
 export function PageHeader({
   breadcrumb = [],
+  backToPrevious = false,
   children = <></>,
 }: {
   breadcrumb: Crumb[];
+  /**
+   * On a phone, Back goes to the page the user came from rather than up to the
+   * parent: for pages reached from many places, such as a task.
+   */
+  backToPrevious?: boolean;
   children?: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
@@ -123,7 +129,10 @@ export function PageHeader({
           className="mx-2 hidden data-[orientation=vertical]:h-4 md:block"
         />
         {isMobile ? (
-          <MobileBreadcrumb breadcrumb={breadcrumb} />
+          <MobileBreadcrumb
+            breadcrumb={breadcrumb}
+            backToPrevious={backToPrevious}
+          />
         ) : (
           <Breadcrumb className="flex-1 min-w-0 overflow-hidden w-fit">
             <BreadcrumbList className="flex-nowrap w-full">

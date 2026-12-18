@@ -17,6 +17,7 @@ import {
   toRelationshipSections,
 } from "@/features/task/relationships/relationships-grouping";
 import { RelationshipCategorySection } from "@/features/task/relationships/task-relationships-panel/relationship-category";
+import { LinkedTaskSubPage } from "@/features/task/relationships/task-relationships-panel/linked-task-sub-page";
 import { SelectRelationshipTask } from "@/features/task/relationships/select-relationship-task";
 import { SelectRelationshipTypeAndDirection } from "@/features/task/relationships/select-relationship-type-and-direction";
 import type { TaskWithProject } from "@/types/types";
@@ -106,6 +107,7 @@ export function TaskRelationshipsPanel({
 
   return (
     <div className={cn("flex flex-col gap-2 flex-1 min-h-0", className)}>
+      {isMobile && <LinkedTaskSubPage relationships={data} />}
       <div className="flex gap-2 shrink-0">
         <InputGroup>
           <InputGroupInput

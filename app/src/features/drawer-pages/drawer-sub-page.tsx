@@ -7,6 +7,8 @@ type Props = {
   title: React.ReactNode;
   description: string;
   actions?: React.ReactNode;
+  /** See `DrawerSubPageSpec`. */
+  inHistory?: boolean;
   children: React.ReactNode;
 };
 
@@ -15,7 +17,8 @@ type Props = {
  * stand-in for a popover opened from inside a drawer page. Renders nothing in
  * place: the drawer shows `children` under a header with Back (and Escape)
  * calling `onOpenChange(false)`. The page underneath stays mounted, so its
- * state and scroll position are kept.
+ * state and scroll position are kept. A sub-page can open another from its own
+ * content (a picker on a linked task's page); they stack.
  *
  * `children` is re-sent on every render, so the page always shows current
  * props. Must be inside an `ExpandableDrawer`.
@@ -26,6 +29,7 @@ export function DrawerSubPage({
   title,
   description,
   actions,
+  inHistory,
   children,
 }: Props) {
   const host = useDrawerSubPages();
@@ -41,6 +45,7 @@ export function DrawerSubPage({
         description,
         actions,
         body: children,
+        inHistory,
         onBack: () => onOpenChange(false),
       });
     } else {

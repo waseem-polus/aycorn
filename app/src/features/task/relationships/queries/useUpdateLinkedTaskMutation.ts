@@ -4,10 +4,14 @@ import { queryClient } from "@/lib/query-client";
 import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
 import type { BulkResult, Priority } from "@/types/types";
 
-type LinkedTaskChanges = { Stage?: number; Priority?: Priority };
+type LinkedTaskChanges = {
+  Stage?: number;
+  Priority?: Priority;
+  Assignee?: string;
+};
 
 /**
- * Edits a task shown as a link on another task (status, priority) through
+ * Edits a task shown as a link on another task (status, priority, assignee) through
  * the task bulk endpoint, with a single id. The linked task can live in any
  * project, so every list that might show it is invalidated.
  */

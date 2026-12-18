@@ -7,9 +7,16 @@ import {
 import { DrawerSubPageLayer } from "@/features/drawer-pages/expandable-drawer/drawer-sub-page-layer";
 
 export type DrawerSubPageHostHandle = {
-  /** Closes the open sub-page, if any; says whether there was one (for Escape). */
+  /** Closes the top sub-page, if any; says whether there was one (for Escape). */
   closeSubPage: () => boolean;
+  /**
+   * The same for the phone's back gesture, which already closes a sub-page
+   * that has its own history entry.
+   */
+  closeSubPageForBack: () => boolean;
 };
+
+export type OpenSubPage = DrawerSubPageSpec & { key: string };
 
 type Props = {
   ref?: React.Ref<DrawerSubPageHostHandle>;
@@ -25,34 +32,49 @@ type Props = {
  * re-rendered its own owner, the two would loop.
  */
 export function DrawerSubPageHost({ ref, children }: Props) {
-  const [subPage, setSubPage] = useState<
-    (DrawerSubPageSpec & { key: string }) | null
-  >(null);
+  // Bottom to top: a sub-page can open another over itself.
+  const [stack, setStack] = useState<OpenSubPage[]>([]);
 
   const subPages = useMemo<DrawerSubPages>(
     () => ({
-      show: (key, page) => setSubPage({ key, ...page }),
+      show: (key, page) =>
+        setStack((pages) =>
+          pages.some((p) => p.key === key)
+            ? pages.map((p) => (p.key === key ? { key, ...page } : p))
+            : [...pages, { key, ...page }],
+        ),
+      // The same array when there's nothing to close, so nothing re-renders:
+      // every closed `DrawerSubPage` calls this on every render.
       hide: (key) =>
-        setSubPage((current) => (current?.key === key ? null : current)),
+        setStack((pages) =>
+          pages.some((p) => p.key === key)
+            ? pages.filter((p) => p.key !== key)
+            : pages,
+        ),
     }),
     [],
   );
 
   useImperativeHandle(
     ref,
-    () => ({
-      closeSubPage: () => {
-        if (!subPage) return false;
-        subPage.onBack();
+    () => {
+      const top = stack.at(-1);
+      const close = () => {
+        if (!top) return false;
+        top.onBack();
         return true;
-      },
-    }),
-    [subPage],
+      };
+      return {
+        closeSubPage: close,
+        closeSubPageForBack: () => !top?.inHistory && close(),
+      };
+    },
+    [stack],
   );
 
   return (
     <DrawerSubPageContext value={subPages}>
-      <DrawerSubPageLayer page={subPage}>{children}</DrawerSubPageLayer>
+      <DrawerSubPageLayer pages={stack}>{children}</DrawerSubPageLayer>
     </DrawerSubPageContext>
   );
 }

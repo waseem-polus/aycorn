@@ -16,7 +16,9 @@ import { KanbanItem } from "@/components/project/views/kanbanView/kanban-item";
 import { isUnchangedBy } from "@/features/task/shared/shared-task-type";
 import type { BoardColumn as Column } from "@/features/views/board/board-columns";
 import { BoardColumn } from "@/features/views/board/kanban-board/board-column";
+import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { useSharedSelection } from "@/hooks/useSelection";
+import { useMergedRefs } from "@/hooks/useMergedRefs";
 import { useTaskMutation } from "@/queries/useTaskMutation";
 import type { ChecklistTask, Task } from "@/types/types";
 
@@ -50,6 +52,10 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
   const { update, bulkUpdate } = useTaskMutation(projectId);
   const [draggedTask, setDraggedTask] = useState<ChecklistTask | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useMergedRefs(
+    scrollContainerRef,
+    useRestoredScroll("board"),
+  );
   const [lastDrop, setLastDrop] = useState<{
     taskIds: Set<number>;
     animClass: string;
@@ -169,7 +175,7 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
       onDragCancel={() => setDraggedTask(null)}
     >
       <div
-        ref={scrollContainerRef}
+        ref={containerRef}
         className="flex gap-2 h-full min-h-0 min-w-0 overflow-x-auto"
       >
         {columns.map((column) => (

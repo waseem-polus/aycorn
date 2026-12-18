@@ -2,6 +2,7 @@ import { CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GroupHeader } from "@/features/views/grouping/group-header";
 import { UpcomingTaskRow } from "@/features/upcoming/upcoming-task-row";
+import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { useUpcomingFiltersContext } from "@/features/upcoming/upcoming-filters-context";
 import type { TaskGroup } from "@/features/views/grouping/task-grouping";
 import type { Stage, Project, TaskWithProject } from "@/types/types";
@@ -22,6 +23,7 @@ export function UpcomingTaskList({
 }: Props) {
   const { activeFilterCount, isCollapsed, toggleCollapsed, resetAll } =
     useUpcomingFiltersContext();
+  const scrollRef = useRestoredScroll("list");
   const filterCount = activeFilterCount();
   if (groups.length === 0) {
     return (
@@ -43,7 +45,10 @@ export function UpcomingTaskList({
   }
 
   return (
-    <div className="flex-1 min-h-0 rounded-lg border border-border overflow-y-auto">
+    <div
+      ref={scrollRef}
+      className="flex-1 min-h-0 rounded-lg border border-border overflow-y-auto"
+    >
       {groups.map((group) => {
         const collapsed = showHeaders && isCollapsed(group.key);
         return (

@@ -1,7 +1,7 @@
-import { useState } from "react";
 import type { Hotkey } from "@tanstack/hotkeys";
 import { useLocalStorage } from "@/features/calendar/hooks";
 import { useIsMobile } from "@/hooks/useMobile";
+import { useTaskSheet } from "@/features/task/task-page/hooks/useTaskSheet";
 
 export type TaskPanelTab = "details" | "activity" | "links";
 
@@ -21,7 +21,8 @@ export const taskPanelTabHotkeys: Record<TaskPanelTab, Hotkey> = {
 /**
  * Open state and tab of the task page's side panel. On desktop both persist,
  * so the panel stays how the user left it. On mobile the panel is a bottom
- * sheet that always starts closed.
+ * sheet whose state lives in browser history (see `useTaskSheet`): it starts
+ * closed on a task opened anew, and Back steps through it.
  */
 export const useTaskSidePanel = () => {
   const isMobile = useIsMobile();
@@ -29,19 +30,31 @@ export const useTaskSidePanel = () => {
     "aycorn.taskPage.panelOpen",
     true,
   );
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [tab, setTab] = useLocalStorage<TaskPanelTab>(
+  const taskSheet = useTaskSheet();
+  const [storedTab, setStoredTab] = useLocalStorage<TaskPanelTab>(
     "aycorn.taskPage.panelTab",
     "details",
   );
 
-  const open = isMobile ? mobileOpen : desktopOpen;
-  const setOpen = isMobile ? setMobileOpen : setDesktopOpen;
+  const open = isMobile ? !!taskSheet.sheet : desktopOpen;
+  const tab = (isMobile && taskSheet.sheet?.tab) || storedTab;
+
+  const setOpen = (next: boolean) => {
+    if (!isMobile) setDesktopOpen(next);
+    else if (next) taskSheet.show(storedTab);
+    else taskSheet.close();
+  };
+
+  const setTab = (next: TaskPanelTab) => {
+    setStoredTab(next);
+    if (isMobile && open) taskSheet.show(next);
+  };
 
   /** Opens the panel on `next`, whatever it was showing. */
   const show = (next: TaskPanelTab) => {
-    setTab(next);
-    setOpen(true);
+    setStoredTab(next);
+    if (isMobile) taskSheet.show(next);
+    else setDesktopOpen(true);
   };
 
   /**

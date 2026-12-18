@@ -25,6 +25,7 @@ import { TaskSidePanel } from "@/features/task/task-page/task-side-panel";
 import { TASK_MOBILE_NAV_HEIGHT } from "@/features/task/task-page/task-side-panel/task-mobile-nav";
 import { useTaskSidePanel } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import { useTaskSidePanelShortcut } from "@/features/task/task-page/hooks/useTaskSidePanelShortcut";
+import { useCommitOnLeave } from "@/features/task/task-page/hooks/useCommitOnLeave";
 import { useTaskPanelFocus } from "@/features/task/task-page/hooks/useTaskPanelFocus";
 import { useTaskCommentShortcut } from "@/features/task/activity/hooks/useTaskCommentShortcut";
 
@@ -36,6 +37,9 @@ export function TaskPage({ projectId }: { projectId: number }) {
   const panel = useTaskSidePanel();
   const isMobile = useIsMobile();
   const editorRef = useRef<PlateEditor | null>(null);
+  // The body as last saved, or as the editor normalised it on mount.
+  const savedBodyRef = useRef<Value | null>(null);
+  const deletedRef = useRef(false);
   const [editorReady, setEditorReady] = useState(false);
   const nameRef = useRef<EditableTaskNameHandle>(null);
   const propertiesRef = useRef<HTMLElement>(null);
@@ -67,9 +71,22 @@ export function TaskPage({ projectId }: { projectId: number }) {
   const handleEditorValueChange = (value: Value) => {
     setTask({ ...task, Body: value });
     if (task.ID !== 0) {
+      savedBodyRef.current = value;
       updateBody.mutate({ taskId: task.ID, body: value });
     }
   };
+
+  useCommitOnLeave(() => {
+    if (task.ID === 0 || deletedRef.current) return;
+    nameRef.current?.commit();
+    const body = editorRef.current?.children;
+    if (
+      body &&
+      JSON.stringify(body) !== JSON.stringify(savedBodyRef.current)
+    ) {
+      updateBody.mutate({ taskId: task.ID, body });
+    }
+  });
 
   const handleCopyAsMarkdown = () => {
     if (!editorRef.current) return;
@@ -115,6 +132,7 @@ export function TaskPage({ projectId }: { projectId: number }) {
     const taskName = task.Name === "" ? "Untitled Task" : task.Name;
     deleteTask.mutate(task.ID, {
       onSuccess: () => {
+        deletedRef.current = true;
         toast(`Deleted '${taskName}'`);
         window.history.back();
       },
@@ -166,6 +184,7 @@ export function TaskPage({ projectId }: { projectId: number }) {
             onDebounceChange={handleEditorValueChange}
             onEditorReady={(editor) => {
               editorRef.current = editor;
+              savedBodyRef.current = editor.children;
               setEditorReady(true);
             }}
             debounceDuration={250}

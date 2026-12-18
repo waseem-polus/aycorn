@@ -4,6 +4,7 @@ import {
   TaskContext,
 } from "@/contexts/task/TaskContext";
 import { toApiDate } from "@/utils/date";
+import { useTaskPageOnMobile } from "@/features/task/hooks/useTaskPageOnMobile";
 import { useTaskMutation } from "@/queries/useTaskMutation";
 import TaskEditorDrawer from "@/features/task/task-editor-drawer";
 import { Button } from "@/components/ui/button";
@@ -22,25 +23,51 @@ export function NewTaskEditorDrawer({
   const { setState: setTask } = useContext(TaskContext);
   const { Project, Checklists } = useContext(ProjectContext);
   const { create } = useTaskMutation(Project.ID);
+  const { isMobile, openTaskPage, claimCreate, releaseCreate } =
+    useTaskPageOnMobile();
 
   // Always build from the defaults, never from whatever the (long-lived)
   // context happens to hold — a leftover value would be baked into the new task.
-  const handleAddTask = useCallback(
-    () =>
-      create.mutate(
-        {
-          ...defaultTaskContextValue.state,
-          Checklist: getDefaultChecklistId(Checklists),
-          TimePlannedStart: toApiDate(date),
+  const handleAddTask = useCallback(() => {
+    if (!claimCreate()) return;
+    create.mutate(
+      {
+        ...defaultTaskContextValue.state,
+        Checklist: getDefaultChecklistId(Checklists),
+        TimePlannedStart: toApiDate(date),
+      },
+      {
+        onSuccess: (newTask: ChecklistTask) => {
+          if (isMobile) openTaskPage(newTask.ID);
+          else setTask(newTask);
         },
-        {
-          onSuccess: (newTask: ChecklistTask) => {
-            setTask(newTask);
-          },
-        },
-      ),
-    [create, Checklists, setTask, date],
+        onError: releaseCreate,
+      },
+    );
+  }, [
+    create,
+    Checklists,
+    setTask,
+    date,
+    isMobile,
+    openTaskPage,
+    claimCreate,
+    releaseCreate,
+  ]);
+
+  const trigger = (
+    <Button
+      variant="ghost"
+      className="border h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg"
+      size="icon-sm"
+      onClick={handleAddTask}
+    >
+      <Plus className="size-4" />
+    </Button>
   );
+
+  // A phone goes to the new task's page once it exists.
+  if (isMobile) return trigger;
 
   return (
     <TaskEditorDrawer
@@ -51,14 +78,7 @@ export function NewTaskEditorDrawer({
         }
       }}
     >
-      <Button
-        variant="ghost"
-        className="border h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-lg"
-        size="icon-sm"
-        onClick={handleAddTask}
-      >
-        <Plus className="size-4" />
-      </Button>
+      {trigger}
     </TaskEditorDrawer>
   );
 }

@@ -35,7 +35,7 @@ The surfaces below on a board (a project page or `/upcoming`) still use dropdown
 | Project header "…" menu | `components/project/pageHeader/project-dropdown-menu.tsx` | Dropdown |
 | Calendar header filters | `features/calendar/header/filter.tsx`, `user-select.tsx` | Popover and `Select` |
 | Task actions menu (task drawer/page header) — *done* | `features/task/header/task-actions-menu.tsx` | On a phone ⋯ opens `TaskActionsSheet`: `DrawerActionRow`s in an `ExpandableDrawer`, nested (`nested` prop, vaul's `NestedRoot`) when opened from the task drawer. **Left:** the Copy/Move to project and Duplicate dialogs it opens are still dialogs. |
-| Relationship pickers — *pickers done inside a drawer* | `features/task/relationships/select-relationship-*.tsx`, `relationship-task-menu.tsx` | Inside a drawer, the link type and task pickers open `DrawerOptionList` pages. **Left:** `relationship-task-menu.tsx` (a row's ⋯) is still a dropdown. |
+| Relationship pickers — *pickers done inside a drawer* | `features/task/relationships/select-relationship-*.tsx`, `relationship-task-menu.tsx` | Inside a drawer, the link type and task pickers open `DrawerOptionList` pages. On a phone a linked task's page replaces `relationship-task-menu.tsx` (the row's right-click menu). |
 | Projects page card, folder and create menus | `features/projects/project-card-menu.tsx`, `project-folder-section.tsx`, `create-project-menu.tsx` | Dropdown |
 
 Short action menus (for example the "…" menus) work acceptably as dropdowns. They're listed for completeness. A shadcn-style "action sheet" drawer would make them consistent.

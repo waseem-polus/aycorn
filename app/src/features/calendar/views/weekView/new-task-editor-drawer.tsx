@@ -4,6 +4,7 @@ import {
   TaskContext,
 } from "@/contexts/task/TaskContext";
 import { toApiDate } from "@/utils/date";
+import { useTaskPageOnMobile } from "@/features/task/hooks/useTaskPageOnMobile";
 import { useTaskMutation } from "@/queries/useTaskMutation";
 import TaskEditorDrawer from "@/features/task/task-editor-drawer";
 import { useCallback, useContext } from "react";
@@ -21,11 +22,15 @@ export function NewTaskEditorDrawer({
   const { setState: setTask } = useContext(TaskContext);
   const { Project, Checklists } = useContext(ProjectContext);
   const { create } = useTaskMutation(Project.ID);
+  const { isMobile, openTaskPage, claimCreate, releaseCreate } =
+    useTaskPageOnMobile();
   const { onCreateDrawerOpenChange } = useCalendarHost();
 
   // Always build from the defaults, never from whatever the (long-lived)
   // context happens to hold — a leftover value would be baked into the new task.
   const handleAddTask = useCallback(() => {
+    if (!claimCreate()) return;
+
     const startDateTime = new Date(date);
     startDateTime.setHours(startTime.hour, startTime.minute);
 
@@ -41,11 +46,33 @@ export function NewTaskEditorDrawer({
       },
       {
         onSuccess: (newTask: ChecklistTask) => {
-          setTask(newTask);
+          if (isMobile) openTaskPage(newTask.ID);
+          else setTask(newTask);
         },
+        onError: releaseCreate,
       },
     );
-  }, [create, Checklists, setTask, date, startTime]);
+  }, [
+    create,
+    Checklists,
+    setTask,
+    date,
+    startTime,
+    isMobile,
+    openTaskPage,
+    claimCreate,
+    releaseCreate,
+  ]);
+
+  const trigger = (
+    <div
+      onClick={handleAddTask}
+      className="absolute inset-0 cursor-pointer transition-colors hover:bg-secondary"
+    />
+  );
+
+  // A phone goes to the new task's page once it exists.
+  if (isMobile) return trigger;
 
   return (
     <TaskEditorDrawer
@@ -56,10 +83,7 @@ export function NewTaskEditorDrawer({
         }
       }}
     >
-      <div
-        onClick={handleAddTask}
-        className="absolute inset-0 cursor-pointer transition-colors hover:bg-secondary"
-      />
+      {trigger}
     </TaskEditorDrawer>
   );
 }

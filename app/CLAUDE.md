@@ -73,6 +73,7 @@ src/
   - `DrawerSelect` / `DrawerOptionList` replace `Select`, comboboxes and toggle groups. Their triggers show a right chevron.
   - `DrawerSubPage` opens any popover's content as a page.
 - **Shared controls detect the drawer** with `useDrawerSubPages()`: it's non-null only inside a drawer (`ExpandableDrawer`, or one wrapped in `DrawerSubPageHost` like the task drawer). They then render their drawer form, so desktop keeps its popover and nothing needs an `isMobile` prop. The references are the condition builder's pickers, the task property selectors and `DateRangePicker`. Keep a `DrawerSubPageHost`'s state out of the component that renders the pickers, or showing a page loops.
+- **Tasks open on their page, not in the drawer** (`useTaskDrawer().openTask` picks per device), except linked tasks, which open over the Links sheet. Anything a list would lose by being left uses `useHistoryEntryState` / `useRestoredScroll` (`features/navigation/`).
 - **Header actions.** Actions on a page's content as a whole (add, clear all, duplicate, delete) go in `DrawerPageHeader` as `DrawerHeaderButton`s: ghost, 44px. A clear action carries a count badge of what it clears. Per-item actions stay on rows; worded actions (Move up) stay as `DrawerActionRow`s.
 - **Drafts commit on leaving.** A picker that edits a draft saves on Back, Escape and Done alike; Clear commits immediately.
 - **Use the width.** Fixed-size widgets (a calendar) scale to the page, capped.

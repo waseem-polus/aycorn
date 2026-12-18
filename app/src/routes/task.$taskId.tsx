@@ -19,6 +19,7 @@ function TaskPageHeader({ projectId }: { projectId: number }) {
 
   return (
     <PageHeader
+      backToPrevious
       breadcrumb={[
         { label: "Projects", to: "/" },
         {
@@ -34,12 +35,17 @@ function TaskPageHeader({ projectId }: { projectId: number }) {
 
 function RouteComponent() {
   const { taskId } = Route.useParams();
-  const { data: task, isPending } = useTaskQuery(Number(taskId));
+  const { data: task, isFetchedAfterMount } = useTaskQuery(Number(taskId));
 
-  if (isPending || !task) {
+  // TaskProvider and the editor seed once, so never from a cached copy: it can
+  // predate the last edits, and typing in it would save the old body over them.
+  if (!isFetchedAfterMount || !task) {
     return (
       <Page>
-        <PageHeader breadcrumb={[{ label: "Projects", to: "/" }, "Loading..."]} />
+        <PageHeader
+          backToPrevious
+          breadcrumb={[{ label: "Projects", to: "/" }, "Loading..."]}
+        />
         <PageContent>
           <div className="flex flex-col gap-4 max-w-4xl w-full">
             <Skeleton className="h-8 w-2/3" />

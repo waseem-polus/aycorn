@@ -4,11 +4,13 @@ import { ProjectContext } from "@/contexts/project/ProjectContext";
 import type { BoardView } from "@/features/views/view-types";
 import { GroupedTaskList } from "./list-view/grouped-task-list";
 import { applySort } from "@/features/views/grouping/task-sorting";
+import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { TaskRow } from "@/features/task/task-row";
 
 /** A project's tasks as rows: flat, or grouped when the view sets a grouping. */
 export function ListView({ view }: { view: BoardView }) {
   const { Project, Tasks: allTasks, Stages, Checklists } = useContext(ProjectContext);
+  const scrollRef = useRestoredScroll(`list-${view.ID}`);
   const stagesById = React.useMemo(
     () => new Map(Stages.map((s) => [s.ID, s])),
     [Stages],
@@ -24,7 +26,7 @@ export function ListView({ view }: { view: BoardView }) {
 
   return (
     <div className="h-full box-border flex flex-col gap-2 overflow-visible">
-      <div className="h-full min-h-0 overflow-auto">
+      <div ref={scrollRef} className="h-full min-h-0 overflow-auto">
         {view.GroupBy ? (
           <GroupedTaskList view={view} groupBy={view.GroupBy} />
         ) : Tasks.length > 0 ? (

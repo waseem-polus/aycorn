@@ -1,6 +1,7 @@
 import type React from "react";
 import { createContext, useContext, useState } from "react";
 import { useLocalStorage } from "@/features/calendar/hooks";
+import { useHistoryEntryState } from "@/features/navigation/useHistoryEntryState";
 import type { IUser } from "@/features/calendar/interfaces";
 import type { TCalendarView } from "@/features/calendar/types";
 import type { Task } from "@/types/types";
@@ -81,7 +82,11 @@ export function CalendarProvider({
     "date" | "type"
   >(settings.agendaModeGroupBy);
 
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  // Kept when the user comes Back from a task, so they see the same month.
+  const [selectedDate, setSelectedDate] = useHistoryEntryState(
+    "calendarDate",
+    () => new Date(),
+  );
   const [selectedUserId, setSelectedUserId] = useState<string | "all">("all");
   const [selectedTypes, setSelectedTypes] = useState<number[]>([]);
 

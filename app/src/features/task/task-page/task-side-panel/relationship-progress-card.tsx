@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 /**
  * A compact status card: title, done/total and a progress bar for one kind
  * of linked task, accented with its relationship type's color and icon.
- * Clicking it opens the links list.
+ * Clicking it opens the links list; without `onOpen` it's plain text.
  */
 export function RelationshipProgressCard({
   title,
@@ -29,15 +29,21 @@ export function RelationshipProgressCard({
   doneLabel: string;
   /** Segment tooltip for open tasks, e.g. "Unresolved". */
   openLabel: string;
-  onOpen: () => void;
+  onOpen?: () => void;
 }) {
   const pct = Math.round((progress.done / progress.total) * 100);
 
+  const Card = onOpen ? "button" : "div";
+
   return (
-    <button
-      type="button"
+    <Card
+      type={onOpen && "button"}
       onClick={onOpen}
-      className="flex flex-col gap-2 rounded-lg border bg-background p-3 text-left transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 cursor-pointer min-w-0"
+      className={cn(
+        "flex min-w-0 flex-col gap-2 rounded-lg border bg-background p-3 text-left",
+        onOpen &&
+          "cursor-pointer transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+      )}
     >
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <DynamicIcon
@@ -70,6 +76,6 @@ export function RelationshipProgressCard({
           },
         ]}
       />
-    </button>
+    </Card>
   );
 }

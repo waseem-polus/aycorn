@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ChevronLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,8 +12,27 @@ import type { Crumb } from "@/components/page/Page";
  * The phone's version of the breadcrumb trail: Back to the closest page above
  * this one, then this page's name. The full trail doesn't fit, and the pages
  * further up are all in the sidebar.
+ *
+ * With `backToPrevious`, Back returns to where the user came from, and the
+ * parent is only the fallback for a page opened directly from its URL.
  */
-export function MobileBreadcrumb({ breadcrumb }: { breadcrumb: Crumb[] }) {
+export function MobileBreadcrumb({
+  breadcrumb,
+  backToPrevious = false,
+}: {
+  breadcrumb: Crumb[];
+  backToPrevious?: boolean;
+}) {
+  const router = useRouter();
+  const goesToPrevious = useCanGoBack() && backToPrevious;
+
+  const handleBack = (e: React.MouseEvent) => {
+    // A modified click still follows the link to the parent.
+    if (!goesToPrevious || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    router.history.back();
+  };
+
   const items = breadcrumb.map((crumb) =>
     typeof crumb === "string" ? { label: crumb } : crumb,
   );
@@ -28,7 +47,8 @@ export function MobileBreadcrumb({ breadcrumb }: { breadcrumb: Crumb[] }) {
           <Link
             to={parent.to as string}
             params={parent.params}
-            aria-label={`Back to ${parent.label}`}
+            onClick={handleBack}
+            aria-label={goesToPrevious ? "Back" : `Back to ${parent.label}`}
           >
             <ChevronLeftIcon className="size-5" />
           </Link>

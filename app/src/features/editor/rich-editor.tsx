@@ -39,12 +39,15 @@ export function RichEditor({
   onEditorReady,
   debounceDuration = 250,
   className = "",
+  readOnly = false,
 }: {
   initialValue?: Value;
   onDebounceChange?: (value: Value) => void;
   onEditorReady?: (editor: PlateEditor) => void;
   debounceDuration?: number;
   className?: string;
+  /** For showing a body without editing it. */
+  readOnly?: boolean;
 }) {
   const isMobile = useIsMobile();
 
@@ -106,11 +109,17 @@ export function RichEditor({
   }, [debouncedValue]);
 
   return (
-    <Plate editor={editor} onChange={handleChange}>
-      <EditorContainer className="h-auto">
+    <Plate editor={editor} onChange={handleChange} readOnly={readOnly}>
+      <EditorContainer className={cn("h-auto", readOnly && "cursor-default")}>
         <Editor
-          placeholder="Type or press '/' for commands..."
-          className={cn("h-auto min-h-64 pb-16", className)}
+          placeholder={
+            readOnly ? undefined : "Type or press '/' for commands..."
+          }
+          className={cn(
+            "h-auto min-h-64 pb-16",
+            readOnly && "cursor-default",
+            className,
+          )}
         />
       </EditorContainer>
     </Plate>
