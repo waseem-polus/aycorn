@@ -21,6 +21,7 @@ import { SelectRelationshipTask } from "@/features/task/relationships/select-rel
 import { SelectRelationshipTypeAndDirection } from "@/features/task/relationships/select-relationship-type-and-direction";
 import type { TaskWithProject } from "@/types/types";
 import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/useMobile";
 
 type NewRelState =
   | null
@@ -44,6 +45,7 @@ export function TaskRelationshipsPanel({
   const createRelationship = useCreateTaskRelationshipMutation();
   const { Project } = useContext(ProjectContext);
   const { createLinkedTask } = useCreateLinkedTask();
+  const isMobile = useIsMobile();
 
   const [newRelState, setNewRelState] = useState<NewRelState>(
     initialLink ? { step: "task", ...initialLink } : null,
@@ -114,7 +116,12 @@ export function TaskRelationshipsPanel({
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
-                    <InputGroupAddon align="inline-end">{data?.length ?? 0} link{(data?.length ?? 0) > 1 ? "s" : ""}</InputGroupAddon>
+          {/* A phone's Links tab already shows the count, and needs the width. */}
+          {!isMobile && (
+            <InputGroupAddon align="inline-end">
+              {data?.length ?? 0} link{(data?.length ?? 0) > 1 ? "s" : ""}
+            </InputGroupAddon>
+          )}
         </InputGroup>
 
         {newRelState?.step === "task" ? (

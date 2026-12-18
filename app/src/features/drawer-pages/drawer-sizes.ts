@@ -25,7 +25,7 @@ export const DRAWER_TOUCH_SIZING = [
   "**:data-drag-handle:min-h-11 **:data-drag-handle:min-w-8",
   "**:data-[slot=toggle]:min-h-11 **:data-[slot=toggle-group-item]:min-h-11",
   "**:data-[slot=input]:min-h-12 **:data-[slot=input]:text-base",
-  "**:data-[slot=input-group]:min-h-12",
+  "**:data-[slot=input-group]:min-h-12 **:data-[slot=input-group-control]:text-base",
   "**:data-[slot=textarea]:text-base",
 ].join(" ");
 

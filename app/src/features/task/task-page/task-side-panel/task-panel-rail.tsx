@@ -15,9 +15,8 @@ import { useFormatForDisplay } from "@tanstack/react-hotkeys";
 import { Kbd } from "@/components/ui/kbd";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { cn } from "@/lib/utils";
-import { useRelationshipProgress } from "@/features/task/relationships/queries/useRelationshipProgress";
 import { RailCountBadge } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-count-badge";
-import { useTaskActivityQuery } from "@/features/task/activity/queries/useTaskActivityQuery";
+import { useTaskPanelSummary } from "@/features/task/task-page/hooks/useTaskPanelSummary";
 import { RailLinkProgress } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-link-progress";
 import { RailLinksCard } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-links-card";
 import {
@@ -49,13 +48,9 @@ export function TaskPanelRail({
   onToggle: (tab: TaskPanelTab) => void;
 }) {
   const { state: task } = useContext(TaskContext);
-  const blockers = useRelationshipProgress(task.ID, "blocking");
-  const subtasks = useRelationshipProgress(task.ID, "subtask");
+  const { blockers, subtasks, commentCount } = useTaskPanelSummary(task.ID);
   const hasBlockers = !!blockers?.type && blockers.total > 0;
   const hasSubtasks = !!subtasks?.type && subtasks.total > 0;
-  const { data: activity } = useTaskActivityQuery(task.ID);
-  const commentCount =
-    activity?.filter((entry) => entry.Kind === "comment").length ?? 0;
 
   const linksLabel = [
     `Links: ${linkCount}`,

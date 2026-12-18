@@ -16,6 +16,8 @@ import type { TaskWithProject } from "@/types/types";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { useCreateLinkedTask } from "@/features/task/relationships/hooks/useCreateLinkedTask";
+import { useIsMobile } from "@/hooks/useMobile";
+import { cn } from "@/lib/utils";
 
 export function RelationshipCategorySection({
   category,
@@ -27,6 +29,7 @@ export function RelationshipCategorySection({
   const createRelationship = useCreateTaskRelationshipMutation();
   const { Project } = useContext(ProjectContext);
   const { createLinkedTask } = useCreateLinkedTask();
+  const isMobile = useIsMobile();
 
   const excludeTaskIds = useMemo(
     () =>
@@ -66,7 +69,10 @@ export function RelationshipCategorySection({
         <span className="flex items-center gap-2 min-w-0 shrink-0">
           <Badge
             variant="outline"
-            className={stageBadgeClass(category.type.Color)}
+            className={cn(
+              stageBadgeClass(category.type.Color),
+              isMobile && "h-7 px-2.5 text-sm [&>svg]:size-4",
+            )}
           >
             <DynamicIcon
               name={category.type.Icon as IconName}

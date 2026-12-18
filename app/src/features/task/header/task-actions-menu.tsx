@@ -31,7 +31,7 @@ import { useAllProjectsQuery } from "@/queries/useAllProjectsQuery";
 import type { Project } from "@/types/types";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useMobile";
-import { MENU_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
+import { TaskActionsSheet } from "@/features/task/header/task-actions-menu/task-actions-sheet";
 
 // One nested-page entry per destination project, for "Move/Copy to project".
 const projectItems = (
@@ -63,8 +63,9 @@ type Props = {
 
 /**
  * The per-task overflow menu, shared by the task drawer header and the task
- * page so the two can't drift apart. It also registers the same actions as
- * command palette commands. Delete goes through a confirm dialog either way.
+ * page so the two can't drift apart. On a phone it opens an action sheet
+ * (`TaskActionsSheet`) instead. It also registers the same actions as command
+ * palette commands. Delete goes through a confirm dialog either way.
  */
 export function TaskActionsMenu({
   task,
@@ -84,6 +85,7 @@ export function TaskActionsMenu({
     onMoved,
   });
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   // Archived projects are left out, as in the transfer dialog's picker.
   const { data: projects = [] } = useAllProjectsQuery(false);
   const destinations = projects.filter((p) => p.ID !== projectId);
@@ -149,62 +151,62 @@ export function TaskActionsMenu({
     },
   ]);
 
+  const trigger = (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Task actions"
+      className={cn(
+        "data-[state=open]:bg-muted text-muted-foreground",
+        triggerClassName,
+      )}
+      onClick={isMobile ? () => setSheetOpen(true) : undefined}
+    >
+      <Ellipsis className={isMobile ? "size-5" : "size-4"} />
+    </Button>
+  );
+
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className={cn(
-              "data-[state=open]:bg-muted text-muted-foreground",
-              triggerClassName,
-            )}
+      {/* A phone gets an action sheet of touch-sized rows instead of a menu. */}
+      {isMobile ? (
+        <>
+          {trigger}
+          <TaskActionsSheet
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            onDuplicate={transfer.duplicate}
+            onCopyToProject={() => transfer.openCopy()}
+            onMoveToProject={() => transfer.openMove()}
+            onCopyAsMarkdown={onCopyAsMarkdown}
+            onCopyAsPlainText={onCopyAsPlainText}
+            isEditorReady={isEditorReady}
+            onDelete={() => setDeleteOpen(true)}
+          />
+        </>
+      ) : (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className={cn("min-w-48", contentClassName)}
           >
-            <Ellipsis className="size-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className={cn(
-            "min-w-48",
-            // Touch-sized rows on a phone (the task drawer and the task page).
-            isMobile && MENU_TOUCH_SIZING,
-            contentClassName,
-          )}
-        >
-          <DropdownMenuGroup>
-            <DropdownMenuItem onClick={transfer.duplicate}>
-              <CopyCheckIcon className="text-muted-foreground" />
-              Duplicate
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => transfer.openCopy()}>
-              <CopyPlusIcon className="text-muted-foreground" />
-              Copy to project
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => transfer.openMove()}>
-              <FolderInputIcon className="text-muted-foreground" />
-              Move to project
-            </DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuItem onClick={transfer.duplicate}>
+                <CopyCheckIcon className="text-muted-foreground" />
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => transfer.openCopy()}>
+                <CopyPlusIcon className="text-muted-foreground" />
+                Copy to project
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => transfer.openMove()}>
+                <FolderInputIcon className="text-muted-foreground" />
+                Move to project
+              </DropdownMenuItem>
 
-            <DropdownMenuSeparator />
+              <DropdownMenuSeparator />
 
-            {/* A flyout has no room beside the menu on a phone: list both. */}
-            {isMobile ? (
-              <>
-                <DropdownMenuItem
-                  disabled={!isEditorReady}
-                  onClick={onCopyAsMarkdown}
-                >
-                  <ClipboardIcon className="text-muted-foreground" />
-                  Copy as Markdown
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={onCopyAsPlainText}>
-                  <FileTextIcon className="text-muted-foreground" />
-                  Copy as plain text
-                </DropdownMenuItem>
-              </>
-            ) : (
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
                   <ClipboardIcon className="text-muted-foreground" />
@@ -222,20 +224,20 @@ export function TaskActionsMenu({
                   </DropdownMenuItem>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
-            )}
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem
-              onClick={() => setDeleteOpen(true)}
-              variant="destructive"
-            >
-              <Trash2Icon className="text-muted-foreground" />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem
+                onClick={() => setDeleteOpen(true)}
+                variant="destructive"
+              >
+                <Trash2Icon className="text-muted-foreground" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
 
       <TaskTransferDialogs transfer={transfer} />
       <DeleteTaskDialog

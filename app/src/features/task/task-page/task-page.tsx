@@ -1,7 +1,8 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { PanelRightOpenIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/useMobile";
+import { DRAWER_ICON_BUTTON } from "@/features/drawer-pages/drawer-sizes";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import {
@@ -21,6 +22,7 @@ import { extractPlainText } from "@/features/task/task-utils";
 import { TaskActionsMenu } from "@/features/task/header/task-actions-menu";
 import { TaskPropertyChips } from "@/features/task/task-page/task-property-chips";
 import { TaskSidePanel } from "@/features/task/task-page/task-side-panel";
+import { TASK_MOBILE_NAV_HEIGHT } from "@/features/task/task-page/task-side-panel/task-mobile-nav";
 import { useTaskSidePanel } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import { useTaskSidePanelShortcut } from "@/features/task/task-page/hooks/useTaskSidePanelShortcut";
 import { useTaskPanelFocus } from "@/features/task/task-page/hooks/useTaskPanelFocus";
@@ -32,6 +34,7 @@ export function TaskPage({ projectId }: { projectId: number }) {
     useContext(ProjectContext);
   const { update, updateBody, deleteTask } = useTaskMutation(projectId);
   const panel = useTaskSidePanel();
+  const isMobile = useIsMobile();
   const editorRef = useRef<PlateEditor | null>(null);
   const [editorReady, setEditorReady] = useState(false);
   const nameRef = useRef<EditableTaskNameHandle>(null);
@@ -132,19 +135,14 @@ export function TaskPage({ projectId }: { projectId: number }) {
 
   return (
     <div className="flex flex-1 min-h-0 w-full">
-      <div className="flex-1 min-w-0 overflow-y-auto">
+      <div
+        className="flex-1 min-w-0 overflow-y-auto"
+        // On a phone the panel's bottom nav covers the page's last stretch.
+        style={isMobile ? { paddingBottom: TASK_MOBILE_NAV_HEIGHT } : undefined}
+      >
         <div className="flex flex-col gap-2 w-full max-w-4xl mx-auto p-3 sm:p-6">
           <div className="flex items-start gap-1">
             <EditableTaskName ref={nameRef} onChange={handleTaskChanges} />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0 self-start md:hidden"
-              aria-label="Show details"
-              onClick={() => panel.setOpen(true)}
-            >
-              <PanelRightOpenIcon />
-            </Button>
             <TaskActionsMenu
               task={task}
               projectId={projectId}
@@ -152,11 +150,16 @@ export function TaskPage({ projectId }: { projectId: number }) {
               onCopyAsMarkdown={handleCopyAsMarkdown}
               onCopyAsPlainText={handleCopyAsPlainText}
               isEditorReady={editorReady}
-              triggerClassName="shrink-0 self-start"
+              triggerClassName={cn(
+                "shrink-0 self-start",
+                isMobile && cn(DRAWER_ICON_BUTTON, "-mt-1"),
+              )}
             />
           </div>
 
-          <TaskPropertyChips />
+          <TaskPropertyChips
+            onOpenDetails={isMobile ? () => panel.show("details") : undefined}
+          />
 
           <RichEditor
             key={task.ID}

@@ -1,6 +1,6 @@
 import { useState, type Ref } from "react";
 import { useHotkey, useFormatForDisplay } from "@tanstack/react-hotkeys";
-import { ArrowUpIcon } from "lucide-react";
+import { SendHorizontalIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,12 +9,15 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useIsMobile } from "@/hooks/useMobile";
+import { cn } from "@/lib/utils";
+import { DRAWER_ICON_BUTTON } from "@/features/drawer-pages/drawer-sizes";
 import { useTaskCommentMutations } from "@/features/task/activity/queries/useTaskCommentMutations";
 import { commentHotkey } from "@/features/task/activity/hooks/useTaskCommentShortcut";
 
 const submitHotkey = "Mod+Enter" as const;
 
-/** The comment box pinned to the bottom of the task panel. */
+/** The comment box pinned to the top of the task panel's Activity tab. */
 export function CommentComposer({
   taskId,
   ref,
@@ -23,6 +26,9 @@ export function CommentComposer({
   ref: Ref<HTMLTextAreaElement>;
 }) {
   const format = useFormatForDisplay();
+  // The tooltip trigger takes the button's slot, so the drawer's touch sizing
+  // misses it: size it here.
+  const isMobile = useIsMobile();
   const { create } = useTaskCommentMutations(taskId);
   const [draft, setDraft] = useState("");
   const [element, setElement] = useState<HTMLTextAreaElement | null>(null);
@@ -58,18 +64,24 @@ export function CommentComposer({
         onKeyDown={(e) => e.stopPropagation()}
         placeholder="Add a comment…"
         aria-label={`Add a comment (${format(commentHotkey)})`}
-        className="min-h-12 max-h-48 pr-12 resize-none"
+        className={cn(
+          "min-h-12 max-h-48 pr-12 resize-none",
+          isMobile && "min-h-14 pr-14",
+        )}
       />
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
             size="icon"
-            className="absolute right-2 bottom-2 size-8"
+            className={cn(
+              "absolute right-2 bottom-2 size-8",
+              isMobile && cn(DRAWER_ICON_BUTTON, "right-1.5 bottom-1.5"),
+            )}
             aria-label="Post comment"
             disabled={!canSubmit}
             onClick={submit}
           >
-            <ArrowUpIcon />
+            <SendHorizontalIcon />
           </Button>
         </TooltipTrigger>
         <TooltipContent side="top">

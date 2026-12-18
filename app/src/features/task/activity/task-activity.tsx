@@ -17,7 +17,7 @@ const emptyMessage: Record<ActivityFilter, string> = {
 /**
  * The task's timeline: change events and comments, newest first, filterable
  * to just comments or just history. Fills its parent and scrolls on its own,
- * so the comment composer can sit pinned below it.
+ * so the comment composer can sit pinned above it.
  */
 export function TaskActivity({ taskId }: { taskId: number }) {
   const { data, isPending, isError } = useTaskActivityQuery(taskId);
@@ -38,7 +38,7 @@ export function TaskActivity({ taskId }: { taskId: number }) {
   );
 
   // Bring a newly posted comment (the top of the list) into view: the composer
-  // sits below the scrolling timeline, so the list may be scrolled past it.
+  // stays put above the scrolling timeline, which may be scrolled down past it.
   // A comment posted while showing only history switches to "all" so it shows.
   const latestCommentId = data?.reduce(
     (latest, entry) => (entry.Kind === "comment" ? Math.max(latest, entry.ID) : latest),

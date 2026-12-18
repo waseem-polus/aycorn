@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { PlusIcon } from "lucide-react";
 import {
   Command,
@@ -14,6 +15,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DrawerOptionList } from "@/features/drawer-pages/drawer-option-list";
+import { DrawerSubPage } from "@/features/drawer-pages/drawer-sub-page";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 import { useAllTasksForRelationshipQuery } from "@/features/task/relationships/queries/useAllTasksForRelationshipQuery";
 import { useAllProjectsQuery } from "@/queries/useAllProjectsQuery";
 import { useAllStagesQuery } from "@/features/stage/queries/useAllStagesQuery";
@@ -85,6 +89,65 @@ export function SelectRelationshipTask({
     handleOpenChange(false);
     onCreate?.(name);
   };
+
+  // Inside a phone drawer the list opens as a page over it.
+  const inDrawer = useDrawerSubPages() !== null;
+
+  if (inDrawer) {
+    const taskById = new Map(
+      [...tasksByProject.values()].flat().map((t) => [t.ID, t]),
+    );
+    const groups = [...tasksByProject.entries()].map(
+      ([projectId, projectTasks]) => ({
+        label: projectById.get(projectId)?.Name ?? `Project ${projectId}`,
+        options: projectTasks.map((task) => ({
+          key: task.ID,
+          label: task.Name || "Untitled Task",
+          sublabel: stageById.get(task.Stage as unknown as number)?.Name,
+          lead: <TaskTypeIcon type={task.Type} />,
+        })),
+      }),
+    );
+
+    return (
+      <>
+        <Slot onClick={() => handleOpenChange(true)}>{trigger}</Slot>
+        <DrawerSubPage
+          open={open}
+          onOpenChange={handleOpenChange}
+          title="Task"
+          description="Pick the task to link, or type a name to create one."
+        >
+          {tasksLoading ? (
+            <div className="flex flex-col gap-2 p-4">
+              <Skeleton className="h-11 w-full" />
+              <Skeleton className="h-11 w-full" />
+              <Skeleton className="h-11 w-full" />
+            </div>
+          ) : (
+            <DrawerOptionList
+              label="Tasks"
+              groups={groups}
+              selected={[]}
+              searchPlaceholder="Search tasks…"
+              emptyMessage="No tasks found."
+              onSelect={(key) => {
+                const task = taskById.get(Number(key));
+                if (task) handleSelect(task);
+              }}
+              onCreate={
+                onCreate &&
+                ((name) => {
+                  handleOpenChange(false);
+                  onCreate(name);
+                })
+              }
+            />
+          )}
+        </DrawerSubPage>
+      </>
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>

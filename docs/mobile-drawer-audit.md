@@ -24,7 +24,7 @@ The surfaces below on a board (a project page or `/upcoming`) still use dropdown
 | Surface | File | Today | Pattern |
 |---|---|---|---|
 | **Bulk actions toolbar** | `features/task/bulk-actions-toolbar.tsx`, `features/upcoming/upcoming-bulk-actions-toolbar.tsx` | Dropdowns for stage, priority, type, assignee, move/copy | A "More" button that opens a drawer listing each action as a `DrawerNavRow`, each leading to a picker page. |
-| **Task property pickers** — *done in the task drawer* | `features/stage/select-task-stage.tsx`, `features/task/properties/select-task-priority.tsx`, `select-task-type.tsx`, `select-checklist.tsx`, `components/ui/date-range-picker.tsx` | In the mobile task drawer (which hosts sub-pages via `DrawerSubPageHost`) Priority, Type, Stage and Checklist open `DrawerSelect` pages, and Checklist offers "Create" from its search. Date opens a page with a touch-sized calendar and the time switches, with Clear and Done in the header; Back, Escape and Done save. **Left:** the same pickers used elsewhere (task rows, bulk toolbars) are popovers wherever there's no drawer around them. | — |
+| **Task property pickers** — *done in the task drawer and the task page's details sheet* | `features/stage/select-task-stage.tsx`, `features/task/properties/select-task-priority.tsx`, `select-task-type.tsx`, `select-checklist.tsx`, `components/ui/date-range-picker.tsx` | In the mobile task drawer and the task page's mobile details sheet (`task-side-panel.tsx`; both host sub-pages via `DrawerSubPageHost`) Priority, Type, Stage and Checklist open `DrawerSelect` pages, and Checklist offers "Create" from its search. Date opens a page with a touch-sized calendar and the time switches, with Clear and Done in the header; Back, Escape and Done save. **Left:** the same pickers used elsewhere (task rows, bulk toolbars) are popovers wherever there's no drawer around them. | — |
 | **Group by on /upcoming** | `features/upcoming/upcoming-page/group-by-dropdown.tsx` | Dropdown | Check whether this is still reachable on mobile now that grouping lives in the view settings drawer. If it is, it should be a drawer too. |
 | **Move / copy task** | `features/task/transfer/move-copy-menu.tsx`, `select-destination-project.tsx` | Dropdown → popover | Drawer page flow (choose an action, then a project). |
 
@@ -34,8 +34,8 @@ The surfaces below on a board (a project page or `/upcoming`) still use dropdown
 |---|---|---|
 | Project header "…" menu | `components/project/pageHeader/project-dropdown-menu.tsx` | Dropdown |
 | Calendar header filters | `features/calendar/header/filter.tsx`, `user-select.tsx` | Popover and `Select` |
-| Task actions menu (task drawer/page header) | `features/task/header/task-actions-menu.tsx` | Dropdown |
-| Relationship pickers | `features/task/relationships/select-relationship-*.tsx`, `relationship-task-menu.tsx` | Popover and dropdown |
+| Task actions menu (task drawer/page header) — *done* | `features/task/header/task-actions-menu.tsx` | On a phone ⋯ opens `TaskActionsSheet`: `DrawerActionRow`s in an `ExpandableDrawer`, nested (`nested` prop, vaul's `NestedRoot`) when opened from the task drawer. **Left:** the Copy/Move to project and Duplicate dialogs it opens are still dialogs. |
+| Relationship pickers — *pickers done inside a drawer* | `features/task/relationships/select-relationship-*.tsx`, `relationship-task-menu.tsx` | Inside a drawer, the link type and task pickers open `DrawerOptionList` pages. **Left:** `relationship-task-menu.tsx` (a row's ⋯) is still a dropdown. |
 | Projects page card, folder and create menus | `features/projects/project-card-menu.tsx`, `project-folder-section.tsx`, `create-project-menu.tsx` | Dropdown |
 
 Short action menus (for example the "…" menus) work acceptably as dropdowns. They're listed for completeness. A shadcn-style "action sheet" drawer would make them consistent.

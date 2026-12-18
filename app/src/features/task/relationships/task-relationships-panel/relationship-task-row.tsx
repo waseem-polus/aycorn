@@ -12,6 +12,8 @@ import {
 import { Link } from "@tanstack/react-router";
 import { useTaskDrawer } from "@/features/task/task-drawer/task-drawer-context";
 import { useEnclosingTaskDrawer } from "@/features/task/task-drawer/enclosing-task-drawer-context";
+import { useIsMobile } from "@/hooks/useMobile";
+import { cn } from "@/lib/utils";
 import { RelationshipTaskMenu } from "@/features/task/relationships/task-relationships-panel/relationship-task-menu";
 
 export function RelationshipTaskRow({
@@ -23,6 +25,8 @@ export function RelationshipTaskRow({
   const { openTask } = useTaskDrawer();
   const enclosingDrawer = useEnclosingTaskDrawer();
   const [menuOpen, setMenuOpen] = useState(false);
+  // A phone gets 16px names and 20px icons, like the drawer's option rows.
+  const isMobile = useIsMobile();
 
   // Inside a task drawer the row goes to the linked task's full page (closing
   // the drawer first, so its pending edits are saved). Outside one — on the
@@ -48,29 +52,51 @@ export function RelationshipTaskRow({
           to="/task/$taskId"
           params={{ taskId: task.ID.toString() }}
           onClick={handleClick}
-          className="group flex items-center gap-3 px-3 py-2.5 border-b border-border last:border-b-0 hover:bg-accent data-[state=open]:bg-accent"
+          className={cn(
+            "group flex items-center gap-3 px-3 py-2.5 border-b border-border last:border-b-0 hover:bg-accent data-[state=open]:bg-accent",
+            isMobile && "min-h-16 py-3",
+          )}
         >
-          <TaskTypeIcon type={task.Type} />
+          <TaskTypeIcon
+            type={task.Type}
+            className={cn(isMobile && "[&_svg]:size-5")}
+          />
 
           <span className="flex flex-col min-w-0 flex-1">
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="self-start max-w-full truncate text-sm font-medium">
+                <span
+                  className={cn(
+                    "self-start max-w-full truncate text-sm font-medium",
+                    isMobile && "text-base",
+                  )}
+                >
                   {task.Name || "Untitled Task"}
                 </span>
               </TooltipTrigger>
               {task.Name && <TooltipContent>{task.Name}</TooltipContent>}
             </Tooltip>
-            <span className="self-start max-w-full truncate text-xs text-muted-foreground">
+            <span
+              className={cn(
+                "self-start max-w-full truncate text-xs text-muted-foreground",
+                isMobile && "text-sm",
+              )}
+            >
               {task.ProjectName} · {task.ChecklistName}
             </span>
           </span>
 
           <span className="shrink-0">
-            <WorkflowStageChip stage={task.Stage} className="text-xs" />
+            <WorkflowStageChip
+              stage={task.Stage}
+              className={cn("text-xs", isMobile && "text-sm [&_svg]:size-4")}
+            />
           </span>
 
-          <TaskPriorityIcon variant={task.Priority} className="shrink-0" />
+          <TaskPriorityIcon
+            variant={task.Priority}
+            className={cn("shrink-0", isMobile && "size-5")}
+          />
         </Link>
       </ContextMenuTrigger>
       {menuOpen && <RelationshipTaskMenu relationship={relationship} />}

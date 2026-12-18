@@ -1,4 +1,4 @@
-import { useContext, useState, type RefObject } from "react";
+import { useContext, useEffect, useRef, useState, type RefObject } from "react";
 import {
   Drawer,
   DrawerContent,
@@ -13,17 +13,27 @@ import { useTaskRelationshipsQuery } from "@/features/task/relationships/queries
 import type { NewLinkRequest } from "@/features/task/relationships/task-relationships-panel";
 import type { TaskPanelTab } from "@/features/task/task-page/hooks/useTaskSidePanel";
 import { TaskPanelRail } from "@/features/task/task-page/task-side-panel/task-panel-rail";
+import { TaskPanelTabsContent } from "@/features/task/task-page/task-side-panel/task-panel-tabs";
 import {
-  TaskPanelTabsContent,
-  TaskPanelTabsList,
-} from "@/features/task/task-page/task-side-panel/task-panel-tabs";
+  TASK_MOBILE_NAV_HEIGHT,
+  TaskMobileNav,
+} from "@/features/task/task-page/task-side-panel/task-mobile-nav";
 import type { Task } from "@/types/types";
+import {
+  DrawerSubPageHost,
+  type DrawerSubPageHostHandle,
+} from "@/features/drawer-pages/drawer-sub-page-host";
+import { DRAWER_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
+
+/** Vaul's slide duration (its TRANSITIONS.DURATION, 0.5s). */
+const SHEET_CLOSE_MS = 500;
 
 /**
- * The task page's right-hand panel (Details and Links tabs). It sits beside
- * the body rather than over it, so both stay editable at once. On desktop the
- * tabs are a vertical icon rail that stays visible when the panel collapses;
- * on mobile it is a bottom sheet with horizontal tabs.
+ * The task page's right-hand panel (Details, Activity and Links tabs). It
+ * sits beside the body rather than over it, so both stay editable at once.
+ * On desktop the tabs are a vertical icon rail that stays visible when the
+ * panel collapses; on mobile they are a bottom nav, always on screen, and the
+ * panel is a sheet that opens above it.
  */
 export function TaskSidePanel({
   open,
@@ -57,6 +67,20 @@ export function TaskSidePanel({
   const { state: task } = useContext(TaskContext);
   const { data } = useTaskRelationshipsQuery(task.ID);
   const linkCount = data?.length ?? 0;
+  // On a phone, pickers open as pages over the sheet (DrawerSelect).
+  const subPageHost = useRef<DrawerSubPageHostHandle>(null);
+
+  // The mobile nav stays above its sheet until the sheet has slid away, so
+  // the sheet never covers it on the way down. Timed rather than taken from
+  // vaul's onAnimationEnd, which doesn't fire when `open` changes as a prop
+  // (the nav's own toggle closes it that way).
+  const [navRaised, setNavRaised] = useState(open);
+  if (open && !navRaised) setNavRaised(true);
+  useEffect(() => {
+    if (open || !navRaised) return;
+    const timer = setTimeout(() => setNavRaised(false), SHEET_CLOSE_MS);
+    return () => clearTimeout(timer);
+  }, [open, navRaised]);
 
   // Tracked here, not in the links list, because the list unmounts while the
   // mobile sheet is closed and would replay a stale request when it remounts.
@@ -85,25 +109,53 @@ export function TaskSidePanel({
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent ref={contentRef} className="h-[85dvh] max-h-dvh">
-          <DrawerTitle className="sr-only">Task details</DrawerTitle>
-          <DrawerDescription className="sr-only">
-            Task properties, activity and linked tasks
-          </DrawerDescription>
-          <Tabs
-            value={tab}
-            onValueChange={changeTab}
-            className="flex-1 min-h-0 gap-0"
-            data-vaul-no-drag
+      <>
+        {/* Modal (vaul's `modal={false}` never reaches Radix, which stays
+            modal anyway); the nav sits above its overlay instead. */}
+        <Drawer open={open} onOpenChange={onOpenChange}>
+          <DrawerContent
+            ref={contentRef}
+            className={cn("max-h-dvh", DRAWER_TOUCH_SIZING)}
+            // Rests on the nav, rising from behind it.
+            style={{
+              bottom: TASK_MOBILE_NAV_HEIGHT,
+              height: `calc(85dvh - ${TASK_MOBILE_NAV_HEIGHT})`,
+            }}
+            // A tap on the nav switches tabs (or closes) itself; it isn't a
+            // tap away.
+            onInteractOutside={(e) => {
+              const target = e.target as Element | null;
+              if (target?.closest("[data-task-mobile-nav]")) e.preventDefault();
+            }}
+            // Escape closes an open picker page before the sheet.
+            onEscapeKeyDown={(e) => {
+              if (subPageHost.current?.closeSubPage()) e.preventDefault();
+            }}
           >
-            <div className="px-5 pt-4 pb-3 shrink-0">
-              <TaskPanelTabsList linkCount={linkCount} />
-            </div>
-            {content}
-          </Tabs>
-        </DrawerContent>
-      </Drawer>
+            <DrawerTitle className="sr-only">Task details</DrawerTitle>
+            <DrawerDescription className="sr-only">
+              Task properties, activity and linked tasks
+            </DrawerDescription>
+            <DrawerSubPageHost ref={subPageHost}>
+              <Tabs
+                value={tab}
+                onValueChange={changeTab}
+                className="flex-1 min-h-0 gap-0"
+                data-vaul-no-drag
+              >
+                {content}
+              </Tabs>
+            </DrawerSubPageHost>
+          </DrawerContent>
+        </Drawer>
+        <TaskMobileNav
+          open={open}
+          raised={navRaised}
+          tab={tab}
+          linkCount={linkCount}
+          onToggle={onToggle}
+        />
+      </>
     );
   }
 

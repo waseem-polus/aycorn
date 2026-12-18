@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Slot } from "@radix-ui/react-slot";
 import { Badge } from "@/components/ui/badge";
 import { LinkIcon } from "lucide-react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
@@ -14,6 +15,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { DrawerOptionList } from "@/features/drawer-pages/drawer-option-list";
+import { DrawerSubPage } from "@/features/drawer-pages/drawer-sub-page";
+import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 import { useTaskRelationshipTypesQuery } from "@/features/task/relationships/queries/useTaskRelationshipTypesQuery";
 import { stageBadgeClass, stageStrokeClass } from "@/features/stage/stage-palette";
 import {
@@ -52,6 +56,53 @@ export function SelectRelationshipTypeAndDirection({
     }
     return map;
   }, [relationshipTypes]);
+
+  // Inside a phone drawer the list opens as a page over it.
+  const inDrawer = useDrawerSubPages() !== null;
+
+  if (inDrawer) {
+    const icon = (type: TaskRelationshipType) => (
+      <DynamicIcon
+        name={type.Icon as IconName}
+        className={stageStrokeClass(type.Color)}
+        fallback={() => <LinkIcon className="size-4" />}
+      />
+    );
+    const groups = RELATIONSHIP_BEHAVIORS.filter((b) =>
+      typesByBehavior.has(b),
+    ).map((behavior) => ({
+      label: BEHAVIOR_GROUP_LABEL[behavior],
+      options: typesByBehavior.get(behavior)!.flatMap((type) => [
+        { key: `${type.ID}-from`, label: type.FromName, lead: icon(type) },
+        { key: `${type.ID}-to`, label: type.ToName, lead: icon(type) },
+      ]),
+    }));
+
+    return (
+      <>
+        <Slot onClick={() => onOpenChange(true)}>{trigger}</Slot>
+        <DrawerSubPage
+          open={open}
+          onOpenChange={onOpenChange}
+          title="Link"
+          description="Pick how the task to link relates to this one."
+        >
+          <DrawerOptionList
+            label="Link type"
+            groups={groups}
+            selected={[]}
+            searchPlaceholder="Search link types…"
+            emptyMessage="No relationship types found."
+            onSelect={(key) => {
+              // Picking moves on to the task picker; the caller swaps pages.
+              const [id, direction] = String(key).split("-");
+              onSelect(Number(id), direction as "from" | "to");
+            }}
+          />
+        </DrawerSubPage>
+      </>
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>

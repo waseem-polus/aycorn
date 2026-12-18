@@ -1,6 +1,5 @@
 import type { RefObject } from "react";
-import { HistoryIcon, LinkIcon, SlidersHorizontalIcon } from "lucide-react";
-import { TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabsContent } from "@/components/ui/tabs";
 import { TaskPropertiesList } from "@/features/task/properties/task-properties-list";
 import {
   TaskRelationshipsPanel,
@@ -10,32 +9,6 @@ import { TaskActivity } from "@/features/task/activity/task-activity";
 import { CommentComposer } from "@/features/task/activity/task-activity/comment-composer";
 import { TaskLinkProgressCards } from "@/features/task/task-page/task-side-panel/task-link-progress-cards";
 import type { Task } from "@/types/types";
-
-/**
- * Horizontal tab list for the mobile sheet. The desktop panel uses the
- * vertical icon rail (`TaskPanelRail`) instead. Must render inside `Tabs`.
- */
-export function TaskPanelTabsList({ linkCount }: { linkCount: number }) {
-  return (
-    <TabsList className="w-full">
-      <TabsTrigger value="details">
-        <SlidersHorizontalIcon />
-        Details
-      </TabsTrigger>
-      <TabsTrigger value="activity">
-        <HistoryIcon />
-        Activity
-      </TabsTrigger>
-      <TabsTrigger value="links">
-        <LinkIcon />
-        Links
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {linkCount}
-        </span>
-      </TabsTrigger>
-    </TabsList>
-  );
-}
 
 /** The Details, Activity and Links tab bodies. Must render inside `Tabs`. */
 export function TaskPanelTabsContent({
@@ -78,17 +51,18 @@ export function TaskPanelTabsContent({
         forceMount
         className="data-[state=inactive]:hidden min-h-0 flex flex-col"
       >
-        <TaskActivity key={taskId} taskId={taskId} />
+        {/* The composer leads, above the newest-first timeline it posts into. */}
         {taskId !== 0 && (
-          <div className="shrink-0 px-5 pt-2 pb-5">
+          <div className="shrink-0 px-5 pt-2 pb-1">
             <CommentComposer ref={composerRef} taskId={taskId} />
           </div>
         )}
+        <TaskActivity key={taskId} taskId={taskId} />
       </TabsContent>
       <TabsContent
         value="links"
         forceMount
-        className="data-[state=inactive]:hidden min-h-0 flex flex-col px-5 pb-5"
+        className="data-[state=inactive]:hidden min-h-0 flex flex-col px-5 pt-2 pb-5"
       >
         <TaskRelationshipsPanel
           key={linkRequestKey}
