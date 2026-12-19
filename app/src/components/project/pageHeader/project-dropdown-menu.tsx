@@ -7,9 +7,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useNavigate } from "@tanstack/react-router";
-import { useContext, type ReactElement } from "react";
+import { useContext, useState } from "react";
+import { ProjectActionsSheet } from "@/components/project/pageHeader/project-dropdown-menu/project-actions-sheet";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
+import { useIsMobile } from "@/hooks/useMobile";
 import {
+  Ellipsis,
   PinIcon,
   PinOffIcon,
   SettingsIcon,
@@ -21,17 +24,18 @@ import { useProjectMutation } from "@/queries/useProjectMutation";
 import { toast } from "sonner";
 
 type ProjectDropdownMenuProps = {
-  children?: ReactElement;
   onRenameClick: () => void;
   onDeleteClick: () => void;
 };
 
+/** The project's ⋯ menu. On a phone it opens an action sheet (`ProjectActionsSheet`) instead. */
 export function ProjectDropdownMenu({
-  children,
   onRenameClick,
   onDeleteClick,
 }: ProjectDropdownMenuProps) {
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
+  const [sheetOpen, setSheetOpen] = useState(false);
   const { Project } = useContext(ProjectContext);
 
   // Pinning is membership in pinned_project, not a column on project, so it
@@ -42,6 +46,48 @@ export function ProjectDropdownMenu({
       onError: () => toast.error("Failed to update pin."),
     });
 
+  const openSettings = () =>
+    navigate({
+      to: "/project/settings/$projectId",
+      params: { projectId: Project.ID.toString() },
+      search: (prev) => ({
+        ...prev,
+        tab: (prev as { tab?: string }).tab ?? "workflow",
+      }),
+    });
+  const openWorkflow = () =>
+    navigate({
+      to: "/workflow/$workflowId",
+      params: { workflowId: Project.Workflow.toString() },
+    });
+
+  if (isMobile) {
+    return (
+      <>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-11 text-muted-foreground"
+          aria-label="Project actions"
+          aria-haspopup="dialog"
+          onClick={() => setSheetOpen(true)}
+        >
+          <Ellipsis className="size-5" />
+        </Button>
+        <ProjectActionsSheet
+          open={sheetOpen}
+          onOpenChange={setSheetOpen}
+          pinned={Project.Pinned}
+          onRename={onRenameClick}
+          onTogglePin={togglePin}
+          onOpenSettings={openSettings}
+          onOpenWorkflow={openWorkflow}
+          onDelete={onDeleteClick}
+        />
+      </>
+    );
+  }
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -49,8 +95,9 @@ export function ProjectDropdownMenu({
           variant="ghost"
           className="data-[state=open]:bg-muted text-muted-foreground size-8"
           size="icon-sm"
+          aria-label="Project actions"
         >
-          {children}
+          <Ellipsis />
         </Button>
       </DropdownMenuTrigger>
 
@@ -70,26 +117,11 @@ export function ProjectDropdownMenu({
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem
-          onClick={() =>
-            navigate({
-              to: "/project/settings/$projectId",
-              params: { projectId: Project.ID.toString() },
-              search: (prev) => ({ ...prev, tab: (prev as { tab?: string }).tab ?? "workflow" }),
-            })
-          }
-        >
+        <DropdownMenuItem onClick={openSettings}>
           <SettingsIcon className="text-muted-foreground" />
           Settings
         </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() =>
-            navigate({
-              to: "/workflow/$workflowId",
-              params: { workflowId: Project.Workflow.toString() },
-            })
-          }
-        >
+        <DropdownMenuItem onClick={openWorkflow}>
           <WorkflowIcon className="text-muted-foreground" />
           Workflow
         </DropdownMenuItem>

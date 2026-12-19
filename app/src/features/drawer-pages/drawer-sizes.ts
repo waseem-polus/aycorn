@@ -30,6 +30,17 @@ export const DRAWER_TOUCH_SIZING = [
 ].join(" ");
 
 /**
+ * For a row of page controls outside a drawer (the board toolbar) on a phone:
+ * the same minimums. Matches every `button`, not a slot, because a tooltip or
+ * drawer trigger replaces the button's own slot. Apply it only when
+ * `useIsMobile()`, so desktop keeps its density.
+ */
+export const TOOLBAR_TOUCH_SIZING = [
+  "[&_button]:min-h-11 [&_button]:min-w-11",
+  "**:data-[slot=input-group]:min-h-12 **:data-[slot=input-group-control]:text-base",
+].join(" ");
+
+/**
  * For a dropdown menu's content (and sub-content) on a phone, where a menu
  * hasn't become a drawer yet: 44px rows with 16px text and icons. Apply it
  * only when `useIsMobile()`, so desktop menus keep their density.

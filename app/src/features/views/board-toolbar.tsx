@@ -18,7 +18,9 @@ import { sortHotkey } from "@/features/views/board-toolbar/sort-popover";
 import { useLocalStorage } from "@/features/calendar/hooks";
 import { FilterRowToggle } from "@/features/views/board-toolbar/filter-row-toggle";
 import { ViewMenuProvider } from "@/features/views/view-menu-provider";
+import { TOOLBAR_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
 import { useIsMobile } from "@/hooks/useMobile";
+import { cn } from "@/lib/utils";
 
 type Props = {
   /** The view switcher; renders itself as a dropdown on mobile. */
@@ -41,8 +43,8 @@ type Props = {
  * The layout every board (a project page, `/upcoming`) shares. Desktop: views
  * on the left; search, the filter toggle, view settings and actions on the right; Sort
  * and the saved filters on a second row. Mobile: views and actions, then
- * search and filter, then Sort and the saved filters. Layout only — each page
- * supplies the pieces.
+ * search and filter, then Sort and the saved filters, all at touch sizes.
+ * Layout only — each page supplies the pieces.
  */
 export function BoardToolbar({
   tabs,
@@ -122,6 +124,8 @@ export function BoardToolbar({
       shown={filterRowShown}
       onToggle={toggleFilterRow}
       activeCount={activeFilterCount}
+      // As tall as the search field it sits beside.
+      className={isMobile ? "size-12" : undefined}
     />
   );
 
@@ -130,7 +134,12 @@ export function BoardToolbar({
       value={{ request, clearRequest, requestAction }}
     >
       <ViewMenuProvider>
-        <div className="flex min-w-0 flex-col gap-2">
+        <div
+          className={cn(
+            "flex min-w-0 flex-col gap-2",
+            isMobile && TOOLBAR_TOUCH_SIZING,
+          )}
+        >
           {isMobile ? (
             <>
               <div className="flex items-center justify-between gap-2">

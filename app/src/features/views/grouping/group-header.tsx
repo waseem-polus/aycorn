@@ -62,7 +62,7 @@ export function GroupHeader({ group, collapsed, onToggle, children }: Props) {
       role="button"
       tabIndex={0}
       aria-expanded={!collapsed}
-      className="flex items-center gap-2 px-3 py-2 cursor-pointer select-none sticky top-0 z-10 border-b border-border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className="flex items-center gap-2 px-3 py-2 max-md:min-h-12 cursor-pointer select-none sticky top-0 z-10 border-b border-border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       onClick={onToggle}
     >
       <ChevronRight

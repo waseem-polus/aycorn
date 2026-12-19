@@ -110,6 +110,8 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
           // Phone: date and assignee top right, the stage bottom right. No
           // checkbox.
           "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3",
+          // Roomier on a phone; a narrow desktop pane keeps the tighter card.
+          "max-md:gap-y-3 max-md:py-4",
           "[grid-template-areas:'glyphs_headline_when'_'glyphs_headline_stage']",
           // Narrow and wide: the facts span both rows, in fixed columns the
           // headline fills what's left of. Written out whole so Tailwind can

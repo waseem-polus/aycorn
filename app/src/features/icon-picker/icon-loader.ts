@@ -18,6 +18,10 @@ const toPascalCase = (s: string) =>
     .join("");
 
 let cache: Promise<IconCache> | null = null;
+let loaded: IconCache | null = null;
+
+/** The icons if they've already loaded, so reopening a picker shows them at once. */
+export const loadedIcons = () => loaded;
 
 export function loadIcons(): Promise<IconCache> {
   if (!cache) {
@@ -29,7 +33,8 @@ export function loadIcons(): Promise<IconCache> {
         if (Component) map.set(name, Component);
       }
       const names = [...map.keys()].sort();
-      return { names, map };
+      loaded = { names, map };
+      return loaded;
     });
   }
   return cache;

@@ -4,10 +4,12 @@ import { EditableProjectName } from "@/components/project/editable-project-name"
 import { ProjectIconPicker } from "@/features/projects/project-icon-picker";
 import { ProjectDropdownMenu } from "@/components/project/pageHeader/project-dropdown-menu";
 import { DeleteProjectDialog } from "@/components/project/pageHeader/delete-project-dialog";
-import { Ellipsis } from "lucide-react";
 import { useProjectPageCommands } from "@/features/projects/hooks/useProjectPageCommands";
 import { SwitchWorkflowDialog } from "@/features/settings/project-workflow/switch-workflow-dialog";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
+import { TOOLBAR_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
+import { useIsMobile } from "@/hooks/useMobile";
+import { cn } from "@/lib/utils";
 
 export function ProjectContentHeader() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -15,6 +17,7 @@ export function ProjectContentHeader() {
   const focusAndSelect = useFocusAndSelect(editableRef);
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const { Project } = useContext(ProjectContext);
+  const isMobile = useIsMobile();
 
   const workflowSwitch = useProjectPageCommands({
     onRename: focusAndSelect,
@@ -24,7 +27,12 @@ export function ProjectContentHeader() {
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div
+        className={cn(
+          "flex items-center gap-2",
+          isMobile && TOOLBAR_TOUCH_SIZING,
+        )}
+      >
         <ProjectIconPicker
           open={iconPickerOpen}
           onOpenChange={setIconPickerOpen}
@@ -35,9 +43,7 @@ export function ProjectContentHeader() {
         <ProjectDropdownMenu
           onRenameClick={() => setTimeout(focusAndSelect, 0)}
           onDeleteClick={() => setIsDeleteDialogOpen(true)}
-        >
-          <Ellipsis />
-        </ProjectDropdownMenu>
+        />
       </div>
 
       <DeleteProjectDialog

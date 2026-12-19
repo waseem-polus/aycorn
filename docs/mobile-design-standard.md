@@ -71,6 +71,7 @@ If something is already at these sizes and still feels small, the next step is 4
 | `DrawerPageStack` | Animating between pages | — |
 | `ExpandableDrawer` | The drawer itself, with snap points, touch sizing and the toast guard | `Popover` / `DropdownMenu` |
 | `DrawerSubPageHost` | Lets another drawer (the task drawer) host `DrawerSubPage`s | — |
+| `TOOLBAR_TOUCH_SIZING` | A row of page controls outside a drawer: the board toolbar, the project header (apply only when `useIsMobile()`) | — |
 | `MENU_TOUCH_SIZING` | A `DropdownMenuContent` that stays a menu on mobile (apply only when `useIsMobile()`) | — |
 
 ## Behaviour
