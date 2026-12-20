@@ -23,7 +23,7 @@ export function ProjectDragHandle({ onTouchStart }: Props) {
       style={{ touchAction: "none" }}
       className={cn(
         "cursor-grab items-center justify-center text-muted-foreground p-1 rounded hover:bg-accent",
-        isMobile ? "-ml-3 flex size-11" : "hidden pointer-coarse:flex",
+        isMobile ? "-mr-3 flex size-11" : "hidden pointer-coarse:flex",
       )}
     >
       <GripVertical className={isMobile ? "size-5" : "size-4"} />

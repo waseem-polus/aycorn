@@ -85,7 +85,10 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
       >
         <SidebarMenuButton
           asChild
-          className="cursor-grab active:cursor-grabbing"
+          className={cn(
+            "cursor-grab active:cursor-grabbing",
+            isMobile && "pr-12!",
+          )}
         >
           <div
             data-drag-handle=""
@@ -93,10 +96,17 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
             {...attributes}
             {...listeners}
           >
-            <GripVertical className="size-4 shrink-0 text-muted-foreground" />
+            <ProjectIcon project={project} />
             <span className="truncate">{displayName}</span>
           </div>
         </SidebarMenuButton>
+        {/* Takes the ⋯ button's place. Only a hint: presses pass through to the
+            row, which is the drag target. */}
+        <SidebarMenuAction asChild className="pointer-events-none">
+          <span aria-hidden>
+            <GripVertical className="text-muted-foreground" />
+          </span>
+        </SidebarMenuAction>
       </SidebarMenuItem>
     );
   }

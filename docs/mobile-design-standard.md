@@ -92,7 +92,7 @@ If something is already at these sizes and still feels small, the next step is 4
 - **Screen corners.** Anything pinned to the bottom edge keeps clear of rounded corners and the home indicator: `pb-[max(1.5rem,env(safe-area-inset-bottom))]` for a list. Don't rely on `env()` alone; it's 0 on many phones.
 - **No toggle groups.** Segmented choices are too wide for a phone: use a `DrawerSelect` ("Match [All ▾] of the following"), with a description on each option.
 - **Reorderable lists** use a grip at the row's left (`data-drag-handle`, `touch-action: none`) — only the grip drags, so the list still scrolls.
-- **Reordering as a mode.** On a page whose main job isn't ordering (the projects page), grips stay hidden until **Reorder** is picked from a ⋯ sheet. A bar with Done (and Escape) then replaces the toolbar, and rows shrink to a grip and a name, so a drag covers less distance and a tap doesn't navigate.
+- **Reordering as a mode.** On a page whose main job isn't ordering (the projects page), grips stay hidden until **Reorder** is picked from a ⋯ sheet. A bar with Done (and Escape) then replaces the toolbar, and rows shrink to a name with a grip at the **right** edge (within thumb reach), so a drag covers less distance and a tap doesn't navigate.
 - **Rows with a secondary action** (a view's settings, a filter's edit) put a 44px ghost icon button at the row's right edge. The row's own tap still does the main thing.
 - **Wording.** Say what the phone layout shows: "Move up/Move down", not left/right.
 - **Search fields aren't auto-focused**, so the keyboard doesn't cover the list on open. Enter picks the first match, and arrow keys move through rows.

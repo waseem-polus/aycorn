@@ -173,9 +173,6 @@ export function ProjectCard({
       >
         <CardHeader className="relative gap-0.5 px-4 pointer-events-none">
           <CardTitle className="font-medium min-w-0 flex items-center gap-2">
-            {reordering && (
-              <span className="pointer-events-auto">{dragHandle}</span>
-            )}
             <ProjectIcon project={project} />
 
             {isEditing ? (
@@ -209,6 +206,12 @@ export function ProjectCard({
                   <TooltipContent>{displayName}</TooltipContent>
                 </Tooltip>
               </div>
+            )}
+
+            {reordering && (
+              <span className="pointer-events-auto ml-auto shrink-0">
+                {dragHandle}
+              </span>
             )}
           </CardTitle>
 

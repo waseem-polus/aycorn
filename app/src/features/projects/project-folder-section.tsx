@@ -95,8 +95,6 @@ export function ProjectFolderSection({
     transition,
   };
 
-  // A phone shows grips only while reordering.
-  const showGrip = !isMobile || reordering;
   const canRename = !folder.IsDefault && !reordering;
 
   const handleSaveName = (newName: string) => {
@@ -113,6 +111,23 @@ export function ProjectFolderSection({
     if (collapsed) expandFolders([folder.ID]);
   };
 
+  const grip = (
+    <button
+      className={cn(
+        "cursor-grab touch-none select-none text-muted-foreground hover:text-foreground p-1 rounded hover:bg-accent",
+        // Lined up with the cards' grips, which sit inside their padding.
+        isMobile &&
+          "mr-[9px] flex size-11 shrink-0 items-center justify-center",
+      )}
+      data-drag-handle=""
+      {...attributes}
+      {...listeners}
+      aria-label="Drag to reorder category"
+    >
+      <GripVertical className={isMobile ? "size-5" : "size-4"} />
+    </button>
+  );
+
   return (
     <>
       <div
@@ -127,20 +142,7 @@ export function ProjectFolderSection({
       >
         {/* Header */}
         <div className="flex items-center gap-1">
-          {showGrip && (
-            <button
-              className={cn(
-                "cursor-grab touch-none select-none text-muted-foreground hover:text-foreground p-1 rounded hover:bg-accent",
-                isMobile && "flex size-11 items-center justify-center",
-              )}
-              data-drag-handle=""
-              {...attributes}
-              {...listeners}
-              aria-label="Drag to reorder category"
-            >
-              <GripVertical className={isMobile ? "size-5" : "size-4"} />
-            </button>
-          )}
+          {!isMobile && grip}
 
           <button
             onClick={onToggleCollapsed}
@@ -195,6 +197,8 @@ export function ProjectFolderSection({
             </button>
           )}
 
+          {/* A phone shows grips only while reordering, at the thumb's edge. */}
+          {reordering && grip}
           {!reordering && (
             <div className="flex items-center gap-0.5 shrink-0">
               <CreateProjectMenu
