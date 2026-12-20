@@ -16,6 +16,7 @@ import {
 } from "@/features/views/board-toolbar/board-toolbar-requests";
 import { sortHotkey } from "@/features/views/board-toolbar/sort-popover";
 import { useLocalStorage } from "@/features/calendar/hooks";
+import { CollapsibleFilterRow } from "@/features/views/board-toolbar/collapsible-filter-row";
 import { FilterRowToggle } from "@/features/views/board-toolbar/filter-row-toggle";
 import { ViewMenuProvider } from "@/features/views/view-menu-provider";
 import { TOOLBAR_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
@@ -165,17 +166,15 @@ export function BoardToolbar({
             </div>
           )}
 
-          {filterRowShown && (
-            <div className="flex min-w-0 items-center gap-2">
-              {sort}
-              {adhocFilter}
-              <Separator
-                orientation="vertical"
-                className="data-[orientation=vertical]:h-5"
-              />
-              <div className="min-w-0 flex-1">{savedFilters}</div>
-            </div>
-          )}
+          <CollapsibleFilterRow shown={filterRowShown}>
+            {sort}
+            {adhocFilter}
+            <Separator
+              orientation="vertical"
+              className="data-[orientation=vertical]:h-5"
+            />
+            <div className="min-w-0 flex-1">{savedFilters}</div>
+          </CollapsibleFilterRow>
         </div>
       </ViewMenuProvider>
     </BoardToolbarRequestContext.Provider>
