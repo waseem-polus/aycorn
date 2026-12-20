@@ -4,8 +4,7 @@ import { toast } from "sonner";
 import {
   ArchiveIcon,
   ArchiveRestoreIcon,
-  FolderIcon,
-  FolderInputIcon,
+  PackageIcon,
   PaletteIcon,
   PinIcon,
   PinOffIcon,
@@ -94,17 +93,18 @@ export const useProjectPageCommands = ({
     },
     {
       id: "project.folder.move",
-      title: "Move project to folder",
+      title: "Move project to category",
       group: "Project",
-      icon: FolderInputIcon,
-      placeholder: "Choose a folder…",
+      icon: PackageIcon,
+      keywords: ["folder"],
+      placeholder: "Choose a category…",
       items: folders
         .filter((folder) => folder.ID !== Project.Folder)
         .map((folder) => ({
           id: `project.folder.move.${folder.ID}`,
           title: folderName(folder),
-          group: "Folders",
-          icon: FolderIcon,
+          group: "Categories",
+          icon: PackageIcon,
           run: () =>
             bulkSetFolder.mutate(
               { ids: [Project.ID], folder: folder.ID },
@@ -189,7 +189,8 @@ export const useProjectPageCommands = ({
   return {
     switchTarget: switchWorkflow.target,
     closeSwitchDialog: switchWorkflow.closeDialog,
-    currentWorkflowName: workflowSettings?.Workflow?.Name ?? Project.WorkflowName,
+    currentWorkflowName:
+      workflowSettings?.Workflow?.Name ?? Project.WorkflowName,
     currentStages,
   };
 };

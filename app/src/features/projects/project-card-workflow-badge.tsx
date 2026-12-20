@@ -26,10 +26,11 @@ export function ProjectCardWorkflowBadge({ project }: { project: Project }) {
         <Badge
           variant="outline"
           tabIndex={0}
-          className="stroke-muted-foreground text-muted-foreground"
+          // Gives way before the rest of the footer; the hover card has the full name.
+          className="min-w-0 shrink stroke-muted-foreground text-muted-foreground"
         >
-          <WorkflowIcon className="size-3" />
-          {project.WorkflowName}
+          <WorkflowIcon className="size-3 shrink-0" />
+          <span className="truncate">{project.WorkflowName}</span>
         </Badge>
       </HoverCardTrigger>
       <HoverCardContent

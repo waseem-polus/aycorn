@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import {
   Archive,
   ArchiveRestore,
-  FolderInput,
+  PackageIcon,
   Palette,
   Pin,
   PinOff,
@@ -208,7 +208,7 @@ export function ProjectsBulkActionsToolbar({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" disabled={busy}>
-                <FolderInput />
+                <PackageIcon />
                 Move
               </Button>
             </DropdownMenuTrigger>

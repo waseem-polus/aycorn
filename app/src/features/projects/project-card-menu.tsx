@@ -3,9 +3,8 @@ import {
   ArchiveIcon,
   ArchiveRestoreIcon,
   CopyIcon,
-  FolderInput,
   MoreHorizontal,
-  PaletteIcon,
+  PackageIcon,
   PinIcon,
   PinOffIcon,
   SettingsIcon,
@@ -24,28 +23,11 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ColorPicker } from "@/features/color-picker/color-picker";
-import { IconPickerDrawer } from "@/features/icon-picker/icon-picker-drawer";
 import { IconColorPickerMenuItem } from "@/features/icon-picker/icon-color-picker-menu-item";
 import { folderName } from "@/features/projects/folder-name";
-import { useIsMobile } from "@/hooks/useMobile";
-import type { Project, ProjectFolder } from "@/types/types";
+import type { ProjectCardActions } from "@/features/projects/project-card/project-card-actions";
 
-type Props = {
-  project: Project;
-  folders: ProjectFolder[];
-  onRename: () => void;
-  onIconSelect: (iconName: string) => void;
-  onColorSelect: (color: string) => void;
-  onTogglePin: () => void;
-  onToggleArchive: () => void;
-  onDuplicate: () => void;
-  onMoveToFolder: (folderId: number) => void;
-  onSettings: () => void;
-  onWorkflow: () => void;
-  onDelete: () => void;
-};
-
+/** The project card's ⋯ menu. On a phone `ProjectCardActionsSheet` replaces it. */
 export function ProjectCardMenu({
   project,
   folders,
@@ -59,12 +41,10 @@ export function ProjectCardMenu({
   onSettings,
   onWorkflow,
   onDelete,
-}: Props) {
+}: ProjectCardActions) {
   // An archived project is out of play: it can only be restored or removed.
   const archived = project.Archived;
   const [open, setOpen] = useState(false);
-  const isMobile = useIsMobile();
-  const [iconDrawerOpen, setIconDrawerOpen] = useState(false);
 
   return (
     <>
@@ -102,20 +82,13 @@ export function ProjectCardMenu({
                 <TextCursorInputIcon className="text-muted-foreground" />
                 Rename
               </DropdownMenuItem>
-              {isMobile ? (
-                <DropdownMenuItem onSelect={() => setIconDrawerOpen(true)}>
-                  <PaletteIcon className="text-muted-foreground" />
-                  Change icon
-                </DropdownMenuItem>
-              ) : (
-                <IconColorPickerMenuItem
-                  iconValue={project.Icon}
-                  colorValue={project.Color}
-                  onIconSelect={onIconSelect}
-                  onColorSelect={onColorSelect}
-                  onDone={() => setOpen(false)}
-                />
-              )}
+              <IconColorPickerMenuItem
+                iconValue={project.Icon}
+                colorValue={project.Color}
+                onIconSelect={onIconSelect}
+                onColorSelect={onColorSelect}
+                onDone={() => setOpen(false)}
+              />
 
               <DropdownMenuSeparator />
 
@@ -130,8 +103,8 @@ export function ProjectCardMenu({
 
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <FolderInput className="text-muted-foreground" />
-                  Move to folder
+                  <PackageIcon className="text-muted-foreground" />
+                  Move to category
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   {folders.map((folder) => (
@@ -179,19 +152,6 @@ export function ProjectCardMenu({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-
-      {/* Outside the menu, which closes (and unmounts its content) as this opens. */}
-      {isMobile && (
-        <IconPickerDrawer
-          open={iconDrawerOpen}
-          onOpenChange={setIconDrawerOpen}
-          value={project.Icon}
-          onSelect={onIconSelect}
-          headerSlot={
-            <ColorPicker value={project.Color} onSelect={onColorSelect} />
-          }
-        />
-      )}
     </>
   );
 }

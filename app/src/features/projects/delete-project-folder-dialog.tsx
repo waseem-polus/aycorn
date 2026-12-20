@@ -41,8 +41,7 @@ export function DeleteProjectFolderDialog({
   const candidates = allFolders.filter((f) => f.ID !== folder.ID);
   const displayName = folderName(folder);
   const countLoaded = allProjects !== undefined;
-  const hasProjects =
-    allProjects?.some((p) => p.Folder === folder.ID) ?? false;
+  const hasProjects = allProjects?.some((p) => p.Folder === folder.ID) ?? false;
 
   const handleOpenChange = (next: boolean) => {
     if (!next) setTransferId(null);
@@ -56,10 +55,10 @@ export function DeleteProjectFolderDialog({
           <AlertDialogTitle>Delete "{displayName}"?</AlertDialogTitle>
           <AlertDialogDescription>
             {!countLoaded
-              ? "Checking for projects in this folder..."
+              ? "Checking for projects in this category..."
               : hasProjects
-                ? "This folder has projects (including any archived ones). Choose a folder to move them to before deleting."
-                : "This folder is empty and will be permanently deleted."}
+                ? "This category has projects (including any archived ones). Choose a category to move them to before deleting."
+                : "This category is empty and will be permanently deleted."}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -111,7 +110,7 @@ export function DeleteProjectFolderDialog({
                 {
                   onSuccess: () => toast(`Deleted "${displayName}".`),
                   onError: (err) =>
-                    toast.error(err.message || "Failed to delete folder."),
+                    toast.error(err.message || "Failed to delete category."),
                 },
               )
             }

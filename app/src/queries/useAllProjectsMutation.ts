@@ -5,8 +5,8 @@ export function useAllProjectsMutation() {
   const queryClient = useQueryClient();
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ["allProjects"] });
     queryClient.invalidateQueries({ queryKey: ["pinnedProjects"] });
+    return queryClient.invalidateQueries({ queryKey: ["allProjects"] });
   };
 
   const createProject = useMutation({
@@ -22,7 +22,9 @@ export function useAllProjectsMutation() {
       }
       return (await res.json()) as number;
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+    },
   });
 
   const bulkSetPinned = useMutation({
@@ -38,7 +40,9 @@ export function useAllProjectsMutation() {
       }
       return (await res.json()) as BulkResult;
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+    },
   });
 
   const bulkSetArchived = useMutation({
@@ -60,7 +64,9 @@ export function useAllProjectsMutation() {
       }
       return (await res.json()) as BulkResult;
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+    },
   });
 
   const bulkSetFolder = useMutation({
@@ -77,9 +83,11 @@ export function useAllProjectsMutation() {
       return (await res.json()) as BulkResult;
     },
     onSuccess: () => {
-      invalidate();
       // An open project page reads its folder from its own details query.
       queryClient.invalidateQueries({ queryKey: ["projectDetails"] });
+      // Settles only once the lists are refetched: a drag shows the project in
+      // its new folder until then, and letting go sooner flashes it back.
+      return invalidate();
     },
   });
 
@@ -104,7 +112,9 @@ export function useAllProjectsMutation() {
       }
       return (await res.json()) as BulkResult;
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+    },
   });
 
   const duplicateProjectConfig = useMutation({
@@ -118,7 +128,9 @@ export function useAllProjectsMutation() {
       }
       return (await res.json()) as { id: number };
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+    },
   });
 
   const reorderPinnedProjects = useMutation({
@@ -134,7 +146,9 @@ export function useAllProjectsMutation() {
       }
       return (await res.json()) as BulkResult;
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+    },
   });
 
   const bulkDelete = useMutation({
@@ -150,7 +164,9 @@ export function useAllProjectsMutation() {
       }
       return (await res.json()) as BulkResult;
     },
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate();
+    },
   });
 
   return {

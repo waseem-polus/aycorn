@@ -1,9 +1,10 @@
 import {
   ArchiveIcon,
+  ArrowUpDownIcon,
   ChevronsDownUpIcon,
   ChevronsUpDownIcon,
-  FolderOpenIcon,
-  FolderPlusIcon,
+  CircleDotIcon,
+  PackagePlusIcon,
   PlusIcon,
   WorkflowIcon,
 } from "lucide-react";
@@ -21,6 +22,7 @@ export const useProjectsPageCommands = ({
   archivedView,
   onShowArchived,
   onCreateFolder,
+  onReorder,
   visibleFolderIds,
   emptyFolderIds,
   nonEmptyFolderIds,
@@ -30,6 +32,8 @@ export const useProjectsPageCommands = ({
   archivedView: boolean;
   onShowArchived: (archived: boolean) => void;
   onCreateFolder: () => void;
+  /** Starts reorder mode; leave out where the grips always show (desktop). */
+  onReorder?: () => void;
   visibleFolderIds: number[];
   emptyFolderIds: number[];
   nonEmptyFolderIds: number[];
@@ -37,7 +41,9 @@ export const useProjectsPageCommands = ({
   expandFolders: (ids: number[]) => void;
 }) => {
   const { data: workflows = [] } = useAllWorkflowsQuery();
-  const { create: createProject } = useCreateProject({ navigateOnCreate: true });
+  const { create: createProject } = useCreateProject({
+    navigateOnCreate: true,
+  });
   const { create: createWorkflow } = useCreateWorkflow();
 
   const createProjectCommand: PaletteCommand = {
@@ -68,15 +74,15 @@ export const useProjectsPageCommands = ({
   const folderToggles: PaletteCommand[] = [
     {
       id: "projects.folders.collapseAll",
-      title: "Collapse all folders",
-      group: "Folders",
+      title: "Collapse all categories",
+      group: "Categories",
       icon: ChevronsDownUpIcon,
       run: () => collapseFolders(visibleFolderIds),
     },
     {
       id: "projects.folders.expandAll",
-      title: "Expand all folders",
-      group: "Folders",
+      title: "Expand all categories",
+      group: "Categories",
       icon: ChevronsUpDownIcon,
       run: () => expandFolders(visibleFolderIds),
     },
@@ -86,15 +92,15 @@ export const useProjectsPageCommands = ({
       : [
           {
             id: "projects.folders.collapseEmpty",
-            title: "Collapse empty folders",
-            group: "Folders",
+            title: "Collapse empty categories",
+            group: "Categories",
             icon: ChevronsDownUpIcon,
             run: () => collapseFolders(emptyFolderIds),
           },
           {
             id: "projects.folders.expandNonEmpty",
-            title: "Expand non-empty folders",
-            group: "Folders",
+            title: "Expand non-empty categories",
+            group: "Categories",
             icon: ChevronsUpDownIcon,
             run: () => expandFolders(nonEmptyFolderIds),
           },
@@ -105,19 +111,31 @@ export const useProjectsPageCommands = ({
     createProjectCommand,
     {
       id: "projects.folder.create",
-      title: "Create folder",
-      group: "Folders",
-      icon: FolderPlusIcon,
-      keywords: ["new", "add"],
+      title: "Create category",
+      group: "Categories",
+      icon: PackagePlusIcon,
+      keywords: ["new", "add", "folder"],
       run: onCreateFolder,
     },
+    ...(onReorder
+      ? [
+          {
+            id: "projects.reorder",
+            title: "Reorder categories and projects",
+            group: "Categories",
+            icon: ArrowUpDownIcon,
+            keywords: ["sort", "move", "drag"],
+            run: onReorder,
+          },
+        ]
+      : []),
     ...folderToggles,
     {
       // One id for both directions so it stays a single recents entry.
       id: "projects.archived.toggle",
       title: archivedView ? "Show open projects" : "Show archived projects",
       group: "Projects",
-      icon: archivedView ? FolderOpenIcon : ArchiveIcon,
+      icon: archivedView ? CircleDotIcon : ArchiveIcon,
       keywords: ["archive", "archived", "open", "toggle"],
       run: () => onShowArchived(!archivedView),
     },

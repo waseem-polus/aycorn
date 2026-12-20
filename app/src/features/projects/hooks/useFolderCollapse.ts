@@ -20,9 +20,7 @@ export function useFolderCollapse() {
     );
 
   const collapseIds = (ids: number[]) =>
-    setCollapsedIds((prev: number[]) =>
-      Array.from(new Set([...prev, ...ids])),
-    );
+    setCollapsedIds((prev: number[]) => Array.from(new Set([...prev, ...ids])));
 
   const expandIds = (ids: number[]) =>
     setCollapsedIds((prev: number[]) => prev.filter((id) => !ids.includes(id)));

@@ -31,7 +31,9 @@ export function ProjectCardTasksBadge({ project }: { project: Project }) {
           className="stroke-muted-foreground text-muted-foreground"
         >
           <CopyCheckIcon className="size-3" />
-          {project.DoneTaskCount} / {project.TaskCount} Tasks
+          {project.DoneTaskCount} / {project.TaskCount}
+          {/* The icon says it on a narrow card, leaving room for the workflow's name. */}
+          <span className="@max-sm/card-footer:sr-only">Tasks</span>
         </Badge>
       </HoverCardTrigger>
       <HoverCardContent
