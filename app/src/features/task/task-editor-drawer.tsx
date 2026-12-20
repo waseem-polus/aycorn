@@ -25,17 +25,23 @@ import { useTaskBodyQuery } from "@/queries/useTaskQuery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, LandPlotIcon, User } from "lucide-react";
+import { ChevronDown, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { extractPlainText } from "@/features/task/task-utils";
 import { TaskRelationshipsCard } from "@/features/task/relationships/task-relationships-card";
-import { TaskRelationshipBadges } from "@/features/task/relationships/task-relationship-badges";
 import { Separator } from "@/components/ui/separator";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import RelativePlannedDateBadge from "./properties/relative-planned-date-badge";
+import TaskPriorityIcon from "./properties/icons/TaskPriorityIcon";
 import { useNavigate } from "@tanstack/react-router";
 import { CommandScopeContext } from "@/features/command-palette/command-scope-context";
 import { useTaskEditorCommands } from "@/features/task/hooks/useTaskEditorCommands";
 import { EnclosingTaskDrawerContext } from "@/features/task/task-drawer/enclosing-task-drawer-context";
+import { TaskLocation } from "@/features/task/task-drawer/task-location";
 import {
   DrawerSubPageHost,
   type DrawerSubPageHostHandle,
@@ -179,7 +185,11 @@ export default function TaskEditorDrawer({
       >
         <Collapsible open={propertiesOpen} onOpenChange={setPropertiesOpen}>
           <div className="flex items-start gap-1 mx-3 sm:mx-6 mt-3 sm:mt-6">
-            <EditableTaskName ref={nameRef} onChange={handleTaskChanges} />
+            <EditableTaskName
+              ref={nameRef}
+              onChange={handleTaskChanges}
+              leadingIcon="type"
+            />
             <CollapsibleTrigger asChild>
               <Button
                 variant="ghost"
@@ -215,10 +225,18 @@ export default function TaskEditorDrawer({
           >
             <div className="overflow-hidden min-h-0">
               <div className="flex flex-wrap items-center gap-1.5 mx-3 sm:mx-6 pb-2">
-                <Badge variant="secondary">
-                  <LandPlotIcon className="size-2" />
-                  {task.ChecklistName}
-                </Badge>
+                {/* A phone shows the priority in the header instead. */}
+                <Tooltip>
+                  <TooltipTrigger
+                    aria-label={`${task.Priority} Priority`}
+                    className="hidden sm:flex"
+                  >
+                    <TaskPriorityIcon variant={task.Priority} />
+                  </TooltipTrigger>
+                  <TooltipContent>{task.Priority} Priority</TooltipContent>
+                </Tooltip>
+
+                <TaskLocation />
 
                 <Badge
                   variant={task.Assignee !== "" ? "secondary" : "outline"}
@@ -240,8 +258,6 @@ export default function TaskEditorDrawer({
                     stage.Type !== "done"
                   }
                 />
-
-                <TaskRelationshipBadges taskId={task.ID} withSeparator />
               </div>
             </div>
           </div>

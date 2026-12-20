@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from "react";
-import { HistoryIcon, LinkIcon, SlidersHorizontalIcon } from "lucide-react";
+import { MessageSquareIcon, LinkIcon, SlidersHorizontalIcon } from "lucide-react";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { cn } from "@/lib/utils";
 import type { TaskPanelTab } from "@/features/task/task-page/hooks/useTaskSidePanel";
@@ -96,7 +96,7 @@ export function TaskMobileNav({
           "Activity",
           `Activity: ${commentCount} comments`,
           <RailCountBadge count={commentCount}>
-            <HistoryIcon className="size-5" />
+            <MessageSquareIcon className="size-5" />
           </RailCountBadge>,
         )}
         {button(

@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
-import { HistoryIcon, LinkIcon, SlidersHorizontalIcon } from "lucide-react";
+import { MessageSquareIcon, LinkIcon, SlidersHorizontalIcon } from "lucide-react";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -76,7 +76,7 @@ export function TaskPanelRail({
             onToggle={onToggle}
           >
             <RailCountBadge count={commentCount}>
-              <HistoryIcon />
+              <MessageSquareIcon />
             </RailCountBadge>
           </RailTab>
         </RailGroup>

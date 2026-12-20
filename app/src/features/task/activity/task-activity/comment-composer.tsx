@@ -17,27 +17,36 @@ import { commentHotkey } from "@/features/task/activity/hooks/useTaskCommentShor
 
 const submitHotkey = "Mod+Enter" as const;
 
-/** The comment box pinned to the top of the task panel's Activity tab. */
+/** The comment box pinned above a task's timeline. */
 export function CommentComposer({
   taskId,
   ref,
+  initialDraft = "",
+  onDraftChange,
 }: {
   taskId: number;
-  ref: Ref<HTMLTextAreaElement>;
+  ref?: Ref<HTMLTextAreaElement>;
+  initialDraft?: string;
+  onDraftChange?: (draft: string) => void;
 }) {
   const format = useFormatForDisplay();
   // The tooltip trigger takes the button's slot, so the drawer's touch sizing
   // misses it: size it here.
   const isMobile = useIsMobile();
   const { create } = useTaskCommentMutations(taskId);
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(initialDraft);
   const [element, setElement] = useState<HTMLTextAreaElement | null>(null);
+
+  const changeDraft = (value: string) => {
+    setDraft(value);
+    onDraftChange?.(value);
+  };
 
   const canSubmit = draft.trim() !== "" && !create.isPending;
 
   const submit = () => {
     if (!canSubmit) return;
-    create.mutate(draft, { onSuccess: () => setDraft("") });
+    create.mutate(draft, { onSuccess: () => changeDraft("") });
   };
 
   useHotkey(submitHotkey, submit, {
@@ -60,7 +69,7 @@ export function CommentComposer({
       <Textarea
         ref={setRefs}
         value={draft}
-        onChange={(e) => setDraft(e.target.value)}
+        onChange={(e) => changeDraft(e.target.value)}
         onKeyDown={(e) => e.stopPropagation()}
         placeholder="Add a comment…"
         aria-label={`Add a comment (${format(commentHotkey)})`}

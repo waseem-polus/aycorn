@@ -5,8 +5,7 @@ import {
   TaskRelationshipsPanel,
   type NewLinkRequest,
 } from "@/features/task/relationships/task-relationships-panel";
-import { TaskActivity } from "@/features/task/activity/task-activity";
-import { CommentComposer } from "@/features/task/activity/task-activity/comment-composer";
+import { TaskActivityPanel } from "@/features/task/activity/task-activity-panel";
 import { TaskLinkProgressCards } from "@/features/task/task-page/task-side-panel/task-link-progress-cards";
 import type { Task } from "@/types/types";
 
@@ -55,13 +54,7 @@ export function TaskPanelTabsContent({
         forceMount
         className="data-[state=inactive]:hidden min-h-0 flex flex-col"
       >
-        {/* The composer leads, above the newest-first timeline it posts into. */}
-        {taskId !== 0 && (
-          <div className="shrink-0 px-5 pt-2 pb-1">
-            <CommentComposer ref={composerRef} taskId={taskId} />
-          </div>
-        )}
-        <TaskActivity key={taskId} taskId={taskId} />
+        <TaskActivityPanel taskId={taskId} composerRef={composerRef} />
       </TabsContent>
       <TabsContent
         value="links"

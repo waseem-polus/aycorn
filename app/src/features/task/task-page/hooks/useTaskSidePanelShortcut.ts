@@ -1,6 +1,6 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import {
-  HistoryIcon,
+  MessageSquareIcon,
   LinkIcon,
   PanelRightCloseIcon,
   PanelRightOpenIcon,
@@ -16,7 +16,7 @@ import {
 
 const tabIcons = {
   details: SlidersHorizontalIcon,
-  activity: HistoryIcon,
+  activity: MessageSquareIcon,
   links: LinkIcon,
 };
 

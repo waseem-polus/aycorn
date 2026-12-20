@@ -5,7 +5,6 @@ import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import RelativePlannedDateBadge from "@/features/task/properties/relative-planned-date-badge";
 import TaskTypeBadge from "@/features/task/properties/task-type-badge";
-import { TaskRelationshipBadges } from "@/features/task/relationships/task-relationship-badges";
 import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
 
 /**
@@ -46,7 +45,6 @@ export function TaskPropertyChips({
           stage?.Type !== "done"
         }
       />
-      <TaskRelationshipBadges taskId={task.ID} withSeparator />
     </>
   );
 

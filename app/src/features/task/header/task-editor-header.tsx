@@ -7,6 +7,8 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { TaskActionsMenu } from "@/features/task/header/task-actions-menu";
+import { TaskActivityDrawer } from "@/features/task/activity/task-activity-drawer";
+import { TaskHealthSignals } from "@/features/task/header/task-health-signals";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
@@ -93,10 +95,12 @@ export function TaskEditorHeader({
             <Maximize2 className={isMobile ? "size-4.5" : "size-3.5"} />
           </Button>
 
+          <TaskActivityDrawer className="text-muted-foreground hidden sm:flex" />
+
           <RelativeTimeWithTooltip
             date={task.TimeModified}
             label="Modified"
-            className="hidden sm:flex text-xs ml-1"
+            className="hidden sm:flex text-xs ml-2.5"
           />
         </div>
 
@@ -111,7 +115,12 @@ export function TaskEditorHeader({
             <TaskPriorityIcon variant={task.Priority} />
             {task.Priority}
           </Badge>
-          <TaskTypeBadge type={task.Type} />
+          {/* Wider screens show the type next to the task name. */}
+          <TaskTypeBadge type={task.Type} className="sm:hidden" />
+          {/* A phone's header has no room left beside its badges. */}
+          <div className="hidden sm:contents">
+            <TaskHealthSignals />
+          </div>
           {taskStage && (
             <WorkflowStageChip stage={taskStage} />
           )}
