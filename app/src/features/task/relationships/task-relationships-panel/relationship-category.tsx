@@ -81,31 +81,37 @@ export function RelationshipCategorySection({
             />
             {category.label}
           </Badge>
-          <span className="text-sm text-muted-foreground tabular-nums">
-            {doneCount} of {category.relationships.length} done
-          </span>
         </span>
-        <RelationshipDoneProgress
-          relationships={category.relationships}
-          className="flex-1 min-w-8 mx-1"
-        />
-        <SelectRelationshipTask
-          open={open}
-          onOpenChange={setOpen}
-          excludeTaskIds={excludeTaskIds}
-          onSelect={handleAdd}
-          onCreate={handleCreate}
-          trigger={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="text-muted-foreground hover:cursor-pointer"
-              onClick={() => setOpen(true)}
-            >
-              <PlusIcon />
-            </Button>
-          }
-        />
+        <span className="flex items-center gap-2 shrink-0">
+          {/* Matches the task drawer header's subtask progress. */}
+          <span
+            aria-label={`${doneCount} of ${category.relationships.length} done`}
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums"
+          >
+            <RelationshipDoneProgress
+              relationships={category.relationships}
+              className="w-14"
+            />
+            {doneCount}/{category.relationships.length}
+          </span>
+          <SelectRelationshipTask
+            open={open}
+            onOpenChange={setOpen}
+            excludeTaskIds={excludeTaskIds}
+            onSelect={handleAdd}
+            onCreate={handleCreate}
+            trigger={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground hover:cursor-pointer"
+                onClick={() => setOpen(true)}
+              >
+                <PlusIcon />
+              </Button>
+            }
+          />
+        </span>
       </div>
       <div className="rounded-lg border border-border overflow-hidden">
         {category.relationships.map((rel) => (

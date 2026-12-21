@@ -17,12 +17,13 @@ export function RelationshipDoneProgress({
 
   return (
     <SegmentedProgress
+      aria-hidden
       className={cn("h-1.5", className)}
       segments={[
         { count: done, className: "bg-primary", label: "Done" },
         {
           count: relationships.length - done,
-          className: "bg-primary-foreground dark:bg-accent",
+          className: "bg-muted-foreground/25 dark:bg-accent",
           label: "Not done",
         },
       ]}
