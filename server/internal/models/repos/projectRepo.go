@@ -51,50 +51,16 @@ func (repo *ProjectRepo) All(archived *bool) ([]models.Project, error) {
 	}
 	query += " ORDER BY p.timeModified DESC;"
 
-	rows, err := repo.DB.Query(query, args...)
-	if err != nil {
-		return nil, err
-	}
-
-	projects := []models.Project{}
-
-	for rows.Next() {
-		p := models.Project{}
-
-		err := scanProject(rows, &p)
-		if err != nil {
-			return nil, err
-		}
-
-		projects = append(projects, p)
-	}
-
-	err = rows.Err()
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
-	return projects, nil
+	return repo.queryProjects(query, args...)
 }
 
+// FindOne returns sql.ErrNoRows (a 404 at the handler) for an unknown id.
 func (repo *ProjectRepo) FindOne(id int) (*models.Project, error) {
-	query := projectSelect + " WHERE p.id = ?;"
-	rows, err := repo.DB.Query(query, id)
-	if err != nil {
-		return nil, err
-	}
-
-	rows.Next()
-
 	project := models.Project{}
-	err = scanProject(rows, &project)
+	err := scanProject(repo.DB.QueryRow(projectSelect+" WHERE p.id = ?;", id), &project)
 	if err != nil {
 		return nil, err
 	}
-
-	defer rows.Close()
 
 	return &project, nil
 }
@@ -102,36 +68,32 @@ func (repo *ProjectRepo) FindOne(id int) (*models.Project, error) {
 // FindPinnedProjects returns the sidebar list, in the user's manual pin order.
 // Archived projects are force-unpinned, so the join alone can't return one.
 func (repo *ProjectRepo) FindPinnedProjects() ([]models.Project, error) {
-	query := projectSelect + `
+	return repo.queryProjects(projectSelect + `
 JOIN pinned_project pin ON pin.project = p.id
 WHERE p.archived = 0
-ORDER BY pin.sortIndex ASC, p.id ASC;`
-	rows, err := repo.DB.Query(query)
+ORDER BY pin.sortIndex ASC, p.id ASC;`)
+}
+
+// queryProjects runs a projectSelect-based query and scans every row. Rows are
+// closed on every path: the pool has a single connection (SetMaxOpenConns(1)),
+// so a leaked Rows would hang every later request.
+func (repo *ProjectRepo) queryProjects(query string, args ...any) ([]models.Project, error) {
+	rows, err := repo.DB.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 
 	projects := []models.Project{}
-
 	for rows.Next() {
 		p := models.Project{}
-
-		err := scanProject(rows, &p)
-		if err != nil {
+		if err := scanProject(rows, &p); err != nil {
 			return nil, err
 		}
-
 		projects = append(projects, p)
 	}
 
-	err = rows.Err()
-	if err != nil {
-		return nil, err
-	}
-
-	defer rows.Close()
-
-	return projects, nil
+	return projects, rows.Err()
 }
 
 // UpdateProject deliberately does not write `pinned` or `archived`: pinning

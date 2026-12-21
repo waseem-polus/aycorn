@@ -18,7 +18,7 @@ PRAGMA writable_schema = ON;
 UPDATE sqlite_master
    SET sql = replace(sql, ', ''blocked''', '')
  WHERE type = 'table' AND name = 'stage';
-PRAGMA writable_schema = OFF;
+PRAGMA writable_schema = RESET; -- also reloads this connection's schema; see 00009
 
 -- 3. Bump the schema cookie so every other pooled connection reloads the new
 --    schema. A bare writable_schema edit does not change schema_version on its
@@ -34,7 +34,7 @@ PRAGMA writable_schema = ON;
 UPDATE sqlite_master
    SET sql = replace(sql, '''done'')', '''done'', ''blocked'')')
  WHERE type = 'table' AND name = 'stage';
-PRAGMA writable_schema = OFF;
+PRAGMA writable_schema = RESET; -- also reloads this connection's schema; see 00009
 
 CREATE TABLE __schema_reload (x);
 DROP TABLE __schema_reload;

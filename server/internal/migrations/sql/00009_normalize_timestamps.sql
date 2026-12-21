@@ -209,7 +209,13 @@ UPDATE sqlite_master
    SET sql = replace(sql, 'DEFAULT CURRENT_TIMESTAMP', 'DEFAULT (strftime(''%Y-%m-%dT%H:%M:%SZ'', ''now''))')
  WHERE type = 'table'
    AND name IN ('workflow', 'stage', 'project', 'checklist', 'task');
-PRAGMA writable_schema = OFF;
+-- RESET, not OFF: it also reloads THIS connection's parsed schema. With OFF the
+-- connection kept the pre-edit parse of `project`, including the text offset
+-- where ALTER TABLE ADD COLUMN splices new columns in. That offset was now
+-- wrong (the new DEFAULT text is longer), so 00010's ADD COLUMNs landed inside
+-- the `archived` definition and left it nullable. 00018 repairs databases that
+-- were migrated before this changed.
+PRAGMA writable_schema = RESET;
 
 -- Bump the schema cookie so every other pooled connection reloads the new
 -- schema; a bare writable_schema edit does not change schema_version on its
