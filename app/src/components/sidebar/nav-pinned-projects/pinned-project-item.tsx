@@ -1,29 +1,19 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  EllipsisIcon,
-  Fullscreen,
-  GripVertical,
-  Link2,
-  PinOffIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { GripVertical, PinOffIcon } from "lucide-react";
 import { toast } from "sonner";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { MENU_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ProjectIcon } from "@/features/projects/project-icon";
 import { useProjectMutation } from "@/queries/useProjectMutation";
 import { cn } from "@/lib/utils";
@@ -32,12 +22,10 @@ import type { Project } from "@/types/types";
 type Props = {
   project: Project;
   isReordering: boolean;
-  onDelete: (project: Project) => void;
 };
 
-export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
+export function PinnedProjectItem({ project, isReordering }: Props) {
   const { isMobile } = useSidebar();
-  const navigate = useNavigate();
   const { setPinned } = useProjectMutation(project.ID);
 
   const {
@@ -55,23 +43,11 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
   };
 
   const displayName = project.Name !== "" ? project.Name : "New Project";
-  const projectPath = `/project/${project.ID}`;
 
   const handleUnpin = () =>
     setPinned.mutate(false, {
       onError: () => toast.error("Failed to unpin project."),
     });
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        `${window.location.origin}${projectPath}`,
-      );
-      toast("Link copied.");
-    } catch {
-      toast.error("Failed to copy link.");
-    }
-  };
 
   // In reorder mode the row is a drag target, not a link — navigating mid-drag
   // would throw the user out of the sidebar.
@@ -100,7 +76,7 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
             <span className="truncate">{displayName}</span>
           </div>
         </SidebarMenuButton>
-        {/* Takes the ⋯ button's place. Only a hint: presses pass through to the
+        {/* Takes the unpin button's place. Only a hint: presses pass through to the
             row, which is the drag target. */}
         <SidebarMenuAction asChild className="pointer-events-none">
           <span aria-hidden>
@@ -113,58 +89,29 @@ export function PinnedProjectItem({ project, isReordering, onDelete }: Props) {
 
   return (
     <SidebarMenuItem>
-      {/* On a phone, room for the touch-sized ⋯ button. */}
+      {/* On a phone, room for the touch-sized unpin button. */}
       <SidebarMenuButton asChild className={cn(isMobile && "pr-12!")}>
         <Link to="/project/$projectId" params={{ projectId: String(project.ID) }}>
           <ProjectIcon project={project} />
           <span className="truncate">{displayName}</span>
         </Link>
       </SidebarMenuButton>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+      <Tooltip>
+        <TooltipTrigger asChild>
           <SidebarMenuAction
             showOnHover
-            className="data-[state=open]:bg-accent rounded-sm"
+            // Muted and smaller than the default action so it reads as a
+            // secondary affordance; brightens only when hovered itself.
+            className="text-muted-foreground peer-hover/menu-button:text-muted-foreground peer-data-[active=true]/menu-button:text-muted-foreground hover:text-sidebar-foreground rounded-sm hover:bg-transparent [&>svg]:size-3.5"
+            onClick={handleUnpin}
+            disabled={setPinned.isPending}
           >
-            <EllipsisIcon />
-            <span className="sr-only">More</span>
-          </SidebarMenuAction>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          className={cn("rounded-lg", isMobile && MENU_TOUCH_SIZING)}
-          side={isMobile ? "bottom" : "right"}
-          align={isMobile ? "end" : "start"}
-        >
-          <DropdownMenuItem onClick={handleUnpin}>
             <PinOffIcon />
-            <span>Remove Pin</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={() =>
-              navigate({
-                to: "/project/$projectId",
-                params: { projectId: String(project.ID) },
-              })
-            }
-          >
-            <Fullscreen />
-            <span>Open</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleCopyLink}>
-            <Link2 />
-            <span>Copy link</span>
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onClick={() => onDelete(project)}
-          >
-            <Trash2Icon />
-            <span>Delete</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <span className="sr-only">Unpin</span>
+          </SidebarMenuAction>
+        </TooltipTrigger>
+        <TooltipContent side="right">Unpin</TooltipContent>
+      </Tooltip>
     </SidebarMenuItem>
   );
 }

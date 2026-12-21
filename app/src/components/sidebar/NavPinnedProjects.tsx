@@ -25,7 +25,6 @@ import {
 import { usePinnedProjectsQuery } from "@/queries/usePinnedProjectsQuery";
 import { useAllProjectsMutation } from "@/queries/useAllProjectsMutation";
 import { PinnedProjectItem } from "@/components/sidebar/nav-pinned-projects/pinned-project-item";
-import { DeleteProjectDialog } from "@/features/projects/delete-project-dialog";
 import type { Project } from "@/types/types";
 
 export function NavPinnedProjects() {
@@ -34,7 +33,6 @@ export function NavPinnedProjects() {
 
   const [isReordering, setIsReordering] = useState(false);
   const [items, setItems] = useState<Project[]>([]);
-  const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
 
   useEffect(() => {
     setItems(pinnedProjects);
@@ -83,54 +81,41 @@ export function NavPinnedProjects() {
       key={project.ID}
       project={project}
       isReordering={isReordering}
-      onDelete={setProjectToDelete}
     />
   ));
 
   return (
-    <>
-      <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-        <SidebarGroupLabel>Pinned Projects</SidebarGroupLabel>
-        {items.length > 1 && (
-          <SidebarGroupAction
-            // Overrides the icon-sized default so a text label fits.
-            className="aspect-auto w-auto px-1.5 text-xs font-medium"
-            onClick={() => setIsReordering((prev) => !prev)}
-          >
-            {isReordering ? "Done" : "Reorder"}
-          </SidebarGroupAction>
-        )}
-
-        <SidebarMenu>
-          {isReordering ? (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              modifiers={[restrictToVerticalAxis]}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={items.map((p) => p.ID)}
-                strategy={verticalListSortingStrategy}
-              >
-                {list}
-              </SortableContext>
-            </DndContext>
-          ) : (
-            list
-          )}
-        </SidebarMenu>
-      </SidebarGroup>
-
-      {projectToDelete && (
-        <DeleteProjectDialog
-          project={projectToDelete}
-          open={projectToDelete !== null}
-          onOpenChange={(open) => {
-            if (!open) setProjectToDelete(null);
-          }}
-        />
+    <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+      <SidebarGroupLabel>Pinned Projects</SidebarGroupLabel>
+      {items.length > 1 && (
+        <SidebarGroupAction
+          // Overrides the icon-sized default so a text label fits.
+          className="aspect-auto w-auto px-1.5 text-xs font-medium"
+          onClick={() => setIsReordering((prev) => !prev)}
+        >
+          {isReordering ? "Done" : "Reorder"}
+        </SidebarGroupAction>
       )}
-    </>
+
+      <SidebarMenu>
+        {isReordering ? (
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[restrictToVerticalAxis]}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={items.map((p) => p.ID)}
+              strategy={verticalListSortingStrategy}
+            >
+              {list}
+            </SortableContext>
+          </DndContext>
+        ) : (
+          list
+        )}
+      </SidebarMenu>
+    </SidebarGroup>
   );
 }
