@@ -3,7 +3,7 @@ import { useFormatForDisplay, useHotkey } from "@tanstack/react-hotkeys";
 import { useMatch } from "@tanstack/react-router";
 import { LinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Drawer } from "@/components/ui/drawer";
+import { DrawerNested } from "@/components/ui/drawer";
 import { Kbd } from "@/components/ui/kbd";
 import {
   Tooltip,
@@ -83,7 +83,7 @@ export function TaskLinksHeaderButton({ className }: { className?: string }) {
           Linked tasks {hasHotkey && <Kbd>{format(linksHotkey)}</Kbd>}
         </TooltipContent>
       </Tooltip>
-      <Drawer
+      <DrawerNested
         direction={isMobile ? "bottom" : "right"}
         handleOnly={!isMobile}
         open={open}
@@ -92,7 +92,7 @@ export function TaskLinksHeaderButton({ className }: { className?: string }) {
         <EnclosingTaskDrawerContext.Provider value={enclosingDrawer}>
           <TaskRelationshipsDrawer />
         </EnclosingTaskDrawerContext.Provider>
-      </Drawer>
+      </DrawerNested>
     </>
   );
 }

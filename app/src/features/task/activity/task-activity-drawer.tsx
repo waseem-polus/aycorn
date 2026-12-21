@@ -4,7 +4,7 @@ import { useMatch } from "@tanstack/react-router";
 import { MessageSquareIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  Drawer,
+  DrawerNested,
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
@@ -91,7 +91,7 @@ export function TaskActivityDrawer({ className }: { className?: string }) {
           Activity {hasHotkey && <Kbd>{format(activityHotkey)}</Kbd>}
         </TooltipContent>
       </Tooltip>
-      <Drawer
+      <DrawerNested
         direction={isMobile ? "bottom" : "right"}
         handleOnly={!isMobile}
         open={open}
@@ -115,7 +115,7 @@ export function TaskActivityDrawer({ className }: { className?: string }) {
             />
           </div>
         </DrawerContent>
-      </Drawer>
+      </DrawerNested>
     </>
   );
 }

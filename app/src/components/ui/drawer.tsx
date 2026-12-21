@@ -9,6 +9,48 @@ function Drawer({
   return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
 }
 
+/**
+ * A drawer opened from inside another: vaul moves the parent aside for it.
+ *
+ * vaul only moves the parent when the nested drawer opens or closes through
+ * vaul itself (a trigger, Escape, a swipe), not when its `open` prop changes.
+ * So a change to `open` from outside (a button's state, a hotkey) is replayed
+ * here as a click on a hidden trigger or close button.
+ */
+function DrawerNested({
+  open,
+  onOpenChange,
+  children,
+  ...props
+}: React.ComponentProps<typeof DrawerPrimitive.NestedRoot>) {
+  const [vaulOpen, setVaulOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    if (open === undefined || open === vaulOpen) return;
+    (open ? triggerRef : closeRef).current?.click();
+  }, [open, vaulOpen]);
+
+  const handleOpenChange = (next: boolean) => {
+    setVaulOpen(next);
+    if (next !== open) onOpenChange?.(next);
+  };
+
+  return (
+    <DrawerPrimitive.NestedRoot
+      data-slot="drawer"
+      open={vaulOpen}
+      onOpenChange={handleOpenChange}
+      {...props}
+    >
+      <DrawerPrimitive.Trigger ref={triggerRef} hidden tabIndex={-1} />
+      <DrawerPrimitive.Close ref={closeRef} hidden tabIndex={-1} />
+      {children}
+    </DrawerPrimitive.NestedRoot>
+  );
+}
+
 function DrawerTrigger({
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Trigger>) {
@@ -117,6 +159,7 @@ function DrawerDescription({
 
 export {
   Drawer,
+  DrawerNested,
   DrawerPortal,
   DrawerOverlay,
   DrawerTrigger,

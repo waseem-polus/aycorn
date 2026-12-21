@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Drawer, DrawerTrigger } from "@/components/ui/drawer";
+import { DrawerNested, DrawerTrigger } from "@/components/ui/drawer";
 import { Badge } from "@/components/ui/badge";
 import {
   stageBadgeClass,
@@ -78,7 +78,7 @@ export function TaskRelationshipsCard({
   const total = relationships.length;
 
   return (
-    <Drawer
+    <DrawerNested
       direction={isMobile ? "bottom" : "right"}
       handleOnly={!isMobile}
       open={open}
@@ -124,6 +124,6 @@ export function TaskRelationshipsCard({
           initialLink={handledRequest}
         />
       </EnclosingTaskDrawerContext.Provider>
-    </Drawer>
+    </DrawerNested>
   );
 }
