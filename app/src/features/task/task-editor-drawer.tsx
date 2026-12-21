@@ -212,39 +212,25 @@ export default function TaskEditorDrawer({
               </Button>
             </CollapsibleTrigger>
           </div>
-          {/* The summary collapses in step with the properties below it
-                  (grid-rows 0fr↔1fr animates to the row's natural height),
-                  so the two trade places instead of the summary popping. */}
-          <div
-            inert={propertiesOpen}
-            className={cn(
-              "grid transition-[grid-template-rows,opacity] duration-200 ease-out",
-              propertiesOpen
-                ? "grid-rows-[0fr] opacity-0"
-                : "grid-rows-[1fr] opacity-100",
-            )}
-          >
-            <div className="overflow-hidden min-h-0">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mx-3 sm:mx-6 pb-2">
-                <TaskLocation />
+          {/* The summary stays visible whether or not the properties are open. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mx-3 sm:mx-6 pb-2">
+            <TaskLocation />
 
-                {/* Date and assignee read as the task row shows them. A
-                    divider keeps them from running into the location, which
-                    is the same muted text. */}
-                <Separator orientation="vertical" className="h-4!" />
+            {/* Date and assignee read as the task row shows them. A
+                divider keeps them from running into the location, which
+                is the same muted text. */}
+            <Separator orientation="vertical" className="h-4!" />
 
-                <span className="flex items-center gap-3">
-                  <ScheduledFact
-                    start={task.TimePlannedStart}
-                    end={task.TimePlannedEnd}
-                    hasStartTime={task.HasTimePlannedStart}
-                    hasEndTime={task.HasTimePlannedEnd}
-                    overdue={overdue}
-                  />
-                  <AssigneeFact assignee={task.Assignee} />
-                </span>
-              </div>
-            </div>
+            <span className="flex items-center gap-3">
+              <ScheduledFact
+                start={task.TimePlannedStart}
+                end={task.TimePlannedEnd}
+                hasStartTime={task.HasTimePlannedStart}
+                hasEndTime={task.HasTimePlannedEnd}
+                overdue={overdue}
+              />
+              <AssigneeFact assignee={task.Assignee} />
+            </span>
           </div>
           {/* The animated element carries no padding, border or margin:
                   those can't shrink to height 0, so they'd snap at the ends. */}

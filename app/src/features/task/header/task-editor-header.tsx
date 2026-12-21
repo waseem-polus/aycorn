@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/drawer";
 import { TaskActionsMenu } from "@/features/task/header/task-actions-menu";
 import { TaskActivityDrawer } from "@/features/task/activity/task-activity-drawer";
+import { TaskLinksHeaderButton } from "@/features/task/relationships/task-links-header-button";
 import { TaskHealthSignals } from "@/features/task/header/task-health-signals";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { TaskContext } from "@/contexts/task/TaskContext";
@@ -94,6 +95,8 @@ export function TaskEditorHeader({
           >
             <Maximize2 className={isMobile ? "size-4.5" : "size-3.5"} />
           </Button>
+
+          <TaskLinksHeaderButton className="text-muted-foreground hidden sm:flex" />
 
           <TaskActivityDrawer className="text-muted-foreground hidden sm:flex" />
 
