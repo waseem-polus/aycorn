@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { UnlinkIcon } from "lucide-react";
 import {
   AlertDialog,
@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { TaskContext } from "@/contexts/task/TaskContext";
 import { DrawerHeaderButton } from "@/features/drawer-pages/drawer-header-button";
 import { useDeleteTaskRelationshipMutation } from "@/features/task/relationships/queries/useDeleteTaskRelationshipMutation";
 import type { TaskRelationship } from "@/types/types";
@@ -23,6 +24,7 @@ type Props = {
 export function RemoveLinkAction({ relationship, onRemoved }: Props) {
   const [confirming, setConfirming] = useState(false);
   const deleteLink = useDeleteTaskRelationshipMutation();
+  const { state: currentTask } = useContext(TaskContext);
   const task = relationship.Other;
 
   return (
@@ -49,7 +51,11 @@ export function RemoveLinkAction({ relationship, onRemoved }: Props) {
               variant="destructive"
               onClick={() =>
                 deleteLink.mutate(
-                  { relationshipId: relationship.ID, otherTaskId: task.ID },
+                  {
+                    relationshipId: relationship.ID,
+                    taskId: currentTask.ID,
+                    otherTaskId: task.ID,
+                  },
                   { onSuccess: onRemoved },
                 )
               }

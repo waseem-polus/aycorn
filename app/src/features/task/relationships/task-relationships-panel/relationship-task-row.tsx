@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import type { TaskRelationship } from "@/types/types";
 import TaskPriorityIcon from "@/features/task/properties/icons/TaskPriorityIcon";
 import TaskTypeIcon from "@/features/task/properties/task-type-icon";
@@ -11,7 +11,8 @@ import {
 } from "@/components/ui/tooltip";
 import { Link } from "@tanstack/react-router";
 import { useTaskDrawer } from "@/features/task/task-drawer/task-drawer-context";
-import { useEnclosingTaskDrawer } from "@/features/task/task-drawer/enclosing-task-drawer-context";
+import { TaskContext } from "@/contexts/task/TaskContext";
+import { useLinkedTaskClick } from "@/features/task/relationships/hooks/useLinkedTaskClick";
 import { useTaskSheet } from "@/features/task/task-page/hooks/useTaskSheet";
 import { useIsMobile } from "@/hooks/useMobile";
 import { cn } from "@/lib/utils";
@@ -24,28 +25,16 @@ export function RelationshipTaskRow({
 }) {
   const task = relationship.Other;
   const { openTask } = useTaskDrawer();
-  const enclosingDrawer = useEnclosingTaskDrawer();
+  const { state: currentTask } = useContext(TaskContext);
   const [menuOpen, setMenuOpen] = useState(false);
   // A phone gets 16px names and 20px icons, like the drawer's option rows.
   const isMobile = useIsMobile();
   const { openLink } = useTaskSheet();
 
-  // Inside a task drawer the row goes to the linked task's full page (closing
-  // the drawer first, so its pending edits are saved). Outside one — on the
-  // full task page — a plain click opens it in the side drawer instead; a
-  // modified click still follows the link (e.g. Cmd-click for a new tab). On a
-  // phone it opens as a page over the links list.
-  const handleClick = (e: React.MouseEvent) => {
-    if (enclosingDrawer) {
-      enclosingDrawer.close();
-      return;
-    }
-    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
-      return;
-    e.preventDefault();
-    if (isMobile) openLink(relationship.ID);
-    else openTask(task.ID);
-  };
+  // On a phone the linked task opens as a page over the links list.
+  const handleClick = useLinkedTaskClick(() =>
+    isMobile ? openLink(relationship.ID) : openTask(task.ID),
+  );
 
   const row = (
     <Link
@@ -108,7 +97,12 @@ export function RelationshipTaskRow({
   return (
     <ContextMenu onOpenChange={setMenuOpen}>
       <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
-      {menuOpen && <RelationshipTaskMenu relationship={relationship} />}
+      {menuOpen && (
+        <RelationshipTaskMenu
+          taskId={currentTask.ID}
+          relationship={relationship}
+        />
+      )}
     </ContextMenu>
   );
 }

@@ -20,7 +20,11 @@ export function TaskHealthSignals() {
   return (
     <>
       {subtasks && subtasks.total > 0 && (
-        <SubtaskProgressIndicator done={subtasks.done} total={subtasks.total} />
+        <SubtaskProgressIndicator
+          taskId={task.ID}
+          done={subtasks.done}
+          total={subtasks.total}
+        />
       )}
       <UnresolvedBlockersBadge
         taskId={task.ID}

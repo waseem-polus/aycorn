@@ -1,4 +1,4 @@
-import { useContext, useMemo } from "react";
+import { useMemo } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import {
@@ -22,7 +22,6 @@ import TaskPriorityIcon from "@/features/task/properties/icons/TaskPriorityIcon"
 import { StageIcon } from "@/features/stage/stage-visual";
 import { stageStrokeClass } from "@/features/stage/stage-palette";
 import { cn } from "@/lib/utils";
-import { TaskContext } from "@/contexts/task/TaskContext";
 import { useTaskDrawer } from "@/features/task/task-drawer/task-drawer-context";
 import { useEnclosingTaskDrawer } from "@/features/task/task-drawer/enclosing-task-drawer-context";
 import { useProjectWorkflowSettingsQuery } from "@/features/settings/project-workflow/queries/useProjectWorkflowSettingsQuery";
@@ -51,12 +50,17 @@ const linkValue = (typeId: number, direction: Direction) =>
  * Mounted only while the menu is open, so its queries run on demand.
  */
 export function RelationshipTaskMenu({
+  taskId,
   relationship,
+  onLeave,
 }: {
+  /** The task whose links are listed, not the linked one. */
+  taskId: number;
   relationship: TaskRelationship;
+  /** Runs before the linked task opens, e.g. to close a popover. */
+  onLeave?: () => void;
 }) {
   const task = relationship.Other;
-  const { state: currentTask } = useContext(TaskContext);
   const navigate = useNavigate();
   const { openTask } = useTaskDrawer();
   const enclosingDrawer = useEnclosingTaskDrawer();
@@ -81,10 +85,12 @@ export function RelationshipTaskMenu({
 
   // Closing the enclosing drawer first lets it save pending edits.
   const openFullPage = () => {
+    onLeave?.();
     enclosingDrawer?.close();
     navigate({ to: "/task/$taskId", params: { taskId: String(task.ID) } });
   };
   const openInDrawer = () => {
+    onLeave?.();
     enclosingDrawer?.close();
     openTask(task.ID);
   };
@@ -95,8 +101,8 @@ export function RelationshipTaskMenu({
     const currentIsFrom = direction === "from";
     changeLink.mutate({
       relationshipId: relationship.ID,
-      fromTaskId: currentIsFrom ? currentTask.ID : task.ID,
-      toTaskId: currentIsFrom ? task.ID : currentTask.ID,
+      fromTaskId: currentIsFrom ? taskId : task.ID,
+      toTaskId: currentIsFrom ? task.ID : taskId,
       typeId: Number(typeId),
     });
   };
@@ -220,6 +226,7 @@ export function RelationshipTaskMenu({
         onSelect={() =>
           deleteLink.mutate({
             relationshipId: relationship.ID,
+            taskId,
             otherTaskId: task.ID,
           })
         }

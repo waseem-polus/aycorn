@@ -14,6 +14,7 @@ import {
   type SelectionEvent,
 } from "@viselect/react";
 import { cn } from "@/lib/utils";
+import { isPortalEvent } from "@/utils/is-portal-event";
 
 export const selectedItemClasses = ({ ring = true }: { ring?: boolean } = {}) =>
   cn(
@@ -75,6 +76,8 @@ export const useSelection = ({
         for (const [key, handler] of Object.entries(sourceListeners)) {
           if (key === "onPointerDown") {
             wrappedListeners[key] = (e: React.SyntheticEvent) => {
+              // A press in a popover the item opened isn't a drag of the item.
+              if (isPortalEvent(e)) return;
               if (hasModifier(e as unknown as React.PointerEvent)) return;
               handler(e);
             };
@@ -92,6 +95,7 @@ export const useSelection = ({
         className: "selectable",
         ...wrappedListeners,
         onClick: (e: React.MouseEvent) => {
+          if (isPortalEvent(e)) return;
           if (hasModifier(e)) {
             e.preventDefault();
           } else {

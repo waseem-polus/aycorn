@@ -1,19 +1,20 @@
-import { Badge } from "@/components/ui/badge";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import { OctagonMinusIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { priorityOutlineBadgeClass } from "@/features/task/properties/task-priority-palette";
-import { BlockersHoverContent } from "@/features/task/relationships/unresolved-blockers-badge/blockers-hover-content";
+import { LinkedTasksPeek } from "@/features/task/relationships/linked-tasks-peek";
+import type { TaskRelationship } from "@/types/types";
 
 const blockerLabel = (count: number) =>
   `${count} unresolved blocker${count === 1 ? "" : "s"}`;
 
+const isUnresolvedBlocker = (rel: TaskRelationship) =>
+  rel.Type.Behavior === "blocking" &&
+  rel.Direction === "to" &&
+  !rel.Other.IsDone;
+
 /**
- * A compact red count of the task's unresolved blockers. Hovering or focusing
- * it lists them; the list is fetched only when the card opens. Hidden at zero.
+ * A compact red count of the task's unresolved blockers. Hovering or pressing
+ * it lists them, each a link with the linked-task menu. Hidden at zero.
  */
 export function UnresolvedBlockersBadge({
   taskId,
@@ -24,29 +25,25 @@ export function UnresolvedBlockersBadge({
 }) {
   if (count === 0) return null;
 
+  const label = blockerLabel(count);
+
   return (
-    <HoverCard openDelay={150} closeDelay={100}>
-      <HoverCardTrigger asChild>
-        <Badge
-          variant="outline"
-          tabIndex={0}
-          aria-label={blockerLabel(count)}
-          className={`shrink-0 gap-1 px-1.5 ${priorityOutlineBadgeClass("Urgent")}`}
-        >
+    <LinkedTasksPeek
+      taskId={taskId}
+      title={label}
+      icon={<OctagonMinusIcon className="text-destructive" />}
+      filter={isUnresolvedBlocker}
+    >
+      <Badge
+        asChild
+        variant="outline"
+        className={`shrink-0 cursor-pointer gap-1 px-1.5 ${priorityOutlineBadgeClass("Urgent")}`}
+      >
+        <button type="button" aria-label={label}>
           <OctagonMinusIcon />
           <span className="font-semibold tabular-nums">{count}</span>
-        </Badge>
-      </HoverCardTrigger>
-      <HoverCardContent
-        align="start"
-        className="w-72 p-0"
-        // The card is portalled, but React events still bubble to the row,
-        // whose click opens the task drawer.
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-      >
-        <BlockersHoverContent taskId={taskId} title={blockerLabel(count)} />
-      </HoverCardContent>
-    </HoverCard>
+        </button>
+      </Badge>
+    </LinkedTasksPeek>
   );
 }

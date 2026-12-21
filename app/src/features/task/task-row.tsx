@@ -74,16 +74,20 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
     });
 
   // Only when the row itself has focus: keys typed into the title editor or
-  // pressed on the checkbox / badges inside it bubble here too.
+  // pressed on the checkbox / badges inside it bubble here too, and must keep
+  // their own effect, so only the row's own keys are claimed.
   const onRow = (handler: () => void) => (e: KeyboardEvent) => {
-    if (e.target === rowRef.current) handler();
+    if (e.target !== rowRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    handler();
   };
   useHotkeys(
     [
       { hotkey: "Enter", callback: onRow(() => openTask()) },
       { hotkey: "Space", callback: onRow(toggleSelected) },
     ],
-    { target: rowRef },
+    { target: rowRef, preventDefault: false, stopPropagation: false },
   );
 
   return (
@@ -147,11 +151,13 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
               {subtasks && (
                 <>
                   <SubtaskProgressIndicator
+                    taskId={task.ID}
                     done={subtasks.done}
                     total={subtasks.total}
                     className="hidden @4xl/row:inline-flex"
                   />
                   <SubtaskProgressIndicator
+                    taskId={task.ID}
                     done={subtasks.done}
                     total={subtasks.total}
                     variant="icon"
