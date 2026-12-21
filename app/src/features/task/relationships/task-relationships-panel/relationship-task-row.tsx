@@ -1,7 +1,6 @@
 import { useContext, useState } from "react";
 import type { TaskRelationship } from "@/types/types";
-import TaskPriorityIcon from "@/features/task/properties/icons/TaskPriorityIcon";
-import TaskTypeIcon from "@/features/task/properties/task-type-icon";
+import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
 import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
 import { ContextMenu, ContextMenuTrigger } from "@/components/ui/context-menu";
 import {
@@ -46,10 +45,7 @@ export function RelationshipTaskRow({
         isMobile && "min-h-16 py-3",
       )}
     >
-      <TaskTypeIcon
-        type={task.Type}
-        className={cn(isMobile && "[&_svg]:size-5")}
-      />
+      <TypePriorityMark type={task.Type} priority={task.Priority} size="md" />
 
       <span className="flex flex-col min-w-0 flex-1">
         <Tooltip>
@@ -81,11 +77,6 @@ export function RelationshipTaskRow({
           className={cn("text-xs", isMobile && "text-sm [&_svg]:size-4")}
         />
       </span>
-
-      <TaskPriorityIcon
-        variant={task.Priority}
-        className={cn("shrink-0", isMobile && "size-5")}
-      />
     </Link>
   );
 
@@ -93,7 +84,7 @@ export function RelationshipTaskRow({
   if (isMobile) return row;
 
   // Row actions live in a right-click (or Shift+F10 / Menu key) menu, opened
-  // at the pointer, so the row's right edge stays free for its icons.
+  // at the pointer, so the row's right edge stays free for its stage.
   return (
     <ContextMenu onOpenChange={setMenuOpen}>
       <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>

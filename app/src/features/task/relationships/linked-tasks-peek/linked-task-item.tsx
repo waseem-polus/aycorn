@@ -6,7 +6,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import TaskTypeIcon from "@/features/task/properties/task-type-icon";
+import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
+import { ChecklistFact } from "@/features/task/task-row/checklist-fact";
 import { useLinkedTaskClick } from "@/features/task/relationships/hooks/useLinkedTaskClick";
 import { RelationshipTaskMenu } from "@/features/task/relationships/task-relationships-panel/relationship-task-menu";
 import { useTaskDrawer } from "@/features/task/task-drawer/task-drawer-context";
@@ -48,22 +49,27 @@ export function LinkedTaskItem({
       params={{ taskId: String(task.ID) }}
       onClick={handleClick}
       className={cn(
-        "flex items-center gap-2 px-3 py-1.5 text-sm outline-none hover:bg-accent focus-visible:bg-accent data-[state=open]:bg-accent",
-        isMobile && "min-h-12 gap-3 rounded-md text-base",
+        "flex items-center gap-3 px-3 py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent data-[state=open]:bg-accent",
+        isMobile && "min-h-16 rounded-md text-base",
       )}
     >
-      <TaskTypeIcon
-        type={task.Type}
-        className={cn(isMobile && "[&_svg]:size-5")}
-      />
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="min-w-0 flex-1 truncate">
-            {task.Name || "Untitled Task"}
-          </span>
-        </TooltipTrigger>
-        {task.Name && <TooltipContent>{task.Name}</TooltipContent>}
-      </Tooltip>
+      <TypePriorityMark type={task.Type} priority={task.Priority} size="md" />
+      {/* Title over where the task lives, as the task row has it. */}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="self-start max-w-full truncate">
+              {task.Name || "Untitled Task"}
+            </span>
+          </TooltipTrigger>
+          {task.Name && <TooltipContent>{task.Name}</TooltipContent>}
+        </Tooltip>
+        <ChecklistFact
+          projectName={task.ProjectName || "Untitled Project"}
+          checklistName={task.ChecklistName}
+          className={cn("max-w-full", isMobile && "text-sm")}
+        />
+      </span>
       <WorkflowStageChip
         stage={task.Stage}
         className={cn("shrink-0", isMobile && "text-sm [&_svg]:size-4")}

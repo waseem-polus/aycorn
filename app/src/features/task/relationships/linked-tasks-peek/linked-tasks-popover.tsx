@@ -26,14 +26,14 @@ export function LinkedTasksPopover({
         {...contentProps}
         align="start"
         aria-label={title}
-        className="w-72 p-0"
+        className="w-96 p-0"
       >
         <div className="flex items-center gap-2 px-3 py-2 text-sm font-medium border-b border-border [&_svg]:size-3.5">
           {icon}
           {title}
         </div>
         <div
-          className="max-h-72 overflow-y-auto py-1"
+          className="max-h-96 overflow-y-auto py-1"
           // Inside a task drawer, the drawer's scroll lock would block this.
           onWheel={(e) => e.stopPropagation()}
         >

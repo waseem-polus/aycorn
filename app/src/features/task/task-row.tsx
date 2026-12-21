@@ -12,7 +12,7 @@ import { RowFact } from "@/features/task/task-row/row-fact";
 import { ScheduledFact } from "@/features/task/task-row/scheduled-fact";
 import { StageFact } from "@/features/task/task-row/stage-fact";
 import { TaskRowHeadline } from "@/features/task/task-row/task-row-headline";
-import { TypePriorityFact } from "@/features/task/task-row/type-priority-fact";
+import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
 import { selectedItemClasses, useSharedSelection } from "@/hooks/useSelection";
 import { cn } from "@/lib/utils";
 import type { ChecklistTask, Stage } from "@/types/types";
@@ -30,7 +30,7 @@ type Props = {
 /**
  * The shared task list row (/upcoming and the project list view).
  *
- * Two levels. Left: select, then the type glyph over the priority, then the
+ * Two levels. Left: select, then the type icon with its priority badge, then the
  * headline: the title (with its health signals: blockers, subtasks) over
  * where the task lives (checklist). Right: assignee, scheduled date and, last, the stage, in
  * fixed-width slots, so they line up across rows without a header. Hovering
@@ -131,10 +131,11 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
           aria-label="Select task"
           className="hidden @2xl/row:inline-flex [grid-area:check]"
         />
-        <TypePriorityFact
+        <TypePriorityMark
           type={task.Type}
           priority={task.Priority}
-          className="[grid-area:glyphs]"
+          size="md"
+          className="[grid-area:glyphs] self-center"
         />
 
         <TaskRowHeadline

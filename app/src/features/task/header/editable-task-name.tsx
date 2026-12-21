@@ -4,7 +4,7 @@ import { EditableHeader } from "@/components/EditableHeader";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types/types";
 import TaskPriorityIcon from "../properties/icons/TaskPriorityIcon";
-import TaskTypeIcon from "../properties/task-type-icon";
+import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFocusAndSelect } from "@/hooks/useFocusAndSelect";
 
@@ -48,10 +48,12 @@ export const EditableTaskName = forwardRef<
   return (
     <div className="grow flex items-start flex-row gap-1 text-wrap mb-2">
       {leadingIcon === "type" ? (
-        // Sized up front so the name doesn't shift while a new task is created.
-        <span className="hidden sm:flex size-6 mt-2 shrink-0">
-          <TaskTypeIcon type={task.Type} className="[&_svg]:size-6" />
-        </span>
+        <TypePriorityMark
+          type={task.Type}
+          priority={task.Priority}
+          size="lg"
+          className="hidden sm:flex mt-1.5"
+        />
       ) : (
         <Tooltip>
           <TooltipTrigger className="hidden sm:flex">

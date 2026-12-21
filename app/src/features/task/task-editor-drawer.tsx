@@ -24,19 +24,14 @@ import { toast } from "sonner";
 import { useTaskBodyQuery } from "@/queries/useTaskQuery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { ChevronDown, User } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
 import { extractPlainText } from "@/features/task/task-utils";
 import { TaskRelationshipsCard } from "@/features/task/relationships/task-relationships-card";
 import { Separator } from "@/components/ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import RelativePlannedDateBadge from "./properties/relative-planned-date-badge";
-import TaskPriorityIcon from "./properties/icons/TaskPriorityIcon";
+import { ScheduledFact } from "@/features/task/task-row/scheduled-fact";
+import { AssigneeFact } from "@/features/task/task-row/assignee-fact";
 import { useNavigate } from "@tanstack/react-router";
 import { CommandScopeContext } from "@/features/command-palette/command-scope-context";
 import { useTaskEditorCommands } from "@/features/task/hooks/useTaskEditorCommands";
@@ -135,6 +130,12 @@ export default function TaskEditorDrawer({
   };
 
   const stage = Stages.find((s) => s.ID === task.Stage)!;
+  // As the task row has it: overdue once the planned span has fully passed.
+  const plannedUntil = task.TimePlannedEnd ?? task.TimePlannedStart;
+  const overdue =
+    plannedUntil !== null &&
+    new Date(plannedUntil) < startOfDay(new Date()) &&
+    stage.Type !== "done";
 
   const handleOpenChange = (open: boolean) => {
     if (!open) commitPendingEdits();
@@ -224,40 +225,24 @@ export default function TaskEditorDrawer({
             )}
           >
             <div className="overflow-hidden min-h-0">
-              <div className="flex flex-wrap items-center gap-1.5 mx-3 sm:mx-6 pb-2">
-                {/* A phone shows the priority in the header instead. */}
-                <Tooltip>
-                  <TooltipTrigger
-                    aria-label={`${task.Priority} Priority`}
-                    className="hidden sm:flex"
-                  >
-                    <TaskPriorityIcon variant={task.Priority} />
-                  </TooltipTrigger>
-                  <TooltipContent>{task.Priority} Priority</TooltipContent>
-                </Tooltip>
-
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mx-3 sm:mx-6 pb-2">
                 <TaskLocation />
 
-                <Badge
-                  variant={task.Assignee !== "" ? "secondary" : "outline"}
-                  className={
-                    task.Assignee !== "" ? "" : "text-muted-foreground"
-                  }
-                >
-                  <User className="size-2" />
-                  {task.Assignee !== "" ? task.Assignee : "—"}
-                </Badge>
+                {/* Date and assignee read as the task row shows them. A
+                    divider keeps them from running into the location, which
+                    is the same muted text. */}
+                <Separator orientation="vertical" className="h-4!" />
 
-                <RelativePlannedDateBadge
-                  start={task.TimePlannedStart}
-                  end={task.TimePlannedEnd}
-                  overdue={
-                    task.TimePlannedStart !== null &&
-                    new Date(task.TimePlannedEnd ?? task.TimePlannedStart) <
-                      new Date() &&
-                    stage.Type !== "done"
-                  }
-                />
+                <span className="flex items-center gap-3">
+                  <ScheduledFact
+                    start={task.TimePlannedStart}
+                    end={task.TimePlannedEnd}
+                    hasStartTime={task.HasTimePlannedStart}
+                    hasEndTime={task.HasTimePlannedEnd}
+                    overdue={overdue}
+                  />
+                  <AssigneeFact assignee={task.Assignee} />
+                </span>
               </div>
             </div>
           </div>
