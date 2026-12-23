@@ -25,18 +25,15 @@ import { useTaskBodyQuery } from "@/queries/useTaskQuery";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
-import { startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
 import { extractPlainText } from "@/features/task/task-utils";
 import { TaskRelationshipsCard } from "@/features/task/relationships/task-relationships-card";
 import { Separator } from "@/components/ui/separator";
-import { ScheduledFact } from "@/features/task/task-row/scheduled-fact";
-import { AssigneeFact } from "@/features/task/task-row/assignee-fact";
+import { TaskSummary } from "@/features/task/shared/task-summary";
 import { useNavigate } from "@tanstack/react-router";
 import { CommandScopeContext } from "@/features/command-palette/command-scope-context";
 import { useTaskEditorCommands } from "@/features/task/hooks/useTaskEditorCommands";
 import { EnclosingTaskDrawerContext } from "@/features/task/task-drawer/enclosing-task-drawer-context";
-import { TaskLocation } from "@/features/task/task-drawer/task-location";
 import {
   DrawerSubPageHost,
   type DrawerSubPageHostHandle,
@@ -130,13 +127,6 @@ export default function TaskEditorDrawer({
   };
 
   const stage = Stages.find((s) => s.ID === task.Stage)!;
-  // As the task row has it: overdue once the planned span has fully passed.
-  const plannedUntil = task.TimePlannedEnd ?? task.TimePlannedStart;
-  const overdue =
-    plannedUntil !== null &&
-    new Date(plannedUntil) < startOfDay(new Date()) &&
-    stage.Type !== "done";
-
   const handleOpenChange = (open: boolean) => {
     if (!open) commitPendingEdits();
     setOpen(open);
@@ -213,25 +203,7 @@ export default function TaskEditorDrawer({
             </CollapsibleTrigger>
           </div>
           {/* The summary stays visible whether or not the properties are open. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mx-3 sm:mx-6 pb-2">
-            <TaskLocation />
-
-            {/* Date and assignee read as the task row shows them. A
-                divider keeps them from running into the location, which
-                is the same muted text. */}
-            <Separator orientation="vertical" className="h-4!" />
-
-            <span className="flex items-center gap-3">
-              <ScheduledFact
-                start={task.TimePlannedStart}
-                end={task.TimePlannedEnd}
-                hasStartTime={task.HasTimePlannedStart}
-                hasEndTime={task.HasTimePlannedEnd}
-                overdue={overdue}
-              />
-              <AssigneeFact assignee={task.Assignee} />
-            </span>
-          </div>
+          <TaskSummary className="mx-3 sm:mx-6 pb-2" />
           {/* The animated element carries no padding, border or margin:
                   those can't shrink to height 0, so they'd snap at the ends. */}
           <CollapsibleContent className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0">

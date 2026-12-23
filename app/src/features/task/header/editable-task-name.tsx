@@ -24,9 +24,16 @@ export const EditableTaskName = forwardRef<
     className?: string;
     /** Which property's icon leads the name (hidden on a phone). */
     leadingIcon?: "priority" | "type";
+    /** Keeps the type icon on a phone, where nothing else shows priority. */
+    showIconOnMobile?: boolean;
   }
 >(function EditableTaskName(
-  { onChange = () => {}, className = "", leadingIcon = "priority" },
+  {
+    onChange = () => {},
+    className = "",
+    leadingIcon = "priority",
+    showIconOnMobile = false,
+  },
   forwardedRef,
 ) {
   const { state: task, setState: setTask } = useContext(TaskContext);
@@ -52,7 +59,7 @@ export const EditableTaskName = forwardRef<
           type={task.Type}
           priority={task.Priority}
           size="lg"
-          className="hidden sm:flex mt-1.5"
+          className={cn("mt-1.5", !showIconOnMobile && "hidden sm:flex")}
         />
       ) : (
         <Tooltip>

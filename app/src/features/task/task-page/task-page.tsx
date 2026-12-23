@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -20,7 +21,8 @@ import { serializeMd } from "@platejs/markdown";
 import { toast } from "sonner";
 import { extractPlainText } from "@/features/task/task-utils";
 import { TaskActionsMenu } from "@/features/task/header/task-actions-menu";
-import { TaskPropertyChips } from "@/features/task/task-page/task-property-chips";
+import { TaskPageStatusRow } from "@/features/task/task-page/task-page-status-row";
+import { TaskSummary } from "@/features/task/shared/task-summary";
 import { TaskSidePanel } from "@/features/task/task-page/task-side-panel";
 import { TASK_MOBILE_NAV_HEIGHT } from "@/features/task/task-page/task-side-panel/task-mobile-nav";
 import { useTaskSidePanel } from "@/features/task/task-page/hooks/useTaskSidePanel";
@@ -29,7 +31,14 @@ import { useCommitOnLeave } from "@/features/task/task-page/hooks/useCommitOnLea
 import { useTaskPanelFocus } from "@/features/task/task-page/hooks/useTaskPanelFocus";
 import { useTaskCommentShortcut } from "@/features/task/activity/hooks/useTaskCommentShortcut";
 
-export function TaskPage({ projectId }: { projectId: number }) {
+export function TaskPage({
+  projectId,
+  actionsSlot,
+}: {
+  projectId: number;
+  /** Where the ⋯ menu goes on a phone: a spot in the page header. */
+  actionsSlot: HTMLElement | null;
+}) {
   const { state: task, setState: setTask } = useContext(TaskContext);
   const { SetProject, SetWorkflow, SetStages, SetChecklists, SetTasks } =
     useContext(ProjectContext);
@@ -151,6 +160,21 @@ export function TaskPage({ projectId }: { projectId: number }) {
     );
   }
 
+  const actionsMenu = (
+    <TaskActionsMenu
+      task={task}
+      projectId={projectId}
+      onDelete={handleDelete}
+      onCopyAsMarkdown={handleCopyAsMarkdown}
+      onCopyAsPlainText={handleCopyAsPlainText}
+      isEditorReady={editorReady}
+      triggerClassName={cn(
+        "shrink-0",
+        isMobile ? DRAWER_ICON_BUTTON : "self-start",
+      )}
+    />
+  );
+
   return (
     <div className="flex flex-1 min-h-0 w-full">
       <div
@@ -159,25 +183,22 @@ export function TaskPage({ projectId }: { projectId: number }) {
         style={isMobile ? { paddingBottom: TASK_MOBILE_NAV_HEIGHT } : undefined}
       >
         <div className="flex flex-col gap-2 w-full max-w-4xl mx-auto p-3 sm:p-6">
-          <div className="flex items-start gap-1">
-            <EditableTaskName ref={nameRef} onChange={handleTaskChanges} />
-            <TaskActionsMenu
-              task={task}
-              projectId={projectId}
-              onDelete={handleDelete}
-              onCopyAsMarkdown={handleCopyAsMarkdown}
-              onCopyAsPlainText={handleCopyAsPlainText}
-              isEditorReady={editorReady}
-              triggerClassName={cn(
-                "shrink-0 self-start",
-                isMobile && cn(DRAWER_ICON_BUTTON, "-mt-1"),
-              )}
-            />
-          </div>
+          <TaskPageStatusRow />
 
-          <TaskPropertyChips
-            onOpenDetails={isMobile ? () => panel.show("details") : undefined}
-          />
+          <div className="flex items-start gap-1">
+            <EditableTaskName
+              ref={nameRef}
+              onChange={handleTaskChanges}
+              leadingIcon="type"
+              showIconOnMobile
+            />
+            {!isMobile && actionsMenu}
+          </div>
+          {isMobile &&
+            actionsSlot &&
+            createPortal(actionsMenu, actionsSlot)}
+
+          <TaskSummary fitContainer className="px-1 pb-2" />
 
           <RichEditor
             key={task.ID}

@@ -17,7 +17,8 @@ import { TaskContext } from "@/contexts/task/TaskContext";
 import { cn } from "@/lib/utils";
 import { RailCountBadge } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-count-badge";
 import { useTaskPanelSummary } from "@/features/task/task-page/hooks/useTaskPanelSummary";
-import { RailLinkProgress } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-link-progress";
+import { RailBlockerCount } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-blocker-count";
+import { RailSubtaskProgress } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-subtask-progress";
 import { RailLinksCard } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-links-card";
 import {
   HoverCard,
@@ -30,8 +31,10 @@ import {
  * panel tab, each a toggle like an activity bar. Clicking a tab opens the
  * panel on it or switches to it; clicking the current tab closes the panel.
  * While the panel is open, the current tab's group is highlighted with an
- * edge indicator. The Links tab also summarizes blocker and subtask progress,
- * all one click target with one hover card.
+ * edge indicator. The Links tab also summarizes blockers (a badge of the
+ * unresolved ones) and subtask progress (a vertical bar), all one click
+ * target with one hover card. These stand in for the drawer's header
+ * signals, which the task page has no header for.
  * Must render inside `Tabs`.
  */
 export function TaskPanelRail({
@@ -51,10 +54,14 @@ export function TaskPanelRail({
   const { blockers, subtasks, commentCount } = useTaskPanelSummary(task.ID);
   const hasBlockers = !!blockers?.type && blockers.total > 0;
   const hasSubtasks = !!subtasks?.type && subtasks.total > 0;
+  // The rail flags blockers only while one is unresolved; the hover card
+  // still shows their progress once all are resolved.
+  const showBlockers = hasBlockers && blockers.done < blockers.total;
 
   const linksLabel = [
     `Links: ${linkCount}`,
-    hasBlockers && `blockers ${blockers.done} of ${blockers.total} resolved`,
+    hasBlockers &&
+      `${blockers.total - blockers.done} unresolved blockers of ${blockers.total}`,
     hasSubtasks && `subtasks ${subtasks.done} of ${subtasks.total} done`,
   ]
     .filter(Boolean)
@@ -108,14 +115,14 @@ export function TaskPanelRail({
                 <LinkIcon />
               </RailCountBadge>
             </span>
-            {(hasBlockers || hasSubtasks) && (
-              <span className="flex flex-col items-center gap-1 pb-2">
+            {(showBlockers || hasSubtasks) && (
+              <span className="flex flex-col items-center gap-1.5 pb-2">
                 <span aria-hidden className="w-5 border-t border-border" />
-                {hasBlockers && (
-                  <RailLinkProgress type={blockers.type!} progress={blockers} />
+                {showBlockers && (
+                  <RailBlockerCount type={blockers.type!} progress={blockers} />
                 )}
                 {hasSubtasks && (
-                  <RailLinkProgress type={subtasks.type!} progress={subtasks} />
+                  <RailSubtaskProgress progress={subtasks} />
                 )}
               </span>
             )}
