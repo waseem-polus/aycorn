@@ -1,4 +1,4 @@
-import { PlusIcon, SquareDashedIcon } from "lucide-react";
+import { GroupIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConditionBuilder } from "@/features/task-filters/conditions/condition-builder-context";
 
@@ -28,7 +28,7 @@ export function AddNodeButtons({ groupId, canAddGroup }: Props) {
           className="text-muted-foreground"
           onClick={() => tree.addGroup(groupId)}
         >
-          <SquareDashedIcon />
+          <GroupIcon />
           Group
         </Button>
       )}

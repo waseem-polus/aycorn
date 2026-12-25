@@ -1,4 +1,4 @@
-import { GripVerticalIcon, SquareDashedIcon } from "lucide-react";
+import { GripVerticalIcon, GroupIcon } from "lucide-react";
 import { useConditionBuilder } from "@/features/task-filters/conditions/condition-builder-context";
 import { PropertyIcon } from "@/features/task-filters/conditions/condition-builder/property-icon";
 import {
@@ -16,7 +16,7 @@ export function DragPreview({ node }: { node: ConditionNode }) {
       const n = countCompleteLeaves(node);
       return (
         <>
-          <SquareDashedIcon className="size-4 text-muted-foreground" />
+          <GroupIcon className="size-4 text-muted-foreground" />
           Group · {n} condition{n === 1 ? "" : "s"}
         </>
       );

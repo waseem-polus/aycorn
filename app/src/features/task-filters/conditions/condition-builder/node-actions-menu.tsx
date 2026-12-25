@@ -2,9 +2,9 @@ import {
   ArrowDownIcon,
   ArrowUpIcon,
   CopyIcon,
+  GroupIcon,
   MoreHorizontalIcon,
   PlusIcon,
-  SquareDashedIcon,
   Trash2Icon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -64,7 +64,7 @@ export function NodeActionsMenu({ nodeId, kind }: Props) {
             </DropdownMenuItem>
             {canAddSubgroup && (
               <DropdownMenuItem onSelect={() => tree.addGroup(nodeId)}>
-                <SquareDashedIcon />
+                <GroupIcon />
                 Add subgroup
               </DropdownMenuItem>
             )}
@@ -73,7 +73,7 @@ export function NodeActionsMenu({ nodeId, kind }: Props) {
         )}
         {canWrap(tree.root, nodeId) && (
           <DropdownMenuItem onSelect={() => tree.wrapInGroup(nodeId)}>
-            <SquareDashedIcon />
+            <GroupIcon />
             Wrap in group
           </DropdownMenuItem>
         )}
