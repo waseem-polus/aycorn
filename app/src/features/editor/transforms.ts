@@ -22,6 +22,8 @@ import {
   PathApi,
 } from "platejs";
 
+import { openInsertedEquation } from "@/features/editor/equation-auto-open";
+
 const ACTION_THREE_COLUMNS = "action_three_columns";
 
 const insertList = (editor: PlateEditor, type: string) => {
@@ -47,7 +49,10 @@ const insertBlockMap: Record<
   [KEYS.audio]: (editor) => insertAudioPlaceholder(editor, { select: true }),
   [KEYS.callout]: (editor) => insertCallout(editor, { select: true }),
   [KEYS.codeBlock]: (editor) => insertCodeBlock(editor, { select: true }),
-  [KEYS.equation]: (editor) => insertEquation(editor, { select: true }),
+  [KEYS.equation]: (editor) => {
+    insertEquation(editor, { select: true });
+    openInsertedEquation(editor);
+  },
   [KEYS.file]: (editor) => insertFilePlaceholder(editor, { select: true }),
   [KEYS.img]: (editor) =>
     insertMedia(editor, {
@@ -70,8 +75,10 @@ const insertInlineMap: Record<
   (editor: PlateEditor, type: string) => void
 > = {
   [KEYS.date]: (editor) => insertDate(editor, { select: true }),
-  [KEYS.inlineEquation]: (editor) =>
-    insertInlineEquation(editor, "", { select: true }),
+  [KEYS.inlineEquation]: (editor) => {
+    insertInlineEquation(editor, "", { select: true });
+    openInsertedEquation(editor);
+  },
   [KEYS.link]: (editor) => triggerFloatingLink(editor, { focused: true }),
 };
 
@@ -101,6 +108,8 @@ export const insertBlock = (
       return;
     }
 
+    const currentRef = editor.api.pathRef(path);
+
     if (type in insertBlockMap) {
       insertBlockMap[type](editor, type);
     } else {
@@ -110,9 +119,14 @@ export const insertBlock = (
       });
     }
 
-    if (!isSameBlockType) {
-      editor.tf.removeNodes({ previousEmptyBlock: true });
-    }
+    // Drop the empty block the new one was inserted after. Some blocks convert
+    // it in place instead, or land elsewhere (a table inserted from a cell).
+    const currentPath = currentRef.unref();
+    if (isSameBlockType || !isCurrentBlockEmpty || !currentPath) return;
+    const isFollowedByNewBlock =
+      !!editor.selection &&
+      PathApi.isCommon(PathApi.next(currentPath), editor.selection.focus.path);
+    if (isFollowedByNewBlock) editor.tf.removeNodes({ at: currentPath });
   });
 };
 

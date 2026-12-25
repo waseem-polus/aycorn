@@ -15,7 +15,7 @@ import { ProjectContext } from "@/contexts/project/ProjectContext";
 import type { Task } from "@/types/types";
 import { useIsMobile } from "@/hooks/useMobile";
 import { RichEditor } from "@/features/editor/rich-editor";
-import { editorHandlesEscape } from "@/features/editor/hooks/useBlockSelectionFocusGuard";
+import { editorHandlesEscape } from "@/features/editor/editor-escape";
 import { TaskEditorHeader } from "@/features/task/header/task-editor-header";
 import { TaskPropertiesList } from "@/features/task/properties/task-properties-list";
 import type { Value } from "platejs";

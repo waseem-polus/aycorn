@@ -1,9 +1,6 @@
 import { useEffect } from "react";
 
-const SHADOW_INPUT = ".slate-shadow-input";
-
-const isShadowInput = (target: EventTarget | null) =>
-  target instanceof Element && target.matches(SHADOW_INPUT);
+import { isBlockSelectionInput } from "@/features/editor/editor-escape";
 
 /**
  * Lets block selection hold focus while the editor is inside a modal drawer.
@@ -16,7 +13,10 @@ const isShadowInput = (target: EventTarget | null) =>
 export const useBlockSelectionFocusGuard = () => {
   useEffect(() => {
     const guard = (event: FocusEvent) => {
-      if (isShadowInput(event.target) || isShadowInput(event.relatedTarget)) {
+      if (
+        isBlockSelectionInput(event.target) ||
+        isBlockSelectionInput(event.relatedTarget)
+      ) {
         event.stopPropagation();
       }
     };
@@ -27,21 +27,4 @@ export const useBlockSelectionFocusGuard = () => {
       document.body.removeEventListener("focusout", guard);
     };
   }, []);
-};
-
-/**
- * Whether the editor has its own use for an Escape pressed on `target`, so a
- * drawer around it shouldn't close: closing the link popover, cancelling the
- * slash menu, or selecting and deselecting blocks (desktop only, like the block
- * selection plugin).
- */
-export const editorHandlesEscape = (
-  target: EventTarget | null,
-  { blockSelection }: { blockSelection: boolean },
-) => {
-  if (!(target instanceof Element)) return false;
-  if (isShadowInput(target)) return true;
-  if (target.closest("[data-slot='floating-link']")) return true;
-  if (!target.closest("[data-slate-editor]")) return false;
-  return blockSelection || target.matches("input[role='combobox']");
 };

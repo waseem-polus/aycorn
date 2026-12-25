@@ -15,12 +15,13 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
+import { useEquationPopover } from "@/features/editor/hooks/useEquationPopover";
 import { cn } from "@/lib/utils";
 
 export function EquationElement(props: PlateElementProps<TEquationElement>) {
   const { children, element } = props;
   const readOnly = useReadOnly();
-  const [open, setOpen] = React.useState(false);
+  const { open, setOpen, onCloseAutoFocus } = useEquationPopover(element);
   const katexRef = React.useRef<HTMLDivElement>(null);
 
   useEquationElement({ element, katexRef, options: { throwOnError: false } });
@@ -55,7 +56,10 @@ export function EquationElement(props: PlateElementProps<TEquationElement>) {
       ) : (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>{display}</PopoverTrigger>
-          <PopoverContent className="w-80 space-y-2">
+          <PopoverContent
+            className="w-80 space-y-2"
+            onCloseAutoFocus={onCloseAutoFocus}
+          >
             <Textarea
               {...inputProps}
               ref={inputRef}
@@ -80,7 +84,7 @@ export function InlineEquationElement(
 ) {
   const { children, element } = props;
   const readOnly = useReadOnly();
-  const [open, setOpen] = React.useState(false);
+  const { open, setOpen, onCloseAutoFocus } = useEquationPopover(element);
   const katexRef = React.useRef<HTMLSpanElement>(null);
 
   useEquationElement({ element, katexRef: katexRef as any, options: { throwOnError: false } });
@@ -115,7 +119,10 @@ export function InlineEquationElement(
       ) : (
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>{display}</PopoverTrigger>
-          <PopoverContent className="w-72 space-y-2">
+          <PopoverContent
+            className="w-72 space-y-2"
+            onCloseAutoFocus={onCloseAutoFocus}
+          >
             <Textarea
               {...inputProps}
               ref={inputRef}
