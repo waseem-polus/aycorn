@@ -4,7 +4,7 @@ import { ProjectProvider } from "@/contexts/project/ProjectProvider";
 import { TaskProvider } from "@/contexts/task/TaskProvider";
 import { TaskPage } from "@/features/task/task-page/task-page";
 import { useTaskQuery } from "@/queries/useTaskQuery";
-import { useContext, useState } from "react";
+import { useContext } from "react";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,13 +13,7 @@ export const Route = createFileRoute("/task/$taskId")({
   component: RouteComponent,
 });
 
-function TaskPageHeader({
-  projectId,
-  actionsRef,
-}: {
-  projectId: number;
-  actionsRef: (element: HTMLDivElement | null) => void;
-}) {
+function TaskPageHeader({ projectId }: { projectId: number }) {
   const { Project } = useContext(ProjectContext);
   const { state: task } = useContext(TaskContext);
 
@@ -34,17 +28,13 @@ function TaskPageHeader({
         },
         task.Name || "Task",
       ]}
-    >
-      {/* The task page puts its ⋯ menu here on a phone. */}
-      <div ref={actionsRef} className="contents" />
-    </PageHeader>
+    />
   );
 }
 
 function RouteComponent() {
   const { taskId } = Route.useParams();
   const { data: task, isFetchedAfterMount } = useTaskQuery(Number(taskId));
-  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
 
   // TaskProvider and the editor seed once, so never from a cached copy: it can
   // predate the last edits, and typing in it would save the old body over them.
@@ -76,15 +66,9 @@ function RouteComponent() {
       */}
       <TaskProvider key={`${task.ID}-${task.ProjectID}`} defaultState={task}>
         <Page>
-          <TaskPageHeader
-            projectId={task.ProjectID}
-            actionsRef={setActionsSlot}
-          />
+          <TaskPageHeader projectId={task.ProjectID} />
           <PageContent flush>
-            <TaskPage
-              projectId={task.ProjectID}
-              actionsSlot={actionsSlot}
-            />
+            <TaskPage projectId={task.ProjectID} />
           </PageContent>
         </Page>
       </TaskProvider>

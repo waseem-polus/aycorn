@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { PageHeaderActions } from "@/components/page/Page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -30,14 +30,7 @@ import { useCommitOnLeave } from "@/features/task/task-page/hooks/useCommitOnLea
 import { useTaskPanelFocus } from "@/features/task/task-page/hooks/useTaskPanelFocus";
 import { useTaskCommentShortcut } from "@/features/task/activity/hooks/useTaskCommentShortcut";
 
-export function TaskPage({
-  projectId,
-  actionsSlot,
-}: {
-  projectId: number;
-  /** Where the ⋯ menu goes on a phone: a spot in the page header. */
-  actionsSlot: HTMLElement | null;
-}) {
+export function TaskPage({ projectId }: { projectId: number }) {
   const { state: task, setState: setTask } = useContext(TaskContext);
   const { SetProject, SetWorkflow, SetStages, SetChecklists, SetTasks } =
     useContext(ProjectContext);
@@ -193,9 +186,7 @@ export function TaskPage({
             />
             {!isMobile && actionsMenu}
           </div>
-          {isMobile &&
-            actionsSlot &&
-            createPortal(actionsMenu, actionsSlot)}
+          {isMobile && <PageHeaderActions>{actionsMenu}</PageHeaderActions>}
 
           <RichEditor
             key={task.ID}

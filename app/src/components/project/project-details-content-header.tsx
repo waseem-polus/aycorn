@@ -1,4 +1,5 @@
 import { useContext, useRef, useState } from "react";
+import { PageHeaderActions } from "@/components/page/Page";
 import { useFocusAndSelect } from "@/hooks/useFocusAndSelect";
 import { EditableProjectName } from "@/components/project/editable-project-name";
 import { ProjectIconPicker } from "@/features/projects/project-icon-picker";
@@ -18,6 +19,13 @@ export function ProjectContentHeader() {
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const { Project } = useContext(ProjectContext);
   const isMobile = useIsMobile();
+
+  const actionsMenu = (
+    <ProjectDropdownMenu
+      onRenameClick={() => setTimeout(focusAndSelect, 0)}
+      onDeleteClick={() => setIsDeleteDialogOpen(true)}
+    />
+  );
 
   const workflowSwitch = useProjectPageCommands({
     onRename: focusAndSelect,
@@ -40,11 +48,10 @@ export function ProjectContentHeader() {
 
         <EditableProjectName ref={editableRef} />
 
-        <ProjectDropdownMenu
-          onRenameClick={() => setTimeout(focusAndSelect, 0)}
-          onDeleteClick={() => setIsDeleteDialogOpen(true)}
-        />
+        {!isMobile && actionsMenu}
       </div>
+
+      {isMobile && <PageHeaderActions>{actionsMenu}</PageHeaderActions>}
 
       <DeleteProjectDialog
         open={isDeleteDialogOpen}

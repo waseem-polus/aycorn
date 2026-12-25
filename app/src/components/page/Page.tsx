@@ -13,7 +13,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import React from "react";
+import React, { createContext, useContext, useState } from "react";
+import { createPortal } from "react-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { SelectionContext, useSelection } from "@/hooks/useSelection";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -22,13 +23,36 @@ import { Link } from "@tanstack/react-router";
 import { MobileBreadcrumb } from "@/components/page/mobile-breadcrumb";
 import { CommandPaletteButton } from "@/features/command-palette/command-palette-button";
 
+type HeaderSlot = {
+  element: HTMLElement | null;
+  setElement: (element: HTMLElement | null) => void;
+};
+
+const HeaderSlotContext = createContext<HeaderSlot>({
+  element: null,
+  setElement: () => {},
+});
+
 export function Page({ children }: { children: React.ReactNode }) {
+  const [element, setElement] = useState<HTMLElement | null>(null);
+
   return (
-    <div className="flex flex-col h-svh overflow-hidden">
-      {children}
-      <Toaster />
-    </div>
+    <HeaderSlotContext.Provider value={{ element, setElement }}>
+      <div className="flex flex-col h-svh overflow-hidden">
+        {children}
+        <Toaster />
+      </div>
+    </HeaderSlotContext.Provider>
   );
+}
+
+/**
+ * Renders into the phone header, left of search and the side nav, from anywhere
+ * inside the `Page`. For a ⋯ menu whose state lives down in the page's content.
+ */
+export function PageHeaderActions({ children }: { children: React.ReactNode }) {
+  const { element } = useContext(HeaderSlotContext);
+  return element && createPortal(children, element);
 }
 
 export function PageContent({
@@ -117,6 +141,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
+  const { setElement } = useContext(HeaderSlotContext);
 
   return (
     // Sticky and opaque on mobile though nothing scrolls it: without a pinned,
@@ -179,11 +204,21 @@ export function PageHeader({
           </Breadcrumb>
         )}
         <div className="ml-auto flex items-center gap-1 md:gap-2">
-          <CommandPaletteButton />
-          {isMobile && (
-            <SidebarTrigger className="size-11 text-muted-foreground [&_svg]:size-5" />
+          {/* A page's own actions lead on a phone, so search and the side nav
+              stay in the same spot on every page. */}
+          {isMobile ? (
+            <>
+              <div ref={setElement} className="contents" />
+              {children}
+              <CommandPaletteButton />
+              <SidebarTrigger className="size-11 text-muted-foreground [&_svg]:size-5" />
+            </>
+          ) : (
+            <>
+              <CommandPaletteButton />
+              {children}
+            </>
           )}
-          {children}
         </div>
       </div>
     </header>
