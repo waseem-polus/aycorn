@@ -36,6 +36,8 @@ export function BlockSelection(props: PlateElementProps) {
         active: isBlockSelected && !isDragging,
       })}
       data-slot="block-selection"
+      // Without this the caret can land in here, costing an extra arrow press.
+      contentEditable={false}
     />
   );
 }

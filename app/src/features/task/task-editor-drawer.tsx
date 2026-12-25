@@ -15,6 +15,7 @@ import { ProjectContext } from "@/contexts/project/ProjectContext";
 import type { Task } from "@/types/types";
 import { useIsMobile } from "@/hooks/useMobile";
 import { RichEditor } from "@/features/editor/rich-editor";
+import { editorHandlesEscape } from "@/features/editor/hooks/useBlockSelectionFocusGuard";
 import { TaskEditorHeader } from "@/features/task/header/task-editor-header";
 import { TaskPropertiesList } from "@/features/task/properties/task-properties-list";
 import type { Value } from "platejs";
@@ -265,9 +266,15 @@ export default function TaskEditorDrawer({
       {children && <DrawerTrigger asChild>{children}</DrawerTrigger>}
       <DrawerContent
         className="md:min-w-3xl p-0 overflow-x-visible box-border rounded-lg data-[vaul-drawer-direction=bottom]:h-[calc(100dvh-var(--header-height))] data-[vaul-drawer-direction=bottom]:max-h-dvh"
-        // Escape closes an open picker page before the drawer.
+        // Escape closes an open picker page, or acts in the editor, before it
+        // closes the drawer.
         onEscapeKeyDown={(e) => {
-          if (subPageHost.current?.closeSubPage()) e.preventDefault();
+          if (
+            subPageHost.current?.closeSubPage() ||
+            editorHandlesEscape(e.target, { blockSelection: !isMobile })
+          ) {
+            e.preventDefault();
+          }
         }}
       >
         {/* Commands from inside the drawer (its actions menu) list first. */}

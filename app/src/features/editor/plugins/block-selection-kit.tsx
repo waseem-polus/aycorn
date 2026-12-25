@@ -1,6 +1,5 @@
-import { AIChatPlugin } from "@platejs/ai/react";
 import { BlockSelectionPlugin } from "@platejs/selection/react";
-import { getPluginTypes, isHotkey, KEYS } from "platejs";
+import { getPluginTypes, KEYS } from "platejs";
 
 import { BlockSelection } from "@/components/ui/block-selection";
 
@@ -20,8 +19,8 @@ export const BlockSelectionKit = [
   BlockSelectionPlugin.configure(({ editor }) => ({
     options: {
       areaOptions: {
-        boundaries: `#${editor.meta.uid}`,
-        container: `#${editor.meta.uid}`,
+        // `boundaries` and `container` are left to the plugin: the editor has
+        // no uid yet when this runs, so setting them here breaks drag-select.
         features: { singleTap: { allow: false } },
         behaviour: {
           scrolling: { speedDivider: 0.8 },
@@ -33,11 +32,6 @@ export const BlockSelectionKit = [
         !getPluginTypes(editor, [KEYS.column, KEYS.codeLine, KEYS.td]).includes(
           element.type,
         ),
-      onKeyDownSelecting: (editor, e) => {
-        if (isHotkey("mod+j")(e)) {
-          editor.getApi(AIChatPlugin).aiChat.show();
-        }
-      },
     },
     render: {
       belowRootNodes: (props) => <BlockSelection {...(props as any)} />,

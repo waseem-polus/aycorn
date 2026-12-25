@@ -157,11 +157,21 @@ export function LinkFloatingToolbar({
 
   return (
     <>
-      <div ref={insertRef} className={popoverVariants()} {...insertProps}>
+      <div
+        ref={insertRef}
+        className={popoverVariants()}
+        data-slot="floating-link"
+        {...insertProps}
+      >
         {input}
       </div>
 
-      <div ref={editRef} className={popoverVariants()} {...editProps}>
+      <div
+        ref={editRef}
+        className={popoverVariants()}
+        data-slot="floating-link"
+        {...editProps}
+      >
         {editContent}
       </div>
     </>

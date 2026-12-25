@@ -27,6 +27,7 @@ import { TocKit } from "@/features/editor/plugins/toc-kit";
 import { BlockSelectionKit } from "@/features/editor/plugins/block-selection-kit";
 import { CursorOverlayKit } from "./plugins/cursor-overlay-kit";
 import { cn } from "@/lib/utils";
+import { useBlockSelectionFocusGuard } from "@/features/editor/hooks/useBlockSelectionFocusGuard";
 import { TrailingBlockKit } from "./plugins/trailing-block-kit";
 import { ExitBreakKit } from "./plugins/exit-break-kit";
 import { LinkKit } from "./plugins/link-kit";
@@ -50,6 +51,7 @@ export function RichEditor({
   readOnly?: boolean;
 }) {
   const isMobile = useIsMobile();
+  useBlockSelectionFocusGuard();
 
   const desktopOnlyPlugins = [
     ...BlockSelectionKit,
