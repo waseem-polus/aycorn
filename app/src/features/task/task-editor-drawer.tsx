@@ -175,7 +175,13 @@ export default function TaskEditorDrawer({
         onWheel={(e) => e.stopPropagation()}
       >
         <Collapsible open={propertiesOpen} onOpenChange={setPropertiesOpen}>
-          <div className="flex items-start gap-1 mx-3 sm:mx-6 mt-3 sm:mt-6">
+          {/* As on the task page: the task at a glance sits above its name,
+              and stays visible whether or not the properties are open. */}
+          <TaskSummary
+            fitContainer
+            className="px-1 mx-3 sm:mx-6 mt-3 sm:mt-6 pb-2"
+          />
+          <div className="flex items-start gap-1 mx-3 sm:mx-6">
             <EditableTaskName
               ref={nameRef}
               onChange={handleTaskChanges}
@@ -202,8 +208,6 @@ export default function TaskEditorDrawer({
               </Button>
             </CollapsibleTrigger>
           </div>
-          {/* The summary stays visible whether or not the properties are open. */}
-          <TaskSummary className="mx-3 sm:mx-6 pb-2" />
           {/* The animated element carries no padding, border or margin:
                   those can't shrink to height 0, so they'd snap at the ends. */}
           <CollapsibleContent className="overflow-hidden data-[state=open]:animate-collapsible-down data-[state=closed]:animate-collapsible-up data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0">

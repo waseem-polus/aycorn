@@ -22,7 +22,6 @@ import { toast } from "sonner";
 import { extractPlainText } from "@/features/task/task-utils";
 import { TaskActionsMenu } from "@/features/task/header/task-actions-menu";
 import { TaskPageStatusRow } from "@/features/task/task-page/task-page-status-row";
-import { TaskSummary } from "@/features/task/shared/task-summary";
 import { TaskSidePanel } from "@/features/task/task-page/task-side-panel";
 import { TASK_MOBILE_NAV_HEIGHT } from "@/features/task/task-page/task-side-panel/task-mobile-nav";
 import { useTaskSidePanel } from "@/features/task/task-page/hooks/useTaskSidePanel";
@@ -197,8 +196,6 @@ export function TaskPage({
           {isMobile &&
             actionsSlot &&
             createPortal(actionsMenu, actionsSlot)}
-
-          <TaskSummary fitContainer className="px-1 pb-2" />
 
           <RichEditor
             key={task.ID}

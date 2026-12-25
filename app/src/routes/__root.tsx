@@ -64,7 +64,10 @@ function RootComponent() {
             <GlobalCommands />
             <MobileSidebarClose />
             <AppSidebar variant="inset" />
-            <SidebarInset>
+            {/* min-w-0: a flex item won't shrink below its content's
+                min-content width by default, so a long breadcrumb (e.g. a
+                task title) would widen the page and push content off screen. */}
+            <SidebarInset className="min-w-0">
               <Outlet />
             </SidebarInset>
           </TaskDrawerProvider>

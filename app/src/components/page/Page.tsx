@@ -149,7 +149,9 @@ export function PageHeader({
                   <React.Fragment key={item.label}>
                     <BreadcrumbSeparator />
                     <BreadcrumbItem
-                      className={isLast ? "min-w-0" : "min-w-0 w-fit text-nowrap"}
+                      // Only the last crumb (the current page) truncates; the
+                      // links before it keep their full width.
+                      className={isLast ? "min-w-0" : "shrink-0 text-nowrap"}
                     >
                       {!isLast && item.to ? (
                         <BreadcrumbLink asChild>

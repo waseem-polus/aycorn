@@ -1,6 +1,10 @@
 import { useContext, type ReactNode } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
-import { MessageSquareIcon, LinkIcon, SlidersHorizontalIcon } from "lucide-react";
+import {
+  MessageSquareIcon,
+  LinkIcon,
+  SlidersHorizontalIcon,
+} from "lucide-react";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
@@ -18,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { RailCountBadge } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-count-badge";
 import { useTaskPanelSummary } from "@/features/task/task-page/hooks/useTaskPanelSummary";
 import { RailBlockerCount } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-blocker-count";
+import { RailModifiedTime } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-modified-time";
 import { RailSubtaskProgress } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-subtask-progress";
 import { RailLinksCard } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-links-card";
 import {
@@ -31,10 +36,11 @@ import {
  * panel tab, each a toggle like an activity bar. Clicking a tab opens the
  * panel on it or switches to it; clicking the current tab closes the panel.
  * While the panel is open, the current tab's group is highlighted with an
- * edge indicator. The Links tab also summarizes blockers (a badge of the
- * unresolved ones) and subtask progress (a vertical bar), all one click
+ * edge indicator. The Links tab also summarizes blockers (a red pill per
+ * unresolved one) and subtask progress (a vertical bar), all one click
  * target with one hover card. These stand in for the drawer's header
- * signals, which the task page has no header for.
+ * signals, which the task page has no header for; for the same reason the
+ * rail's foot shows when the task was last modified.
  * Must render inside `Tabs`.
  */
 export function TaskPanelRail({
@@ -68,7 +74,7 @@ export function TaskPanelRail({
     .join(", ");
 
   return (
-    <div className="flex flex-col items-center px-1.5 py-3">
+    <div className="flex h-full flex-col items-center px-1.5 py-3">
       <TabsList className="flex-col items-center h-auto w-auto gap-1.5 bg-transparent p-0">
         <RailGroup active={open && tab === "details"}>
           <RailTab value="details" label="Details" onToggle={onToggle}>
@@ -118,17 +124,17 @@ export function TaskPanelRail({
             {(showBlockers || hasSubtasks) && (
               <span className="flex flex-col items-center gap-1.5 pb-2">
                 <span aria-hidden className="w-5 border-t border-border" />
-                {showBlockers && (
-                  <RailBlockerCount type={blockers.type!} progress={blockers} />
-                )}
-                {hasSubtasks && (
-                  <RailSubtaskProgress progress={subtasks} />
-                )}
+                {showBlockers && <RailBlockerCount progress={blockers} />}
+                {hasSubtasks && <RailSubtaskProgress progress={subtasks} />}
               </span>
             )}
           </RailTab>
         </RailGroup>
       </TabsList>
+      {/* The page has no header for it, so the time sits at the rail's foot. */}
+      <div className="mt-auto pt-3">
+        <RailModifiedTime date={task.TimeModified} />
+      </div>
     </div>
   );
 }

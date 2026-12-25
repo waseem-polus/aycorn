@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 import { startOfDay } from "date-fns";
 import { Separator } from "@/components/ui/separator";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
@@ -9,17 +9,20 @@ import { ScheduledFact } from "@/features/task/task-row/scheduled-fact";
 import { cn } from "@/lib/utils";
 
 /**
- * The open task at a glance, under its name in the drawer and on the task
+ * The open task at a glance, above its name in the drawer and on the task
  * page: where it lives, then its date and assignee. `fitContainer` puts those
  * on two lines where the column is narrow (the task page on a phone or beside
  * its open side panel) and makes the location link touch-sized on a phone.
+ * `children` trail the date and assignee.
  */
 export function TaskSummary({
   fitContainer = false,
   className,
+  children,
 }: {
   fitContainer?: boolean;
   className?: string;
+  children?: ReactNode;
 }) {
   const { state: task } = useContext(TaskContext);
   const { Stages } = useContext(ProjectContext);
@@ -60,6 +63,7 @@ export function TaskSummary({
           overdue={overdue}
         />
         <AssigneeFact assignee={task.Assignee} />
+        {children}
       </span>
     </div>
   );

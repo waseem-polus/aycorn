@@ -1,38 +1,33 @@
-import { DynamicIcon, type IconName } from "lucide-react/dynamic";
-import { LinkIcon } from "lucide-react";
-import { stageStrokeClass } from "@/features/stage/stage-palette";
-import { cn } from "@/lib/utils";
-import { RailCountBadge } from "@/features/task/task-page/task-side-panel/task-panel-rail/rail-count-badge";
 import type { RelationshipProgress } from "@/features/task/relationships/queries/useRelationshipProgress";
-import type { TaskRelationshipType } from "@/types/types";
+
+/** Past this many unresolved blockers the stack stops growing; the count doesn't. */
+const MAX_PILLS = 12;
 
 /**
- * The rail's blocker readout inside the Links tab: the blocking type's icon
- * with a red badge counting only the unresolved blockers. The rail renders it
- * only while one is unresolved; the hover card still has resolved progress.
- * Display-only: the tab is the click target.
+ * The rail's blocker readout inside the Links tab: a countdown, not progress.
+ * One red pill per blocker still unresolved (resolved ones simply drop off),
+ * over that count. Shaped like the subtask pills so the two stacks read as a
+ * set, while the red and the lack of empty pills tell them apart. The rail
+ * renders it only while a blocker is unresolved; the hover card still has
+ * resolved progress. Display-only: the tab is the click target.
  */
 export function RailBlockerCount({
-  type,
   progress,
 }: {
-  type: TaskRelationshipType;
   progress: Pick<RelationshipProgress, "done" | "total">;
 }) {
   const unresolved = progress.total - progress.done;
 
   return (
-    <span className="flex py-1">
-      <RailCountBadge
-        count={unresolved}
-        className="border-transparent bg-destructive text-white dark:bg-destructive/60"
-      >
-        <DynamicIcon
-          name={type.Icon as IconName}
-          className={cn("size-4", stageStrokeClass(type.Color))}
-          fallback={() => <LinkIcon className="size-4" />}
-        />
-      </RailCountBadge>
+    <span className="flex flex-col items-center gap-1.5">
+      <span className="flex flex-col gap-0.5">
+        {Array.from({ length: Math.min(unresolved, MAX_PILLS) }, (_, index) => (
+          <span key={index} className="h-1.5 w-6 rounded-full bg-destructive" />
+        ))}
+      </span>
+      <span className="text-[0.65rem] leading-none tabular-nums text-destructive">
+        {unresolved}
+      </span>
     </span>
   );
 }

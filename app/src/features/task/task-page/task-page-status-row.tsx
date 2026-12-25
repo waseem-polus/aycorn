@@ -1,16 +1,17 @@
 import { useContext } from "react";
-import { RelativeTimeWithTooltip } from "@/components/relative-time-with-tooltip";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { TaskContext } from "@/contexts/task/TaskContext";
 import { useIsMobile } from "@/hooks/useMobile";
 import { TaskHealthSignals } from "@/features/task/header/task-health-signals";
+import { TaskSummary } from "@/features/task/shared/task-summary";
 import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
 
 /**
- * Above the task page's title: when the task was last modified, then the
- * stage. On desktop the side rail's Links tab carries subtask progress and
- * unresolved blockers; a phone has no rail (its bottom nav leaves progress
- * out), so they stay here.
+ * Above the task page's title: the task at a glance (where it lives, its date
+ * and assignee) on the left, the stage on its own on the right. On desktop
+ * the side rail carries subtask progress, unresolved blockers and the
+ * modified time; a phone has no rail, so its progress and blockers trail
+ * the date and assignee, leaving the stage alone.
  */
 export function TaskPageStatusRow() {
   const { state: task } = useContext(TaskContext);
@@ -19,18 +20,18 @@ export function TaskPageStatusRow() {
   const isMobile = useIsMobile();
 
   return (
-    <div className="flex min-h-6 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-1">
-      <RelativeTimeWithTooltip
-        date={task.TimeModified}
-        label="Modified"
-        // "9h ago" keeps a phone's row on one line.
-        compact={isMobile}
-        className="text-xs"
-      />
-      <div className="ml-auto flex items-center gap-2">
-        {isMobile && <TaskHealthSignals />}
-        {stage && <WorkflowStageChip stage={stage} className="max-w-40" />}
+    <div className="flex items-start gap-3 px-1">
+      {/* Wraps onto two lines where the column is narrow. */}
+      <div className="min-w-0 flex-1">
+        <TaskSummary fitContainer>
+          {isMobile && <TaskHealthSignals />}
+        </TaskSummary>
       </div>
+      {stage && (
+        <div className="flex shrink-0 items-center max-md:min-h-11">
+          <WorkflowStageChip stage={stage} className="max-w-40" />
+        </div>
+      )}
     </div>
   );
 }
