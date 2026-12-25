@@ -41,6 +41,8 @@ type Props = {
    * Clear (with the count) in their header instead.
    */
   showHeader?: boolean;
+  /** Extra header buttons, after Clear all — e.g. the ad hoc filter's Save. */
+  headerActions?: React.ReactNode;
 };
 
 /** Every droppable carries the group it belongs to; end zones also flag `end`. */
@@ -51,7 +53,12 @@ type DropData = { groupId: string; end?: boolean };
  * and the tree. Owns drag and drop for the whole tree so nodes can move
  * between groups, not just within one.
  */
-export function ConditionBuilder({ tree, sources, showHeader = true }: Props) {
+export function ConditionBuilder({
+  tree,
+  sources,
+  showHeader = true,
+  headerActions,
+}: Props) {
   const { root } = tree;
   const { linkTypes, linkTaskSource } = useLinkConditionData();
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -147,15 +154,18 @@ export function ConditionBuilder({ tree, sources, showHeader = true }: Props) {
                   <Badge variant="secondary">{tree.completeCount}</Badge>
                 )}
               </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-7 text-muted-foreground"
-                disabled={root.children.length === 0}
-                onClick={tree.clearAll}
-              >
-                Clear all
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-muted-foreground"
+                  disabled={root.children.length === 0}
+                  onClick={tree.clearAll}
+                >
+                  Clear all
+                </Button>
+                {headerActions}
+              </div>
             </div>
           </div>
         )}

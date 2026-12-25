@@ -38,7 +38,7 @@ type Props = {
 /**
  * The toolbar's Filter button: opens the condition builder on the view's
  * unsaved ad hoc tree, so filtering needs no name and nothing saved. Edits
- * apply live; "Save filter" promotes the tree to a pinned saved filter.
+ * apply live; "Save" promotes the tree to a pinned saved filter.
  *
  * Opened with no conditions it's just the property list; picking one adds
  * the first condition and the full editor takes over. Clearing every
@@ -148,26 +148,29 @@ export function AdhocFilterPopover({ api, sources }: Props) {
             }}
           />
         ) : (
-          <>
-            <ConditionBuilder tree={tree} sources={sources} />
-
-            <SaveFilterPopover
-              open={saveOpen}
-              onOpenChange={setSaveOpen}
-              onSave={saveAsFilter}
-              align="start"
-              trigger={
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={adhoc.count === 0}
-                >
-                  <SavePlusIcon />
-                  Save filter
-                </Button>
-              }
-            />
-          </>
+          <ConditionBuilder
+            tree={tree}
+            sources={sources}
+            headerActions={
+              <SaveFilterPopover
+                open={saveOpen}
+                onOpenChange={setSaveOpen}
+                onSave={saveAsFilter}
+                align="end"
+                trigger={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="h-7"
+                    disabled={adhoc.count === 0}
+                  >
+                    <SavePlusIcon />
+                    Save
+                  </Button>
+                }
+              />
+            }
+          />
         )}
       </PopoverContent>
     </Popover>
