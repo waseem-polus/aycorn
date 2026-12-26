@@ -93,6 +93,7 @@ If something is already at these sizes and still feels small, the next step is 4
 - **No toggle groups.** Segmented choices are too wide for a phone: use a `DrawerSelect` ("Match [All ▾] of the following"), with a description on each option.
 - **Reorderable lists** use a grip at the row's left (`data-drag-handle`, `touch-action: none`) — only the grip drags, so the list still scrolls.
 - **Reordering as a mode.** On a page whose main job isn't ordering (the projects page), grips stay hidden until **Reorder** is picked from a ⋯ sheet. A bar with Done (and Escape) then replaces the toolbar, and rows shrink to a name with a grip at the **right** edge (within thumb reach), so a drag covers less distance and a tap doesn't navigate.
+- **Dragging across columns.** A board shows one column on a phone, so dragging a card swaps the board for a vertical list of the columns it can drop on (`features/views/board/kanban-board/drop-bucket-list.tsx`). The card shrinks to a name above the finger, and a toast says where it went, with **Show** to scroll there. Releasing outside the list cancels.
 - **Rows with a secondary action** (a view's settings, a filter's edit) put a 44px ghost icon button at the row's right edge. The row's own tap still does the main thing.
 - **Wording.** Say what the phone layout shows: "Move up/Move down", not left/right.
 - **Search fields aren't auto-focused**, so the keyboard doesn't cover the list on open. Enter picks the first match, and arrow keys move through rows.

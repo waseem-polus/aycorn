@@ -36,7 +36,10 @@ export function BoardColumn({ column, getItemProps, lastDrop, create }: Props) {
   );
 
   return (
-    <div className="min-w-64 w-full overflow-hidden flex flex-col gap-2 p-1 h-full min-h-full">
+    <div
+      data-column={column.key}
+      className="min-w-64 w-full overflow-hidden flex flex-col gap-2 p-1 h-full min-h-full"
+    >
       <div className="flex justify-between items-center shrink">
         <div className="p-2 flex-1 min-w-0">
           <span className="flex items-center gap-2 text-foreground">

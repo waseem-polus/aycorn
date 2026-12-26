@@ -3,19 +3,30 @@ import {
   DndContext,
   DragOverlay,
   TouchSensor,
+  pointerWithin,
+  rectIntersection,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
   type DropAnimation,
 } from "@dnd-kit/core";
 import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
+import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
 import { KanbanItem } from "@/components/project/views/kanbanView/kanban-item";
 import { isUnchangedBy } from "@/features/task/shared/shared-task-type";
 import type { BoardColumn as Column } from "@/features/views/board/board-columns";
 import { BoardColumn } from "@/features/views/board/kanban-board/board-column";
+import {
+  columnKeyOf,
+  isBucketId,
+} from "@/features/views/board/kanban-board/bucket-id";
+import { DraggedTaskChip } from "@/features/views/board/kanban-board/dragged-task-chip";
+import { DropBucketList } from "@/features/views/board/kanban-board/drop-bucket-list";
+import { useIsMobile } from "@/hooks/useMobile";
 import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { useSharedSelection } from "@/hooks/useSelection";
 import { useMergedRefs } from "@/hooks/useMergedRefs";
@@ -34,6 +45,15 @@ const overlayDropAnimation: DropAnimation = {
   },
 };
 
+/** With the drop list up, only the bucket under the finger counts. */
+const bucketCollision: CollisionDetection = (args) =>
+  pointerWithin({
+    ...args,
+    droppableContainers: args.droppableContainers.filter((c) =>
+      isBucketId(String(c.id)),
+    ),
+  });
+
 type Props = {
   columns: Column[];
   /** Cache target for the drop's update; null on cross-project boards. */
@@ -47,10 +67,15 @@ type Props = {
  * A drop writes the target column's `changes` onto the task (or the whole
  * selection, in one bulk request). Drag-move carve-out: the cards move at
  * once and revert if the server rejects it.
+ *
+ * On a phone only one column fits, so a drag swaps the board for a vertical
+ * list of the columns to drop on.
  */
 export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
   const { update, bulkUpdate } = useTaskMutation(projectId);
   const [draggedTask, setDraggedTask] = useState<ChecklistTask | null>(null);
+  const isMobile = useIsMobile();
+  const bucketListRef = useRef<HTMLUListElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = useMergedRefs(
     scrollContainerRef,
@@ -89,12 +114,34 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
   const { getItemProps, wrapDragStart, wrapDragEnd } = useSharedSelection();
   const allTasks = columns.flatMap((c) => c.tasks);
 
+  const columnAt = (over: DragEndEvent["over"]) =>
+    over && columns.find((c) => c.key === columnKeyOf(String(over.id)));
+
+  // The card may land in a column that's off screen, so a phone says where it
+  // went and offers to go there.
+  const showColumn = (key: string) =>
+    scrollContainerRef.current
+      ?.querySelector(`[data-column="${key}"]`)
+      ?.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+
+  const toastMoved = (message: string, column: Column) =>
+    toast.success(message, {
+      action: isMobile
+        ? { label: "Show", onClick: () => showColumn(column.key) }
+        : undefined,
+      actionButtonStyle: { minHeight: 44, minWidth: 64 },
+    });
+
   const handleDragEnd = wrapDragEnd(
     (e: DragEndEvent) => {
       preserveScroll();
       const task = draggedTask;
       setDraggedTask(null);
-      const target = columns.find((c) => c.key === e.over?.id);
+      const target = columnAt(e.over);
       if (!task || !target || isUnchangedBy(task, target.changes)) return;
       const reason = target.rejects(task);
       if (reason) {
@@ -108,13 +155,21 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
         columnIndexOf(task.ID),
         columns.indexOf(target),
       );
-      update.mutate({ ...task, ...target.changes } as Task);
+      update.mutate({ ...task, ...target.changes } as Task, {
+        onSuccess: () => {
+          if (isMobile)
+            toastMoved(
+              `Moved “${task.Name || "Untitled Task"}” to ${target.label}.`,
+              target,
+            );
+        },
+      });
     },
     (ids, over) => {
       preserveScroll();
       const sourceIndex = draggedTask ? columnIndexOf(draggedTask.ID) : -1;
       setDraggedTask(null);
-      const target = columns.find((c) => c.key === over?.id);
+      const target = columnAt(over);
       if (!target) return;
       const selected = allTasks.filter((t) => ids.has(t.ID.toString()));
       const moving = selected.filter(
@@ -139,9 +194,10 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
         { tasks: moving, changes: target.changes },
         {
           onSuccess: (result) =>
-            toast(
+            toastMoved(
               `Moved ${result.success} task${result.success !== 1 ? "s" : ""} to ${target.label}.` +
                 (refused > 0 ? ` ${refused} can't go there.` : ""),
+              target,
             ),
           onError: () => toast.error("Failed moving tasks."),
         },
@@ -170,27 +226,51 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
   return (
     <DndContext
       sensors={sensors}
+      collisionDetection={isMobile ? bucketCollision : rectIntersection}
+      // Keep the hidden board still under the drop list; only the list scrolls.
+      autoScroll={
+        isMobile
+          ? { canScroll: (el) => el === bucketListRef.current }
+          : true
+      }
       onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       onDragCancel={() => setDraggedTask(null)}
     >
-      <div
-        ref={containerRef}
-        className="flex gap-2 h-full min-h-0 min-w-0 overflow-x-auto"
-      >
-        {columns.map((column) => (
-          <BoardColumn
-            key={column.key}
-            column={column}
-            getItemProps={getItemProps}
-            lastDrop={lastDrop}
-            create={renderCreate?.(column)}
+      <div className="relative h-full min-h-0 min-w-0">
+        <div
+          ref={containerRef}
+          className="flex gap-2 h-full min-h-0 min-w-0 overflow-x-auto"
+        >
+          {columns.map((column) => (
+            <BoardColumn
+              key={column.key}
+              column={column}
+              getItemProps={getItemProps}
+              lastDrop={lastDrop}
+              create={renderCreate?.(column)}
+            />
+          ))}
+        </div>
+        {isMobile && draggedTask && (
+          <DropBucketList
+            ref={bucketListRef}
+            columns={columns}
+            task={draggedTask}
           />
-        ))}
+        )}
       </div>
 
-      <DragOverlay dropAnimation={overlayDropAnimation}>
-        {draggedTask && <KanbanItem task={draggedTask} />}
+      <DragOverlay
+        dropAnimation={overlayDropAnimation}
+        modifiers={isMobile ? [snapCenterToCursor] : undefined}
+      >
+        {draggedTask &&
+          (isMobile ? (
+            <DraggedTaskChip task={draggedTask} />
+          ) : (
+            <KanbanItem task={draggedTask} />
+          ))}
       </DragOverlay>
     </DndContext>
   );
