@@ -32,6 +32,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
       }
+      // A toast's action (Undo, Show) is a touch target on a phone. Important,
+      // because sonner's own button styles are more specific.
+      toastOptions={{
+        classNames: {
+          actionButton:
+            "justify-center! max-md:h-11! max-md:min-w-16! max-md:px-4! max-md:text-sm!",
+        },
+      }}
       {...props}
     />
   )

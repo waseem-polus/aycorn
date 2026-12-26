@@ -7,6 +7,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Marks the card just dropped on a board: a ring that holds, then fades. */
+  --animate-card-arrived: card-arrived 1.4s ease-out both;
+  @keyframes card-arrived {
+    0%,
+    55% {
+      box-shadow:
+        0 0 0 2px var(--primary),
+        0 0 14px 2px color-mix(in oklab, var(--primary) 45%, transparent);
+    }
+    100% {
+      box-shadow:
+        0 0 0 2px transparent,
+        0 0 14px 2px transparent;
+    }
+  }
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

@@ -13,6 +13,7 @@ import {
   type DropAnimation,
 } from "@dnd-kit/core";
 import { ScrollSafePointerSensor } from "@/utils/dnd-sensors";
+import { AnimatePresence } from "framer-motion";
 import { snapCenterToCursor } from "@dnd-kit/modifiers";
 import { CSS } from "@dnd-kit/utilities";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ import { DraggedTaskChip } from "@/features/views/board/kanban-board/dragged-tas
 import { DropBucketList } from "@/features/views/board/kanban-board/drop-bucket-list";
 import { useIsMobile } from "@/hooks/useMobile";
 import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
+import { useLeavingCards } from "@/features/views/board/kanban-board/useLeavingCards";
 import { useSharedSelection } from "@/hooks/useSelection";
 import { useMergedRefs } from "@/hooks/useMergedRefs";
 import { useTaskMutation } from "@/queries/useTaskMutation";
@@ -36,6 +38,9 @@ import type { ChecklistTask, Stage, Task } from "@/types/types";
 const overlayDropAnimation: DropAnimation = {
   duration: 200,
   easing: "ease-out",
+  // dnd-kit's default hides the dragged card's source while the overlay fades,
+  // which leaves a hole where the card should already be.
+  sideEffects: null,
   keyframes({ transform }) {
     const initial = CSS.Transform.toString(transform.initial);
     return [
@@ -86,13 +91,16 @@ export function KanbanBoard({
   const [draggedTask, setDraggedTask] = useState<ChecklistTask | null>(null);
   const isMobile = useIsMobile();
   const bucketListRef = useRef<HTMLUListElement>(null);
+  const dropTimerRef = useRef<number>(undefined);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const containerRef = useMergedRefs(
     scrollContainerRef,
     useRestoredScroll("board"),
   );
+  const { shownColumns, markLeaving } = useLeavingCards(columns);
   const [lastDrop, setLastDrop] = useState<{
     taskIds: Set<number>;
+    columnKey: string;
     animClass: string;
   } | null>(null);
 
@@ -117,8 +125,10 @@ export function KanbanBoard({
       fromIndex < toIndex
         ? "animate-in fade-in slide-in-from-left-3 duration-200"
         : "animate-in fade-in slide-in-from-right-3 duration-200";
-    setLastDrop({ taskIds, animClass });
-    setTimeout(() => setLastDrop(null), 300);
+    setLastDrop({ taskIds, columnKey: columns[toIndex].key, animClass });
+    // Long enough for the arrival ring to fade; a newer drop restarts the wait.
+    window.clearTimeout(dropTimerRef.current);
+    dropTimerRef.current = window.setTimeout(() => setLastDrop(null), 1500);
   };
 
   const { getItemProps, wrapDragStart, wrapDragEnd } = useSharedSelection();
@@ -143,7 +153,6 @@ export function KanbanBoard({
       action: isMobile
         ? { label: "Show", onClick: () => showColumn(column.key) }
         : undefined,
-      actionButtonStyle: { minHeight: 44, minWidth: 64 },
     });
 
   const handleDragEnd = wrapDragEnd(
@@ -165,15 +174,19 @@ export function KanbanBoard({
         columnIndexOf(task.ID),
         columns.indexOf(target),
       );
-      update.mutate({ ...task, ...target.changes } as Task, {
-        onSuccess: () => {
+      const arrived = markLeaving([task.ID], target.key);
+      update
+        .mutateAsync({ ...task, ...target.changes } as Task)
+        .then(() => {
           if (isMobile)
             toastMoved(
               `Moved “${task.Name || "Untitled Task"}” to ${target.label}.`,
               target,
             );
-        },
-      });
+        })
+        // The mutation reverts and reports its own failure.
+        .catch(() => {})
+        .finally(arrived);
     },
     (ids, over) => {
       preserveScroll();
@@ -200,6 +213,10 @@ export function KanbanBoard({
           columns.indexOf(target),
         );
       }
+      const arrived = markLeaving(
+        moving.map((t) => t.ID),
+        target.key,
+      );
       bulkUpdate.mutate(
         { tasks: moving, changes: target.changes },
         {
@@ -210,6 +227,7 @@ export function KanbanBoard({
               target,
             ),
           onError: () => toast.error("Failed moving tasks."),
+          onSettled: arrived,
         },
       );
     },
@@ -252,7 +270,7 @@ export function KanbanBoard({
           ref={containerRef}
           className="flex gap-2 h-full min-h-0 min-w-0 overflow-x-auto"
         >
-          {columns.map((column) => (
+          {shownColumns.map((column) => (
             <BoardColumn
               key={column.key}
               column={column}
@@ -263,17 +281,21 @@ export function KanbanBoard({
             />
           ))}
         </div>
-        {isMobile && draggedTask && (
-          <DropBucketList
-            ref={bucketListRef}
-            columns={columns}
-            task={draggedTask}
-          />
-        )}
+        <AnimatePresence>
+          {isMobile && draggedTask && (
+            <DropBucketList
+              key="buckets"
+              ref={bucketListRef}
+              columns={shownColumns}
+              task={draggedTask}
+            />
+          )}
+        </AnimatePresence>
       </div>
 
       <DragOverlay
-        dropAnimation={overlayDropAnimation}
+        // A phone's drop list fades out instead.
+        dropAnimation={isMobile ? null : overlayDropAnimation}
         modifiers={isMobile ? [snapCenterToCursor] : undefined}
       >
         {draggedTask &&

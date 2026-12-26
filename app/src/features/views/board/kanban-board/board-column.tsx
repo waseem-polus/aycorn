@@ -1,4 +1,5 @@
 import type { ReactNode, SyntheticEvent } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { ItemGroup } from "@/components/ui/item";
 import {
@@ -11,6 +12,7 @@ import { stageTintClass } from "@/features/stage/stage-visual";
 import type { BoardColumn as Column } from "@/features/views/board/board-columns";
 import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { useDropZone } from "@/hooks/useDropZone";
+import { useIsMobile } from "@/hooks/useMobile";
 import { useMergedRefs } from "@/hooks/useMergedRefs";
 import { cn } from "@/lib/utils";
 import type { Stage } from "@/types/types";
@@ -25,7 +27,11 @@ type Props = {
     id: string,
     opts?: { listeners?: DragListeners },
   ) => Record<string, unknown>;
-  lastDrop?: { taskIds: Set<number>; animClass: string } | null;
+  lastDrop?: {
+    taskIds: Set<number>;
+    columnKey: string;
+    animClass: string;
+  } | null;
   /** The column's create control, when the surface supports creating here. */
   create?: ReactNode;
 };
@@ -43,6 +49,16 @@ export function BoardColumn({
     setNodeRef,
     useRestoredScroll(`column-${column.key}`),
   );
+  const isMobile = useIsMobile();
+  const reduceMotion = useReducedMotion();
+  // Desktop only: cards glide to close the gap a card leaves, or to make room
+  // for one arriving.
+  const glide = !isMobile && !reduceMotion;
+  // Positions are compared only when this changes, not on every render.
+  const cardOrder = column.tasks.map((t) => t.ID).join();
+
+  const arrived = (taskId: number) =>
+    lastDrop?.columnKey === column.key && lastDrop.taskIds.has(taskId);
 
   return (
     <div
@@ -85,15 +101,23 @@ export function BoardColumn({
         ref={listRef}
       >
         {column.tasks.map((task) => (
-          <KanbanItem
+          <motion.div
             key={task.ID}
-            task={task}
-            stage={cardStage(task)}
-            getItemProps={getItemProps}
-            animClass={
-              lastDrop?.taskIds.has(task.ID) ? lastDrop.animClass : undefined
-            }
-          />
+            layout={glide ? "position" : false}
+            layoutDependency={cardOrder}
+            transition={{ duration: 0.14, ease: [0.2, 0, 0, 1] }}
+            className={cn(
+              "rounded-lg",
+              arrived(task.ID) && "animate-card-arrived",
+            )}
+          >
+            <KanbanItem
+              task={task}
+              stage={cardStage(task)}
+              getItemProps={getItemProps}
+              animClass={arrived(task.ID) ? lastDrop?.animClass : undefined}
+            />
+          </motion.div>
         ))}
       </ItemGroup>
     </div>
