@@ -1,17 +1,17 @@
 import { Badge } from "@/components/ui/badge";
-import TaskPriorityIcon from "@/features/task/properties/icons/TaskPriorityIcon";
-import TaskTypeBadge from "@/features/task/properties/task-type-badge";
+import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
 import { TaskPlannedDates } from "@/features/task/properties/task-planned-dates";
-import {
-  Item,
-  ItemContent,
-  ItemFooter,
-  ItemHeader,
-  ItemTitle,
-} from "@/components/ui/item";
-import { GripVertical, LandPlot, User } from "lucide-react";
+import { Item, ItemContent, ItemFooter, ItemTitle } from "@/components/ui/item";
+import { GripVertical, User } from "lucide-react";
 import { UnresolvedBlockersBadge } from "@/features/task/relationships/unresolved-blockers-badge";
-import type { ChecklistTask } from "@/types/types";
+import { ChecklistFact } from "@/features/task/task-row/checklist-fact";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { StageFact } from "@/features/task/task-row/stage-fact";
+import type { ChecklistTask, Stage } from "@/types/types";
 import { useDraggableItem } from "@/hooks/useDraggableItem";
 import { selectedItemClasses } from "@/hooks/useSelection";
 import { cn } from "@/lib/utils";
@@ -25,10 +25,13 @@ type DragListeners = Record<string, (e: React.SyntheticEvent) => void>;
 
 export function KanbanItem({
   task,
+  stage,
   getItemProps,
   animClass,
 }: {
   task: ChecklistTask;
+  /** Set when the columns aren't stages, so the card has to name its own. */
+  stage?: Stage;
   getItemProps?: (
     id: string,
     opts?: { listeners?: DragListeners },
@@ -79,36 +82,53 @@ export function KanbanItem({
           animClass,
         )}
       >
-        <ItemHeader className="flex justify-between items-center gap-1">
-          <div className="flex flex-1 gap-2 justify-between items-center min-w-0">
-            <TaskPriorityIcon variant={task.Priority} />
-            <TaskTypeBadge type={task.Type} />
-          </div>
-          <button
-            type="button"
-            data-drag-handle=""
-            aria-label="Drag to reorder"
-            onTouchStart={onTouchStart}
-            style={{ touchAction: "none" }}
-            className="hidden pointer-coarse:flex cursor-grab active:cursor-grabbing text-muted-foreground -mr-1"
-          >
-            <GripVertical className="size-4" />
-          </button>
-        </ItemHeader>
         <ItemContent className="flex flex-col gap-4">
-          <ItemTitle
-            className={task.Name === "" ? "text-muted-foreground" : ""}
-          >
-            {task.Name !== "" ? task.Name : "Untitled Task"}
-          </ItemTitle>
+          <div className="w-full flex flex-col gap-2 min-w-0">
+            {(Checklists.length > 1 || stage) && (
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                {Checklists.length > 1 && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="flex min-w-0">
+                        <ChecklistFact checklistName={task.ChecklistName} />
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {task.ChecklistName || "Untitled Checklist"}
+                    </TooltipContent>
+                  </Tooltip>
+                )}
+                {stage && (
+                  <span className="ml-auto flex min-w-0 max-w-1/2 justify-end">
+                    <StageFact stage={stage} />
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="flex items-start gap-2 min-w-0">
+              <TypePriorityMark type={task.Type} priority={task.Priority} />
+              <ItemTitle
+                className={cn(
+                  "flex-1 min-w-0",
+                  task.Name === "" && "text-muted-foreground",
+                )}
+              >
+                {task.Name !== "" ? task.Name : "Untitled Task"}
+              </ItemTitle>
+              <button
+                type="button"
+                data-drag-handle=""
+                aria-label="Drag to reorder"
+                onTouchStart={onTouchStart}
+                style={{ touchAction: "none" }}
+                className="hidden pointer-coarse:flex shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground -mr-1"
+              >
+                <GripVertical className="size-4" />
+              </button>
+            </div>
+          </div>
 
           <span className="w-full flex flex-col gap-1">
-            {Checklists.length > 1 && (
-              <Badge variant="outline">
-                <LandPlot className="size-2" />
-                {task.ChecklistName}
-              </Badge>
-            )}
             <Badge
               variant={task.Assignee !== "" ? "secondary" : "outline"}
               className={task.Assignee !== "" ? "" : "text-muted-foreground"}
@@ -125,9 +145,9 @@ export function KanbanItem({
             />
 
             <UnresolvedBlockersBadge
-                taskId={task.ID}
-                count={task.UnresolvedBlockers}
-              />
+              taskId={task.ID}
+              count={task.UnresolvedBlockers}
+            />
           </span>
         </ItemContent>
 

@@ -39,7 +39,7 @@ export function UpcomingBoardView({ tasks, groupBy, stages, workflows, sort, sor
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <KanbanBoard columns={columns} projectId={null} />
+      <KanbanBoard columns={columns} stages={stages} projectId={null} />
     </div>
   );
 }

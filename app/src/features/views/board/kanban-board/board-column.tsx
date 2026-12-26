@@ -13,11 +13,14 @@ import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { useDropZone } from "@/hooks/useDropZone";
 import { useMergedRefs } from "@/hooks/useMergedRefs";
 import { cn } from "@/lib/utils";
+import type { Stage } from "@/types/types";
 
 type DragListeners = Record<string, (e: SyntheticEvent) => void>;
 
 type Props = {
   column: Column;
+  /** The stage a card should name, if any. */
+  cardStage: (task: Column["tasks"][number]) => Stage | undefined;
   getItemProps?: (
     id: string,
     opts?: { listeners?: DragListeners },
@@ -28,7 +31,13 @@ type Props = {
 };
 
 /** One board column: header (marker, label, count, description) over a drop zone of cards. */
-export function BoardColumn({ column, getItemProps, lastDrop, create }: Props) {
+export function BoardColumn({
+  column,
+  cardStage,
+  getItemProps,
+  lastDrop,
+  create,
+}: Props) {
   const { setNodeRef, isOver } = useDropZone(column.key);
   const listRef = useMergedRefs(
     setNodeRef,
@@ -79,6 +88,7 @@ export function BoardColumn({ column, getItemProps, lastDrop, create }: Props) {
           <KanbanItem
             key={task.ID}
             task={task}
+            stage={cardStage(task)}
             getItemProps={getItemProps}
             animClass={
               lastDrop?.taskIds.has(task.ID) ? lastDrop.animClass : undefined

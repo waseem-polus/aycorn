@@ -36,6 +36,7 @@ export function KanbanView({
     <div className="h-full overflow-visible min-h-0 flex flex-col gap-2">
       <KanbanBoard
         columns={columns}
+        stages={Stages}
         projectId={Project.ID}
         renderCreate={(column) => (
           <TaskProvider>

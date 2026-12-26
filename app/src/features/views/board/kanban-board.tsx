@@ -31,7 +31,7 @@ import { useRestoredScroll } from "@/features/navigation/useRestoredScroll";
 import { useSharedSelection } from "@/hooks/useSelection";
 import { useMergedRefs } from "@/hooks/useMergedRefs";
 import { useTaskMutation } from "@/queries/useTaskMutation";
-import type { ChecklistTask, Task } from "@/types/types";
+import type { ChecklistTask, Stage, Task } from "@/types/types";
 
 const overlayDropAnimation: DropAnimation = {
   duration: 200,
@@ -56,6 +56,8 @@ const bucketCollision: CollisionDetection = (args) =>
 
 type Props = {
   columns: Column[];
+  /** Looks up a card's stage when the columns don't already show it. */
+  stages: Stage[];
   /** Cache target for the drop's update; null on cross-project boards. */
   projectId: number | null;
   /** A column's create control, for surfaces that create tasks in place. */
@@ -71,7 +73,15 @@ type Props = {
  * On a phone only one column fits, so a drag swaps the board for a vertical
  * list of the columns to drop on.
  */
-export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
+export function KanbanBoard({
+  columns,
+  stages,
+  projectId,
+  renderCreate,
+}: Props) {
+  const groupedByStage = columns.some((c) => "Stage" in c.changes);
+  const cardStage = (task: ChecklistTask) =>
+    groupedByStage ? undefined : stages.find((s) => s.ID === task.Stage);
   const { update, bulkUpdate } = useTaskMutation(projectId);
   const [draggedTask, setDraggedTask] = useState<ChecklistTask | null>(null);
   const isMobile = useIsMobile();
@@ -246,6 +256,7 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
             <BoardColumn
               key={column.key}
               column={column}
+              cardStage={cardStage}
               getItemProps={getItemProps}
               lastDrop={lastDrop}
               create={renderCreate?.(column)}
@@ -269,7 +280,7 @@ export function KanbanBoard({ columns, projectId, renderCreate }: Props) {
           (isMobile ? (
             <DraggedTaskChip task={draggedTask} />
           ) : (
-            <KanbanItem task={draggedTask} />
+            <KanbanItem task={draggedTask} stage={cardStage(draggedTask)} />
           ))}
       </DragOverlay>
     </DndContext>
