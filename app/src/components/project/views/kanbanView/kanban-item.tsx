@@ -85,27 +85,41 @@ export function KanbanItem({
       >
         <ItemContent className="flex basis-full flex-col gap-4 p-4">
           <div className="w-full flex flex-col gap-2 min-w-0">
-            {(Checklists.length > 1 || stage) && (
-              <div className="flex items-center justify-between gap-2 min-w-0">
-                {Checklists.length > 1 && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="flex min-w-0">
-                        <ChecklistFact checklistName={task.ChecklistName} />
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {task.ChecklistName || "Untitled Checklist"}
-                    </TooltipContent>
-                  </Tooltip>
-                )}
-                {stage && (
-                  <span className="ml-auto flex min-w-0 max-w-1/2 justify-end">
-                    <StageFact stage={stage} />
-                  </span>
-                )}
-              </div>
-            )}
+            {/* With no checklist or stage, the row is only the touch handle. */}
+            <div
+              className={cn(
+                "flex items-center gap-2 min-w-0",
+                Checklists.length <= 1 &&
+                  !stage &&
+                  "hidden pointer-coarse:flex",
+              )}
+            >
+              {Checklists.length > 1 && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="flex min-w-0">
+                      <ChecklistFact checklistName={task.ChecklistName} />
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {task.ChecklistName || "Untitled Checklist"}
+                  </TooltipContent>
+                </Tooltip>
+              )}
+              <span className="ml-auto flex min-w-0 max-w-3/5 items-center justify-end gap-2">
+                {stage && <StageFact stage={stage} />}
+                <button
+                  type="button"
+                  data-drag-handle=""
+                  aria-label="Drag to reorder"
+                  onTouchStart={onTouchStart}
+                  style={{ touchAction: "none" }}
+                  className="hidden pointer-coarse:flex shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground -mr-1"
+                >
+                  <GripVertical className="size-4" />
+                </button>
+              </span>
+            </div>
             <div className="flex items-start gap-2 min-w-0">
               <TypePriorityMark type={task.Type} priority={task.Priority} />
               <ItemTitle
@@ -116,16 +130,6 @@ export function KanbanItem({
               >
                 {task.Name !== "" ? task.Name : "Untitled Task"}
               </ItemTitle>
-              <button
-                type="button"
-                data-drag-handle=""
-                aria-label="Drag to reorder"
-                onTouchStart={onTouchStart}
-                style={{ touchAction: "none" }}
-                className="hidden pointer-coarse:flex shrink-0 cursor-grab active:cursor-grabbing text-muted-foreground -mr-1"
-              >
-                <GripVertical className="size-4" />
-              </button>
             </div>
           </div>
 
