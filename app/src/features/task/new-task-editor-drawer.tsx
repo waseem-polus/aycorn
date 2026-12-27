@@ -12,6 +12,7 @@ import { ProjectContext } from "@/contexts/project/ProjectContext";
 import type { ChecklistTask, Task } from "@/types/types";
 import { Slot } from "@radix-ui/react-slot";
 import { getDefaultChecklistId } from "@/features/checklists/default-checklist";
+import { getDefaultStageId } from "@/features/stage/default-stage";
 
 export function NewTaskEditorDrawer({
   setTaskDrawerOpen,
@@ -42,7 +43,7 @@ export function NewTaskEditorDrawer({
       {
         ...defaultTaskContextValue.state,
         Checklist: getDefaultChecklistId(Checklists),
-        Stage: Stages.find((s) => s.Type === "open")?.ID ?? Stages[0]?.ID ?? 0,
+        Stage: getDefaultStageId(Stages),
         ...defaults,
       },
       {

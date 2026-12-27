@@ -1,6 +1,12 @@
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
-import { endOfDay, isSameDay, parseISO, startOfDay } from "date-fns";
+import {
+  endOfDay,
+  isSameDay,
+  isSunday,
+  parseISO,
+  startOfDay,
+} from "date-fns";
 import { cn } from "@/lib/utils";
 import { useCalendar } from "@/features/calendar/contexts/calendar-context";
 import { DraggableEvent } from "@/features/calendar/dragAndDrop/draggable-event";
@@ -9,6 +15,7 @@ import {
   getTaskStartDate,
   getTaskEndDate,
   getTaskColor,
+  getTaskTime,
 } from "@/features/calendar/interfaces";
 import {
   stageCalendarBadgeClass,
@@ -80,8 +87,12 @@ export function MonthEventBadge({
     position = "middle";
   }
 
-  const renderBadgeText = ["first", "none"].includes(position);
-  const renderBadgeTime = ["last", "none"].includes(position);
+  // A bar that wraps onto a new week is named again at the start of the row.
+  const renderBadgeText =
+    ["first", "none"].includes(position) || isSunday(cellDate);
+  const time = ["last", "none"].includes(position)
+    ? getTaskTime(task, dateField, position === "last" ? "end" : "start")
+    : null;
 
   const taskColor = getTaskColor(task);
   const colorClass =
@@ -104,7 +115,11 @@ export function MonthEventBadge({
   }[position || "none"];
 
   return (
-    <DraggableEvent event={task} className={marginClass}>
+    <DraggableEvent
+      event={task}
+      segmentDate={cellDate}
+      className={marginClass}
+    >
       <button type="button" onClick={openTask} className={eventBadgeClasses}>
         <div className="flex items-center gap-1.5 truncate">
           {!["middle", "last"].includes(position) && badgeVariant === "dot" && (
@@ -118,21 +133,16 @@ export function MonthEventBadge({
                   Day {eventCurrentDay} of {eventTotalDays}{" "}
                 </span>
               )}
-              {task.Name}
+              {task.Name || "Untitled Task"}
             </p>
           )}
         </div>
 
-        <div className="hidden sm:block">
-          {renderBadgeTime && (
-            <span>
-              {formatTime(
-                new Date(getTaskStartDate(task, dateField)),
-                use24HourFormat,
-              )}
-            </span>
-          )}
-        </div>
+        {time && (
+          <span className="hidden shrink-0 lg:block">
+            {formatTime(time, use24HourFormat)}
+          </span>
+        )}
       </button>
     </DraggableEvent>
   );

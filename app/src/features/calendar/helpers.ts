@@ -6,6 +6,7 @@ import {
   differenceInDays,
   differenceInMinutes,
   eachDayOfInterval,
+  endOfDay,
   endOfMonth,
   endOfWeek,
   endOfYear,
@@ -194,11 +195,15 @@ export function calculateMonthEventPositions(
 ): Record<string, number> {
   const monthStart = startOfMonth(selectedDate);
   const monthEnd = endOfMonth(selectedDate);
+  // The grid also shows the tail of the previous month and the head of the next.
+  const cells = getCalendarCells(selectedDate);
+  const gridStart = cells[0].date;
+  const gridEnd = cells[cells.length - 1].date;
 
   const eventPositions: Record<string, number> = {};
   const occupiedPositions: Record<string, boolean[]> = {};
 
-  eachDayOfInterval({ start: monthStart, end: monthEnd }).forEach((day) => {
+  eachDayOfInterval({ start: gridStart, end: gridEnd }).forEach((day) => {
     occupiedPositions[day.toISOString()] = [false, false, false];
   });
 
@@ -225,12 +230,26 @@ export function calculateMonthEventPositions(
     ),
   ];
 
-  sortedEvents.forEach((event) => {
+  const overlaps = (event: ChecklistTask, start: Date, end: Date) =>
+    parseISO(getTaskStartDate(event, field)) <= endOfDay(end) &&
+    parseISO(getTaskEndDate(event, field)) >= start;
+
+  // This month's events claim rows first, so a neighbouring month's never
+  // push them out of the cell.
+  const visibleEvents = sortedEvents.filter((e) =>
+    overlaps(e, gridStart, gridEnd),
+  );
+  const placementOrder = [
+    ...visibleEvents.filter((e) => overlaps(e, monthStart, monthEnd)),
+    ...visibleEvents.filter((e) => !overlaps(e, monthStart, monthEnd)),
+  ];
+
+  placementOrder.forEach((event) => {
     const eventStart = parseISO(getTaskStartDate(event, field));
     const eventEnd = parseISO(getTaskEndDate(event, field));
     const eventDays = eachDayOfInterval({
-      start: eventStart < monthStart ? monthStart : eventStart,
-      end: eventEnd > monthEnd ? monthEnd : eventEnd,
+      start: eventStart < gridStart ? gridStart : eventStart,
+      end: eventEnd > gridEnd ? gridEnd : eventEnd,
     });
 
     let position = -1;
@@ -298,7 +317,7 @@ export function formatTime(
 ): string {
   const parsedDate = typeof date === "string" ? parseISO(date) : date;
   if (!isValid(parsedDate)) return "";
-  return format(parsedDate, use24HourFormat ? "HH" : "h a");
+  return format(parsedDate, use24HourFormat ? "HH:mm" : "h:mm a");
 }
 
 export const getFirstLetters = (str: string): string => {

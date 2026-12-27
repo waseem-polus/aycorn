@@ -64,3 +64,19 @@ export function getTaskEndDate(
   const dayEnd = endOfDay(start);
   return toApiDate(end > dayEnd ? dayEnd : end);
 }
+
+/**
+ * The instant to print as a task's time, or null when it has none: a planned
+ * date can be all-day, while every other date field is always a moment.
+ */
+export function getTaskTime(
+  task: Task,
+  field: CalendarDateField,
+  edge: "start" | "end",
+): string | null {
+  if (field !== "timePlanned") return getTaskStartDate(task, field);
+  if (edge === "start") {
+    return task.HasTimePlannedStart ? task.TimePlannedStart : null;
+  }
+  return task.HasTimePlannedEnd ? task.TimePlannedEnd : null;
+}

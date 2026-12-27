@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { useCalendar } from "@/features/calendar/contexts/calendar-context";
 import { formatTime } from "@/features/calendar/helpers";
 import type { ChecklistTask } from "@/types/types";
-import { getTaskColor, getTaskStartDate } from "@/features/calendar/interfaces";
+import { getTaskColor, getTaskTime } from "@/features/calendar/interfaces";
 import { stageCalendarCellClass } from "@/features/stage/stage-palette";
 import { EventBullet } from "@/features/calendar/views/monthView";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
@@ -88,10 +88,12 @@ export function EventListDialog({
               >
                 <EventBullet color={getTaskColor(task)} />
                 <div className="flex justify-between items-center w-full">
-                  <p className="text-sm font-medium">{task.Name}</p>
+                  <p className="text-sm font-medium">
+                    {task.Name || "Untitled Task"}
+                  </p>
                   <p className="text-xs">
                     {formatTime(
-                      getTaskStartDate(task, dateField),
+                      getTaskTime(task, dateField, "start") ?? "",
                       use24HourFormat,
                     )}
                   </p>

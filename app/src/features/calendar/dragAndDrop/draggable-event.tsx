@@ -9,12 +9,18 @@ interface DraggableEventProps {
   event: Task;
   children: ReactNode;
   className?: string;
+  /**
+   * The day of this piece of the event. A multi-day event is drawn once per
+   * day, and a drop moves it by the distance from the piece that was grabbed.
+   */
+  segmentDate?: Date;
 }
 
 export function DraggableEvent({
   event,
   children,
   className,
+  segmentDate,
 }: DraggableEventProps) {
   const { startDrag, endDrag, isDragging, draggedEvent } = useDragDrop();
   const { reschedulable } = useCalendarHost();
@@ -48,7 +54,7 @@ export function DraggableEvent({
           "text/plain",
           event.ID.toString(),
         );
-        startDrag(event);
+        startDrag(event, segmentDate);
       }}
       onDragEnd={() => {
         endDrag();

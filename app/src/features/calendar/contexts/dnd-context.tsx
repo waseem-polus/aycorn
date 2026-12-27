@@ -7,6 +7,7 @@ import React, {
   useState,
   useMemo,
 } from "react";
+import { addDays, differenceInCalendarDays } from "date-fns";
 import { toast } from "sonner";
 import type { Task } from "@/types/types";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
@@ -16,7 +17,7 @@ import { toApiDate } from "@/utils/date";
 interface DragDropContextType {
   draggedEvent: Task | null;
   isDragging: boolean;
-  startDrag: (event: Task) => void;
+  startDrag: (event: Task, segmentDate?: Date) => void;
   endDrag: () => void;
   handleEventDrop: (date: Date, hour?: number, minute?: number) => void;
 }
@@ -35,6 +36,7 @@ export function DndProvider({ children }: DndProviderProps) {
 
   const [dragState, setDragState] = useState<{
     draggedEvent: Task | null;
+    segmentDate?: Date;
     isDragging: boolean;
   }>({ draggedEvent: null, isDragging: false });
 
@@ -42,39 +44,45 @@ export function DndProvider({ children }: DndProviderProps) {
     ((event: Task, newStartDate: Date, newEndDate: Date) => void) | null
   >(null);
 
-  const startDrag = useCallback((event: Task) => {
-    setDragState({ draggedEvent: event, isDragging: true });
+  const startDrag = useCallback((event: Task, segmentDate?: Date) => {
+    setDragState({ draggedEvent: event, segmentDate, isDragging: true });
   }, []);
 
   const endDrag = useCallback(() => {
     setDragState({ draggedEvent: null, isDragging: false });
   }, []);
 
+  // Moves by whole calendar days, not elapsed time: across a daylight saving
+  // change a day is 23 or 25 hours, and both ends must keep their wall-clock time.
   const calculateNewDates = useCallback(
-    (event: Task, targetDate: Date, hour?: number, minute?: number) => {
+    (
+      event: Task,
+      targetDate: Date,
+      segmentDate?: Date,
+      hour?: number,
+      minute?: number,
+    ) => {
       const originalStart = new Date(
         event.TimePlannedStart ?? event.TimeCreated,
       );
       const originalEnd = new Date(
         event.TimePlannedEnd ?? event.TimePlannedStart ?? event.TimeCreated,
       );
-      const duration = originalEnd.getTime() - originalStart.getTime();
+      const days = differenceInCalendarDays(
+        targetDate,
+        segmentDate ?? originalStart,
+      );
+      const shiftedStart = addDays(originalStart, days);
+      const shiftedEnd = addDays(originalEnd, days);
 
-      const newStart = new Date(targetDate);
-      if (hour !== undefined) {
-        newStart.setHours(hour, minute || 0, 0, 0);
-      } else {
-        newStart.setHours(
-          originalStart.getHours(),
-          originalStart.getMinutes(),
-          0,
-          0,
-        );
-      }
+      // A drop on a time slot also sets the start time; the end follows it.
+      const newStart = new Date(shiftedStart);
+      if (hour !== undefined) newStart.setHours(hour, minute || 0, 0, 0);
+      const timeChange = newStart.getTime() - shiftedStart.getTime();
 
       return {
         newStart,
-        newEnd: new Date(newStart.getTime() + duration),
+        newEnd: new Date(shiftedEnd.getTime() + timeChange),
       };
     },
     [],
@@ -86,12 +94,13 @@ export function DndProvider({ children }: DndProviderProps) {
 
   const handleEventDrop = useCallback(
     (targetDate: Date, hour?: number, minute?: number) => {
-      const { draggedEvent } = dragState;
+      const { draggedEvent, segmentDate } = dragState;
       if (!draggedEvent) return;
 
       const { newStart, newEnd } = calculateNewDates(
         draggedEvent,
         targetDate,
+        segmentDate,
         hour,
         minute,
       );
@@ -106,7 +115,16 @@ export function DndProvider({ children }: DndProviderProps) {
 
       const callback = onEventDroppedRef.current;
       if (callback) {
-        callback(draggedEvent, newStart, newEnd);
+        // A drop on a time slot gives an all-day task a time.
+        const dropped =
+          hour === undefined
+            ? draggedEvent
+            : {
+                ...draggedEvent,
+                HasTimePlannedStart: true,
+                HasTimePlannedEnd: true,
+              };
+        callback(dropped, newStart, newEnd);
       }
       endDrag();
     },

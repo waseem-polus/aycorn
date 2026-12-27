@@ -103,6 +103,8 @@ export function ResizableEvent({
         ...event,
         TimePlannedStart: toApiDate(newStart),
         TimePlannedEnd: toApiDate(newEnd),
+        HasTimePlannedStart: true,
+        HasTimePlannedEnd: true,
       });
     },
     [

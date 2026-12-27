@@ -1,4 +1,5 @@
 import { getDefaultChecklistId } from "@/features/checklists/default-checklist";
+import { getDefaultStageId } from "@/features/stage/default-stage";
 import {
   defaultTaskContextValue,
   TaskContext,
@@ -20,7 +21,7 @@ export function NewTaskEditorDrawer({
   startTime: { hour: number; minute: number };
 }) {
   const { setState: setTask } = useContext(TaskContext);
-  const { Project, Checklists } = useContext(ProjectContext);
+  const { Project, Checklists, Stages } = useContext(ProjectContext);
   const { create } = useTaskMutation(Project.ID);
   const { isMobile, openTaskPage, claimCreate, releaseCreate } =
     useTaskPageOnMobile();
@@ -41,8 +42,11 @@ export function NewTaskEditorDrawer({
       {
         ...defaultTaskContextValue.state,
         Checklist: getDefaultChecklistId(Checklists),
+        Stage: getDefaultStageId(Stages),
         TimePlannedStart: toApiDate(startDateTime),
         TimePlannedEnd: toApiDate(endDateTime),
+        HasTimePlannedStart: true,
+        HasTimePlannedEnd: true,
       },
       {
         onSuccess: (newTask: ChecklistTask) => {
@@ -55,6 +59,7 @@ export function NewTaskEditorDrawer({
   }, [
     create,
     Checklists,
+    Stages,
     setTask,
     date,
     startTime,
