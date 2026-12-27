@@ -1,5 +1,5 @@
 import { CalendarIcon } from "lucide-react";
-import { format, isSameDay, isToday, isTomorrow } from "date-fns";
+import { format, isSameDay, isSameMonth, isToday, isTomorrow } from "date-fns";
 import {
   Tooltip,
   TooltipContent,
@@ -19,7 +19,7 @@ type Props = {
 
 /**
  * A task's planned dates as plain text: "Today", "Dec 12", or a
- * "Dec 12 → Dec 14" span, with times when set. Overdue reads in red. With no
+ * "Dec 12–14" span, with short times ("9am") when set. Overdue reads in red. With no
  * date it is a ghost calendar ("Unscheduled" appears while the row is hovered).
  * The hint spells the dates out in full, with the year.
  */
@@ -31,7 +31,7 @@ export function ScheduledFact({
   overdue = false,
   className,
 }: Props) {
-  const { toFormatted, toFormattedTime } = useDateFormat(true);
+  const { toFormatted } = useDateFormat(true);
 
   if (start === null) {
     return (
@@ -61,12 +61,32 @@ export function ScheduledFact({
       : isTomorrow(date)
         ? "Tomorrow"
         : toFormatted(date);
-    return withTime ? `${day} ${toFormattedTime(date)}` : day;
+    if (!withTime) return day;
+    // "9am", keeping the minutes only when there are some: "9:30am".
+    const time = format(date, date.getMinutes() === 0 ? "haaa" : "h:mmaaa");
+    return `${day} ${time}`;
   };
 
   const spansDays = end !== null && !isSameDay(new Date(start), new Date(end));
+  // An all-day span inside one month names the month once, with a tight dash:
+  // "Dec 1–5". Every other span spaces it: "Nov 30 – Dec 3". "Today" and
+  // "Tomorrow" name no month, so the other end keeps its own.
+  const formatSpan = (from: string, to: string) => {
+    const first = new Date(from);
+    const last = new Date(to);
+    const monthIsShown =
+      !hasStartTime &&
+      !hasEndTime &&
+      isSameMonth(first, last) &&
+      [first, last].every((date) => !isToday(date) && !isTomorrow(date));
+    const head = formatDay(from, hasStartTime);
+    return monthIsShown
+      ? `${head}–${format(last, "d")}`
+      : `${head} – ${formatDay(to, hasEndTime)}`;
+  };
+
   const label = spansDays
-    ? `${formatDay(start, hasStartTime)} → ${formatDay(end, hasEndTime)}`
+    ? formatSpan(start, end)
     : formatDay(start, hasStartTime);
 
   const formatFull = (iso: string, withTime: boolean) =>
