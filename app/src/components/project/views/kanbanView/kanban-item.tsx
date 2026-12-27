@@ -1,8 +1,9 @@
-import { Badge } from "@/components/ui/badge";
 import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
-import { TaskPlannedDates } from "@/features/task/properties/task-planned-dates";
-import { Item, ItemContent, ItemFooter, ItemTitle } from "@/components/ui/item";
-import { GripVertical, User } from "lucide-react";
+import { AssigneeFact } from "@/features/task/task-row/assignee-fact";
+import { ScheduledFact } from "@/features/task/task-row/scheduled-fact";
+import { isOverdue } from "@/features/task/task-row/is-overdue";
+import { Item, ItemContent, ItemTitle } from "@/components/ui/item";
+import { GripVertical } from "lucide-react";
 import { UnresolvedBlockersBadge } from "@/features/task/relationships/unresolved-blockers-badge";
 import { ChecklistFact } from "@/features/task/task-row/checklist-fact";
 import {
@@ -18,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { useContext } from "react";
 import { useOpenTaskDrawer } from "@/features/task/task-drawer/useOpenTaskDrawer";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
-import { SubtaskProgressBar } from "@/features/task/relationships/subtask-progress-bar";
+import { SubtaskProgressIndicator } from "@/features/task/relationships/subtask-progress-indicator";
 import { subtaskProgress as getSubtaskProgress } from "@/features/task/relationships/subtask-progress";
 
 type DragListeners = Record<string, (e: React.SyntheticEvent) => void>;
@@ -63,7 +64,7 @@ export function KanbanItem({
   return (
     <Item
       asChild
-      className="border border-border bg-background rounded-lg w-full box-border"
+      className="border border-border bg-background rounded-lg w-full box-border gap-0 p-0"
     >
       <a
         ref={setNodeRef}
@@ -82,7 +83,7 @@ export function KanbanItem({
           animClass,
         )}
       >
-        <ItemContent className="flex flex-col gap-4">
+        <ItemContent className="flex basis-full flex-col gap-4 p-4">
           <div className="w-full flex flex-col gap-2 min-w-0">
             {(Checklists.length > 1 || stage) && (
               <div className="flex items-center justify-between gap-2 min-w-0">
@@ -128,37 +129,33 @@ export function KanbanItem({
             </div>
           </div>
 
-          <span className="w-full flex flex-col gap-1">
-            <Badge
-              variant={task.Assignee !== "" ? "secondary" : "outline"}
-              className={task.Assignee !== "" ? "" : "text-muted-foreground"}
-            >
-              <User className="size-2" />
-              {task.Assignee === "" ? "Not Assigned" : task.Assignee}
-            </Badge>
-            <TaskPlannedDates
-              start={task.TimePlannedStart}
-              end={task.TimePlannedStart}
-              hasStartTime={task.HasTimePlannedStart}
-              hasEndTime={false}
-              excludeYear
-            />
-
-            <UnresolvedBlockersBadge
+          {subtaskProgress && (
+            <SubtaskProgressIndicator
               taskId={task.ID}
-              count={task.UnresolvedBlockers}
-            />
-          </span>
-        </ItemContent>
-
-        {subtaskProgress && (
-          <ItemFooter>
-            <SubtaskProgressBar
               done={subtaskProgress.done}
               total={subtaskProgress.total}
+              variant="card"
             />
-          </ItemFooter>
-        )}
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+            <AssigneeFact assignee={task.Assignee} />
+            <ScheduledFact
+              start={task.TimePlannedStart}
+              end={task.TimePlannedEnd}
+              hasStartTime={task.HasTimePlannedStart}
+              hasEndTime={task.HasTimePlannedEnd}
+              overdue={isOverdue(task)}
+              className="shrink-0"
+            />
+          </div>
+        </ItemContent>
+
+        <UnresolvedBlockersBadge
+          taskId={task.ID}
+          count={task.UnresolvedBlockers}
+          variant="strip"
+        />
       </a>
     </Item>
   );

@@ -1,12 +1,12 @@
 import { useRef } from "react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import { startOfDay } from "date-fns";
 import { Checkbox } from "@/components/ui/checkbox";
 import { UnresolvedBlockersBadge } from "@/features/task/relationships/unresolved-blockers-badge";
 import { SubtaskProgressIndicator } from "@/features/task/relationships/subtask-progress-indicator";
 import { subtaskProgress } from "@/features/task/relationships/subtask-progress";
 import { useOpenTaskDrawer } from "@/features/task/task-drawer/useOpenTaskDrawer";
 import { AssigneeFact } from "@/features/task/task-row/assignee-fact";
+import { isOverdue } from "@/features/task/task-row/is-overdue";
 import { ChecklistFact } from "@/features/task/task-row/checklist-fact";
 import { RowFact } from "@/features/task/task-row/row-fact";
 import { ScheduledFact } from "@/features/task/task-row/scheduled-fact";
@@ -56,15 +56,6 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
   const itemProps = getItemProps(id);
   const subtasks = subtaskProgress(task);
   const checklistName = showChecklist ? task.ChecklistName : undefined;
-  // Overdue once the planned span has fully passed: a span still running
-  // (started earlier, ends today or later) is not overdue.
-  const plannedUntil = task.TimePlannedEnd ?? task.TimePlannedStart;
-  const overdue = !!(
-    plannedUntil &&
-    !task.TimeCompleted &&
-    new Date(plannedUntil) < startOfDay(new Date())
-  );
-
   const toggleSelected = () =>
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -192,7 +183,7 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
               end={task.TimePlannedEnd}
               hasStartTime={task.HasTimePlannedStart}
               hasEndTime={task.HasTimePlannedEnd}
-              overdue={overdue}
+              overdue={isOverdue(task)}
             />
           </RowFact>
           <RowFact

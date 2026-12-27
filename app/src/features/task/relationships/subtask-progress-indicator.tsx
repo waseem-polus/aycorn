@@ -10,8 +10,9 @@ const isSubtask = (rel: TaskRelationship) =>
 /**
  * Compact subtask progress for task rows: a short segmented bar (one segment
  * per subtask, same colors as SubtaskProgressBar) and a fraction. The "icon"
- * variant swaps the bar for a list-check icon where width is tight. Hovering
- * or pressing it lists the subtasks, each a link with the linked-task menu.
+ * variant swaps the bar for a list-check icon where width is tight, and the
+ * "card" variant stretches the bar over a written count. Hovering or pressing
+ * it lists the subtasks, each a link with the linked-task menu.
  */
 export function SubtaskProgressIndicator({
   taskId,
@@ -23,10 +24,14 @@ export function SubtaskProgressIndicator({
   taskId: number;
   done: number;
   total: number;
-  variant?: "bar" | "icon";
+  variant?: "bar" | "icon" | "card";
   className?: string;
 }) {
   const label = `${done} of ${total} subtasks done`;
+  const segments = [
+    { count: done, className: "bg-primary" },
+    { count: total - done, className: "bg-muted-foreground/25 dark:bg-accent" },
+  ];
 
   return (
     <LinkedTasksPeek
@@ -40,25 +45,35 @@ export function SubtaskProgressIndicator({
         aria-label={label}
         className={cn(
           "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm text-xs text-muted-foreground tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          variant === "card" && "flex w-full flex-col items-start gap-2",
           className,
         )}
       >
-        {variant === "bar" ? (
+        {variant === "card" ? (
+          <SegmentedProgress
+            aria-hidden
+            className="h-1.5 gap-1 pointer-events-none [&>div]:gap-1"
+            segments={segments}
+          />
+        ) : variant === "bar" ? (
           <SegmentedProgress
             aria-hidden
             className="h-1.5 w-14 pointer-events-none"
-            segments={[
-              { count: done, className: "bg-primary" },
-              {
-                count: total - done,
-                className: "bg-muted-foreground/25 dark:bg-accent",
-              },
-            ]}
+            segments={segments}
           />
         ) : (
           <ListChecksIcon aria-hidden className="size-3.5" />
         )}
-        {done}/{total}
+        {variant === "card" ? (
+          <span>
+            <span className="font-semibold text-foreground">
+              {done} of {total}
+            </span>{" "}
+            done · {done === total ? "All complete" : `${total - done} left`}
+          </span>
+        ) : (
+          `${done}/${total}`
+        )}
       </button>
     </LinkedTasksPeek>
   );
