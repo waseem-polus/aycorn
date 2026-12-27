@@ -41,7 +41,7 @@ export function UnresolvedBlockersBadge({
         <button
           type="button"
           aria-label={label}
-          className="flex w-full basis-full cursor-pointer items-center justify-center gap-1.5 border-t border-destructive/40 bg-destructive/10 px-4 py-2 text-xs font-semibold text-destructive outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 max-md:min-h-11"
+          className="flex w-full basis-full cursor-pointer items-center justify-center gap-1.5 border-t border-destructive/40 bg-destructive/10 px-4 py-1 text-xs font-semibold text-destructive outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 max-md:min-h-11"
         >
           <BanIcon className="size-3" />
           {count} blocker{count === 1 ? "" : "s"}

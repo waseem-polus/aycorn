@@ -142,7 +142,7 @@ export function KanbanItem({
             />
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0 border-t border-border/60 pt-3">
             <AssigneeFact assignee={task.Assignee} />
             <ScheduledFact
               start={task.TimePlannedStart}
