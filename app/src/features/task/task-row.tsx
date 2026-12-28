@@ -31,8 +31,8 @@ type Props = {
  * The shared task list row (/upcoming and the project list view).
  *
  * Two levels. Left: select, then the type icon with its priority badge, then the
- * headline: the title (with its health signals: blockers, subtasks) over
- * where the task lives (checklist). Right: assignee, scheduled date and, last, the stage, in
+ * headline: the title over where the task lives (checklist) and its health
+ * signals (blockers, subtasks). Right: assignee, scheduled date and, last, the stage, in
  * fixed-width slots, so they line up across rows without a header. Hovering
  * or focusing the row labels each fact.
  *

@@ -7,8 +7,8 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * A task row's headline: the title (followed by `signals`, its blockers and
- * subtask badges) over `checklist`, where the task lives. It lays its lines
+ * A task row's headline: the title over `checklist`, where the task lives,
+ * followed by `signals`, its blockers and subtask badges. It lays its lines
  * on the parent grid's first two rows (subgrid), so the title stays on the
  * top line even with no checklist under it. Hovering the title
  * or the checklist shows one hint with the full name and path.
@@ -56,7 +56,7 @@ export function TaskRowHeadline({
             className,
           )}
         >
-          <span className="row-start-1 flex min-w-0 items-center gap-2">
+          <span className="row-start-1 flex min-w-0 items-center">
             <span
               {...hoverProps}
               className={cn(
@@ -66,16 +66,15 @@ export function TaskRowHeadline({
             >
               {fullName}
             </span>
+          </span>
+          <span className="row-start-2 flex min-w-0 items-center gap-2">
+            {checklist && (
+              <span {...hoverProps} className="flex min-w-0 items-center">
+                {checklist}
+              </span>
+            )}
             {signals}
           </span>
-          {checklist && (
-            <span
-              {...hoverProps}
-              className="row-start-2 flex min-w-0 items-center"
-            >
-              {checklist}
-            </span>
-          )}
         </span>
       </TooltipTrigger>
       <TooltipContent side="top" align="start" className="max-w-md">
