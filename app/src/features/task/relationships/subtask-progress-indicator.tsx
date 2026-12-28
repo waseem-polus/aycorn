@@ -4,13 +4,14 @@ import { LinkedTasksPeek } from "@/features/task/relationships/linked-tasks-peek
 import { ProgressRing } from "@/features/task/relationships/subtask-progress-indicator/progress-ring";
 import { cn } from "@/lib/utils";
 import type { TaskRelationship } from "@/types/types";
+import { DONE_FILL, TRACK_FILL } from "@/features/task/relationships/progress-colors";
 
 const isSubtask = (rel: TaskRelationship) =>
   rel.Type.Behavior === "subtask" && rel.Direction === "to";
 
 /**
  * Compact subtask progress for task rows: a short segmented bar (one segment
- * per subtask, same colors as SubtaskProgressBar) and a fraction. The "ring"
+ * per subtask) and a fraction. The "ring"
  * variant swaps the bar for a circular one where width is tight, and the
  * "card" variant stretches the bar over a written count. Hovering or pressing
  * it lists the subtasks, each a link with the linked-task menu.
@@ -30,8 +31,8 @@ export function SubtaskProgressIndicator({
 }) {
   const label = `${done} of ${total} subtasks done`;
   const segments = [
-    { count: done, className: "bg-primary" },
-    { count: total - done, className: "bg-muted-foreground/25 dark:bg-accent" },
+    { count: done, className: DONE_FILL },
+    { count: total - done, className: TRACK_FILL },
   ];
 
   return (

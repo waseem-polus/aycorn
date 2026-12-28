@@ -1,3 +1,5 @@
+import { DONE_STROKE, TRACK_STROKE } from "@/features/task/relationships/progress-colors";
+
 /** A small circular progress bar, filled clockwise from the top. */
 export function ProgressRing({ done, total }: { done: number; total: number }) {
   const percent = total > 0 ? (done / total) * 100 : 0;
@@ -14,7 +16,7 @@ export function ProgressRing({ done, total }: { done: number; total: number }) {
         r="6"
         fill="none"
         strokeWidth="3"
-        className="stroke-muted-foreground/25 dark:stroke-accent"
+        className={TRACK_STROKE}
       />
       {/* pathLength makes the dash a percentage of the circle. */}
       {percent > 0 && (
@@ -26,7 +28,7 @@ export function ProgressRing({ done, total }: { done: number; total: number }) {
           strokeWidth="3"
           pathLength="100"
           strokeDasharray={`${percent} 100`}
-          className="stroke-primary"
+          className={DONE_STROKE}
         />
       )}
     </svg>

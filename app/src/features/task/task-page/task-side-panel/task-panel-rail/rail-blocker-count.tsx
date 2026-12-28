@@ -1,4 +1,6 @@
+import { cn } from "@/lib/utils";
 import type { RelationshipProgress } from "@/features/task/relationships/queries/useRelationshipProgress";
+import { UNRESOLVED_FILL, UNRESOLVED_TEXT } from "@/features/task/relationships/progress-colors";
 
 /** Past this many unresolved blockers the stack stops growing; the count doesn't. */
 const MAX_PILLS = 12;
@@ -22,10 +24,16 @@ export function RailBlockerCount({
     <span className="flex flex-col items-center gap-1.5">
       <span className="flex flex-col gap-0.5">
         {Array.from({ length: Math.min(unresolved, MAX_PILLS) }, (_, index) => (
-          <span key={index} className="h-1.5 w-6 rounded-full bg-destructive" />
+          <span
+            key={index}
+            className={cn("h-1.5 w-6 rounded-full", UNRESOLVED_FILL)}
+          />
         ))}
       </span>
-      <span className="text-[0.65rem] leading-none tabular-nums text-destructive">
+      <span className={cn(
+          "text-[0.65rem] leading-none tabular-nums",
+          UNRESOLVED_TEXT,
+        )}>
         {unresolved}
       </span>
     </span>

@@ -1,17 +1,15 @@
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { LinkIcon } from "lucide-react";
 import { SegmentedProgress } from "@/components/ui/segmented-progress";
-import {
-  stageProgressClass,
-  stageStrokeClass,
-} from "@/features/stage/stage-palette";
+import { stageStrokeClass } from "@/features/stage/stage-palette";
 import type { RelationshipProgress } from "@/features/task/relationships/queries/useRelationshipProgress";
 import type { TaskRelationshipType } from "@/types/types";
 import { cn } from "@/lib/utils";
+import { DONE_FILL, TRACK_FILL, UNRESOLVED_FILL } from "@/features/task/relationships/progress-colors";
 
 /**
  * A compact status card: title, done/total and a progress bar for one kind
- * of linked task, accented with its relationship type's color and icon.
+ * of linked task, marked with its relationship type's icon in the type's color.
  * Clicking it opens the links list; without `onOpen` it's plain text.
  */
 export function RelationshipProgressCard({
@@ -66,12 +64,13 @@ export function RelationshipProgressCard({
         segments={[
           {
             count: progress.done,
-            className: stageProgressClass(type.Color),
+            className: DONE_FILL,
             label: doneLabel,
           },
           {
             count: progress.total - progress.done,
-            className: "bg-muted",
+            className:
+              type.Behavior === "blocking" ? UNRESOLVED_FILL : TRACK_FILL,
             label: openLabel,
           },
         ]}

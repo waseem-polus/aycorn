@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import type { RelationshipProgress } from "@/features/task/relationships/queries/useRelationshipProgress";
+import { DONE_FILL, TRACK_FILL } from "@/features/task/relationships/progress-colors";
 
 /** Past this many subtasks the pills stand for a share, not one each. */
 const MAX_PILLS = 12;
@@ -42,7 +43,7 @@ export function RailSubtaskProgress({
             key={index}
             className={cn(
               "h-1.5 w-6 rounded-full transition-colors",
-              index < filled ? "bg-primary" : "bg-muted-foreground/40",
+              index < filled ? DONE_FILL : TRACK_FILL,
             )}
           />
         ))}
