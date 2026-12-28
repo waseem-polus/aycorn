@@ -152,7 +152,7 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
                     taskId={task.ID}
                     done={subtasks.done}
                     total={subtasks.total}
-                    variant="icon"
+                    variant="ring"
                     className="@4xl/row:hidden"
                   />
                 </>

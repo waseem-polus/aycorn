@@ -10,7 +10,7 @@ import { getMonthCellEvents } from "@/features/calendar/helpers";
 import { useIsMobile } from "@/hooks/useMobile";
 import type { ICalendarCell } from "@/features/calendar/interfaces";
 import type { ChecklistTask } from "@/types/types";
-import { MonthEventBadge } from "@/features/calendar/views/monthView";
+import { MonthTaskCard } from "@/features/calendar/views/monthView/month-task-card";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
 
 interface IProps {
@@ -19,7 +19,8 @@ interface IProps {
   eventPositions: Record<string, number>;
 }
 
-const MAX_VISIBLE_EVENTS = 3;
+/** How many tasks a day can hold before a phone shows a "+n" count. */
+const MOBILE_UNCOUNTED_EVENTS = 3;
 
 export function DayCell({ cell, events, eventPositions }: IProps) {
   const { day, currentMonth, date } = cell;
@@ -35,49 +36,47 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
   const renderEventAtPosition = useCallback(
     (position: number) => {
       const event = cellEvents.find((e) => e.position === position);
-      if (!event) {
-        return (
-          <motion.div
-            key={`empty-${position}`}
-            className="md:flex-1"
-            initial={false}
-            animate={false}
-          />
-        );
-      }
+      // Holds a free row open, so cards spanning several days stay level.
+      if (!event) return <div key={`empty-${position}`} className="h-14" />;
 
       return (
         <motion.div
           key={`event-${event.ID}-${position}`}
-          className="md:flex-1"
           initial={{ opacity: 0, x: -10 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: position * 0.1, ...transition }}
+          transition={{ delay: Math.min(position, 3) * 0.1, ...transition }}
         >
-          <MonthEventBadge task={event} cellDate={startOfDay(date)} />
+          <MonthTaskCard
+            task={event}
+            cellDate={startOfDay(date)}
+            dimmed={!currentMonth}
+          />
         </motion.div>
       );
     },
-    [cellEvents, date],
+    [cellEvents, date, currentMonth],
   );
 
-  const showMoreCount = cellEvents.length - MAX_VISIBLE_EVENTS;
+  const rowCount = Math.max(0, ...cellEvents.map((e) => e.position + 1));
+  const showMoreCount = cellEvents.length - MOBILE_UNCOUNTED_EVENTS;
 
   const showMobileMore = isMobile && currentMonth && showMoreCount > 0;
-  const showDesktopMore = !isMobile && showMoreCount > 0;
 
   const cellContent = useMemo(
     () => (
       <motion.div
         className={cn(
-          "flex h-full md:min-h-40 flex-col gap-1 border-l border-b group",
+          "flex flex-col gap-1 border-l border-b group",
+          // A week is as tall as its busiest day: with no tasks in any of
+          // them it sits a little shorter.
+          rowCount > 0 ? "md:min-h-56" : "md:min-h-40",
           isSunday(date) && "border-l-0",
         )}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={transition}
       >
-        <DroppableArea date={date} className="w-full h-full py-2">
+        <DroppableArea date={date} className="w-full flex-1 py-2">
           <motion.div className="flex px-1 justify-between align-middle w-full md:px-2">
             <motion.span
               className={cn(
@@ -97,15 +96,11 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
             )}
           </motion.div>
 
-          <motion.div
-            className={cn(
-              "flex h-fit gap-1 px-2 mt-1 md:h-[94px] md:flex-col md:gap-2 md:px-0",
-              !currentMonth && "opacity-50",
-            )}
-          >
-            {cellEvents.length >= 0 &&
-              !isMobile &&
-              [0, 1, 2].map(renderEventAtPosition)}
+          <motion.div className="pointer-events-none flex h-fit gap-1 px-2 mt-1 md:flex-col md:gap-1.5 md:px-0">
+            {!isMobile &&
+              Array.from({ length: rowCount }, (_, position) =>
+                renderEventAtPosition(position),
+              )}
           </motion.div>
 
           {showMobileMore && (
@@ -114,20 +109,6 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
                 +{showMoreCount}
               </span>
             </div>
-          )}
-
-          {showDesktopMore && (
-            <motion.div
-              className={cn(
-                "h-4.5 px-1.5 my-2 text-end text-xs font-semibold text-muted-foreground",
-                !currentMonth && "opacity-50",
-              )}
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, ...transition }}
-            >
-              <EventListDialog date={date} tasks={cellEvents} />
-            </motion.div>
           )}
         </DroppableArea>
       </motion.div>
@@ -138,8 +119,8 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       currentMonth,
       cellEvents,
       showMobileMore,
-      showDesktopMore,
       showMoreCount,
+      rowCount,
       renderEventAtPosition,
       isMobile,
       renderDayCreate,

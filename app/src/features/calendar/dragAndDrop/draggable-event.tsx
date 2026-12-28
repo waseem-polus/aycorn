@@ -12,8 +12,10 @@ interface DraggableEventProps {
   /**
    * The day of this piece of the event. A multi-day event is drawn once per
    * day, and a drop moves it by the distance from the piece that was grabbed.
+   * Omit it to have the drop set the start date.
    */
   segmentDate?: Date;
+  style?: React.CSSProperties;
 }
 
 export function DraggableEvent({
@@ -21,6 +23,7 @@ export function DraggableEvent({
   children,
   className,
   segmentDate,
+  style,
 }: DraggableEventProps) {
   const { startDrag, endDrag, isDragging, draggedEvent } = useDragDrop();
   const { reschedulable } = useCalendarHost();
@@ -35,7 +38,12 @@ export function DraggableEvent({
   // are read-only: the task still opens, it just can't be moved.
   if (!reschedulable) {
     return (
-      <div className={className} data-task-card="" onClick={handleClick}>
+      <div
+        className={className}
+        style={style}
+        data-task-card=""
+        onClick={handleClick}
+      >
         {children}
       </div>
     );
@@ -45,6 +53,7 @@ export function DraggableEvent({
     <motion.div
       className={`${className || ""} ${isCurrentlyDragged ? "opacity-50 cursor-grabbing" : "cursor-grab"}`}
       draggable
+      style={style}
       // Without this, PageContent's SelectionArea draws a selection rectangle
       // while the event is being dragged.
       data-task-card=""

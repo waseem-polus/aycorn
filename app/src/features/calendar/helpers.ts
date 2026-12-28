@@ -204,7 +204,7 @@ export function calculateMonthEventPositions(
   const occupiedPositions: Record<string, boolean[]> = {};
 
   eachDayOfInterval({ start: gridStart, end: gridEnd }).forEach((day) => {
-    occupiedPositions[day.toISOString()] = [false, false, false];
+    occupiedPositions[day.toISOString()] = [];
   });
 
   const sortedEvents = [
@@ -252,27 +252,22 @@ export function calculateMonthEventPositions(
       end: eventEnd > gridEnd ? gridEnd : eventEnd,
     });
 
-    let position = -1;
-
-    for (let i = 0; i < 3; i++) {
-      if (
-        eventDays.every((day) => {
-          const dayPositions = occupiedPositions[startOfDay(day).toISOString()];
-          return dayPositions && !dayPositions[i];
-        })
-      ) {
-        position = i;
-        break;
-      }
+    // The first row free on every one of its days. Rows are unlimited: a busy
+    // week grows to show all of its tasks.
+    let position = 0;
+    while (
+      eventDays.some(
+        (day) => occupiedPositions[startOfDay(day).toISOString()]?.[position],
+      )
+    ) {
+      position++;
     }
 
-    if (position !== -1) {
-      eventDays.forEach((day) => {
-        const dayKey = startOfDay(day).toISOString();
-        occupiedPositions[dayKey][position] = true;
-      });
-      eventPositions[event.ID] = position;
-    }
+    eventDays.forEach((day) => {
+      const dayKey = startOfDay(day).toISOString();
+      occupiedPositions[dayKey][position] = true;
+    });
+    eventPositions[event.ID] = position;
   });
 
   return eventPositions;

@@ -21,19 +21,21 @@ import { ProjectContext } from "@/contexts/project/ProjectContext";
 interface EventListDialogProps {
   date: Date;
   tasks: ChecklistTask[];
-  maxVisibleEvents?: number;
-  children?: ReactNode;
+  /** The trigger. */
+  children: ReactNode;
 }
 
-/** @deprecated */
+/**
+ * A day's tasks, for phones, where month cells are too narrow to show them.
+ *
+ * @deprecated
+ */
 export function EventListDialog({
   date,
   tasks,
-  maxVisibleEvents = 3,
   children,
 }: EventListDialogProps) {
   const cellEvents = tasks;
-  const hiddenEventsCount = Math.max(cellEvents.length - maxVisibleEvents, 0);
   const { badgeVariant, use24HourFormat } = useCalendar();
   const { dateField, projectIdOf } = useCalendarHost();
   const { openTask } = useTaskDrawer();
@@ -44,19 +46,9 @@ export function EventListDialog({
     openTask(task.ID, { ...task, ProjectID: projectId });
   };
 
-  const defaultTrigger = (
-    <span className="cursor-pointer">
-      <span className="sm:hidden">+{hiddenEventsCount}</span>
-      <span className="hidden sm:inline py-0.5 px-2 my-1 rounded-xl border">
-        {hiddenEventsCount}
-        <span className="mx-1">more...</span>
-      </span>
-    </span>
-  );
-
   return (
     <Modal>
-      <ModalTrigger asChild>{children || defaultTrigger}</ModalTrigger>
+      <ModalTrigger asChild>{children}</ModalTrigger>
       <ModalContent className="sm:max-w-[425px]">
         <ModalHeader>
           <ModalTitle className="my-2">

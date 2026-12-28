@@ -11,6 +11,7 @@ import {
 
 import type { ChecklistTask } from "@/types/types";
 import { DayCell } from "@/features/calendar/views/monthView";
+import { MonthHighlightProvider } from "@/features/calendar/views/monthView/month-highlight-context";
 
 interface IProps {
   singleDayEvents: ChecklistTask[];
@@ -19,10 +20,7 @@ interface IProps {
 
 const WEEK_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-export function CalendarMonthView({
-  singleDayEvents,
-  multiDayEvents,
-}: IProps) {
+export function CalendarMonthView({ singleDayEvents, multiDayEvents }: IProps) {
   const { selectedDate } = useCalendar();
   const { dateField } = useCalendarHost();
 
@@ -63,16 +61,18 @@ export function CalendarMonthView({
       </div>
 
       <div className="h-full min-h-0 overflow-auto">
-        <div className="grid grid-cols-7 h-fit min-h-fit overflow-visible">
-          {cells.map((cell) => (
-            <DayCell
-              key={cell.date.toISOString()}
-              cell={cell}
-              events={allEvents}
-              eventPositions={eventPositions}
-            />
-          ))}
-        </div>
+        <MonthHighlightProvider>
+          <div className="grid grid-cols-7 h-fit min-h-fit overflow-visible">
+            {cells.map((cell) => (
+              <DayCell
+                key={cell.date.toISOString()}
+                cell={cell}
+                events={allEvents}
+                eventPositions={eventPositions}
+              />
+            ))}
+          </div>
+        </MonthHighlightProvider>
       </div>
     </motion.div>
   );

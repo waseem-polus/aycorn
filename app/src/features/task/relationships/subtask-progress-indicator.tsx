@@ -1,6 +1,7 @@
 import { ListChecksIcon } from "lucide-react";
 import { SegmentedProgress } from "@/components/ui/segmented-progress";
 import { LinkedTasksPeek } from "@/features/task/relationships/linked-tasks-peek";
+import { ProgressRing } from "@/features/task/relationships/subtask-progress-indicator/progress-ring";
 import { cn } from "@/lib/utils";
 import type { TaskRelationship } from "@/types/types";
 
@@ -9,8 +10,8 @@ const isSubtask = (rel: TaskRelationship) =>
 
 /**
  * Compact subtask progress for task rows: a short segmented bar (one segment
- * per subtask, same colors as SubtaskProgressBar) and a fraction. The "icon"
- * variant swaps the bar for a list-check icon where width is tight, and the
+ * per subtask, same colors as SubtaskProgressBar) and a fraction. The "ring"
+ * variant swaps the bar for a circular one where width is tight, and the
  * "card" variant stretches the bar over a written count. Hovering or pressing
  * it lists the subtasks, each a link with the linked-task menu.
  */
@@ -24,7 +25,7 @@ export function SubtaskProgressIndicator({
   taskId: number;
   done: number;
   total: number;
-  variant?: "bar" | "icon" | "card";
+  variant?: "bar" | "ring" | "card";
   className?: string;
 }) {
   const label = `${done} of ${total} subtasks done`;
@@ -62,7 +63,7 @@ export function SubtaskProgressIndicator({
             segments={segments}
           />
         ) : (
-          <ListChecksIcon aria-hidden className="size-3.5" />
+          <ProgressRing done={done} total={total} />
         )}
         {variant === "card" ? (
           <span>

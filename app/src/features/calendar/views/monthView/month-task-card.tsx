@@ -1,0 +1,230 @@
+import {
+  differenceInCalendarDays,
+  endOfWeek,
+  isSameDay,
+  parseISO,
+  startOfDay,
+} from "date-fns";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useHotkeys } from "@tanstack/react-hotkeys";
+import { useEffect, useRef, useState } from "react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { useCalendar } from "@/features/calendar/contexts/calendar-context";
+import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
+import { useDragDrop } from "@/features/calendar/contexts/dnd-context";
+import { DraggableEvent } from "@/features/calendar/dragAndDrop/draggable-event";
+import { formatTime } from "@/features/calendar/helpers";
+import { useMonthHighlight } from "@/features/calendar/views/monthView/month-highlight-context";
+import {
+  getTaskEndDate,
+  getTaskStartDate,
+  getTaskTime,
+} from "@/features/calendar/interfaces";
+import { useAllStagesQuery } from "@/features/stage/queries/useAllStagesQuery";
+import { subtaskProgress } from "@/features/task/relationships/subtask-progress";
+import { SubtaskProgressIndicator } from "@/features/task/relationships/subtask-progress-indicator";
+import { UnresolvedBlockersBadge } from "@/features/task/relationships/unresolved-blockers-badge";
+import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
+import { useOpenTaskDrawer } from "@/features/task/task-drawer/useOpenTaskDrawer";
+import { StageFact } from "@/features/task/task-row/stage-fact";
+import { cn } from "@/lib/utils";
+import type { ChecklistTask } from "@/types/types";
+
+/**
+ * A task on the month grid: one card stretched across its days in a week. The
+ * type and priority mark and the name sit over the stage, subtask progress and
+ * the count of unresolved blockers, and a chevron at either end marks a task
+ * that began in an earlier week or carries on into the next.
+ *
+ * Every day of a task renders this, but only the first day it has in each week
+ * draws the card; the others hold its row open underneath.
+ */
+export function MonthTaskCard({
+  task,
+  cellDate,
+  dimmed,
+}: {
+  task: ChecklistTask;
+  cellDate: Date;
+  /** For a day outside the shown month. */
+  dimmed: boolean;
+}) {
+  const { dateField, reschedulable } = useCalendarHost();
+  const { use24HourFormat } = useCalendar();
+  const openTask = useOpenTaskDrawer(task);
+  const { data: stages } = useAllStagesQuery();
+  const passThrough = useDragPassThrough();
+  const { highlightedId, setHighlightedId } = useMonthHighlight();
+  const highlight = () => setHighlightedId(task.ID);
+  const unhighlight = () => setHighlightedId(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // The card holds the blockers button, so it can't be a button itself. Only
+  // keys pressed on the card are claimed, leaving the badge its own.
+  const openFromKey = (e: KeyboardEvent) => {
+    if (e.target !== cardRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openTask();
+  };
+  useHotkeys(
+    [
+      { hotkey: "Enter", callback: openFromKey },
+      { hotkey: "Space", callback: openFromKey },
+    ],
+    { target: cardRef, preventDefault: false, stopPropagation: false },
+  );
+
+  const itemStart = startOfDay(parseISO(getTaskStartDate(task, dateField)));
+  const itemEnd = startOfDay(parseISO(getTaskEndDate(task, dateField)));
+  const isFirstDay = isSameDay(cellDate, itemStart);
+
+  if (!isFirstDay && cellDate.getDay() !== 0) {
+    return <div className="h-14" />;
+  }
+
+  const weekEnd = startOfDay(endOfWeek(cellDate));
+  const continuesAfter = itemEnd > weekEnd;
+  const days =
+    differenceInCalendarDays(continuesAfter ? weekEnd : itemEnd, cellDate) + 1;
+
+  // A single day is stamped with its start; a longer task with its end.
+  const time = continuesAfter
+    ? null
+    : getTaskTime(
+        task,
+        dateField,
+        isSameDay(itemStart, itemEnd) ? "start" : "end",
+      );
+
+  const stage = stages?.find((s) => s.ID === task.Stage);
+  const name = task.Name || "Untitled Task";
+  const subtasks = subtaskProgress(task);
+
+  // Margins inset the card from the cells, except on a side where the task
+  // runs on into another week. Each day past the first adds a column and the
+  // border before it.
+  const left = isFirstDay ? 4 : 0;
+  const right = continuesAfter ? 0 : 4;
+
+  return (
+    <DraggableEvent
+      event={task}
+      className={cn(
+        "relative z-10",
+        passThrough ? "pointer-events-none" : "pointer-events-auto",
+        dimmed && "[&>div]:opacity-60",
+      )}
+      style={{
+        marginLeft: left,
+        width: `calc(${days * 100}% + ${days - 1 - left - right}px)`,
+      }}
+    >
+      <div
+        ref={cardRef}
+        tabIndex={0}
+        aria-label={name}
+        onClick={openTask}
+        className={cn(
+          "flex h-14 items-center gap-1 overflow-hidden rounded-lg border border-border bg-background px-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          reschedulable ? "cursor-grab" : "cursor-pointer",
+          highlightedId === task.ID && "bg-accent/50",
+          !isFirstDay && "rounded-l-none border-l-0",
+          continuesAfter && "rounded-r-none border-r-0",
+        )}
+        onPointerEnter={highlight}
+        onPointerLeave={unhighlight}
+        onFocus={highlight}
+        onBlur={unhighlight}
+        // A dragged card moves out from under the pointer without leaving it.
+        onDragStart={unhighlight}
+      >
+        {!isFirstDay && (
+          <ChevronLeft
+            aria-label="Continued from last week"
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+        )}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex min-w-0 items-center gap-2">
+            <TypePriorityMark
+              type={task.Type}
+              priority={task.Priority}
+              size="md"
+            />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span
+                  className={cn(
+                    "min-w-0 truncate text-sm font-medium",
+                    !task.Name && "text-muted-foreground italic",
+                  )}
+                >
+                  {name}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>{name}</TooltipContent>
+            </Tooltip>
+          </span>
+          <span
+            className={cn(
+              "@container flex h-5 min-w-0 items-center gap-1",
+              // No room for the stage's name beside both counts in one day:
+              // show its icon rather than a sliver of the name.
+              subtasks &&
+                task.UnresolvedBlockers > 0 &&
+                "@max-[9rem]:[&_.truncate]:hidden",
+            )}
+          >
+            {stage && <StageFact stage={stage} />}
+            {subtasks && (
+              <SubtaskProgressIndicator
+                taskId={task.ID}
+                done={subtasks.done}
+                total={subtasks.total}
+                variant="ring"
+                className="gap-1"
+              />
+            )}
+            <UnresolvedBlockersBadge
+              taskId={task.ID}
+              count={task.UnresolvedBlockers}
+            />
+            {time && (
+              <span className="ml-auto hidden shrink-0 text-xs text-muted-foreground @3xs:block">
+                {formatTime(time, use24HourFormat)}
+              </span>
+            )}
+          </span>
+        </span>
+        {continuesAfter && (
+          <ChevronRight
+            aria-label="Continues next week"
+            className="size-4 shrink-0 text-muted-foreground"
+          />
+        )}
+      </div>
+    </DraggableEvent>
+  );
+}
+
+/**
+ * True while a calendar drag is under way, so cards let the drop reach the day
+ * underneath them (a card belongs to its first day's cell). Delayed a tick:
+ * browsers cancel a drag whose source stops taking the pointer as it starts.
+ */
+function useDragPassThrough() {
+  const { isDragging } = useDragDrop();
+  const [passThrough, setPassThrough] = useState(false);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setPassThrough(isDragging));
+    return () => clearTimeout(timeout);
+  }, [isDragging]);
+
+  return passThrough;
+}
