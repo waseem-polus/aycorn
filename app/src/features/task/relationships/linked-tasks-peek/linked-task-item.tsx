@@ -25,12 +25,15 @@ export function LinkedTaskItem({
   relationship,
   onLeave,
   onMenuOpen,
+  className,
 }: {
   /** The task whose links are listed, not the linked one. */
   taskId: number;
   relationship: TaskRelationship;
   onLeave: () => void;
   onMenuOpen?: () => void;
+  /** Restyles the row for where it sits, such as its hover color. */
+  className?: string;
 }) {
   const task = relationship.Other;
   const { openTask } = useTaskDrawer();
@@ -51,6 +54,7 @@ export function LinkedTaskItem({
       className={cn(
         "flex items-center gap-3 px-3 py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent data-[state=open]:bg-accent",
         isMobile && "min-h-16 rounded-md text-base",
+        className,
       )}
     >
       <TypePriorityMark type={task.Type} priority={task.Priority} size="md" />

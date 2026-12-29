@@ -39,14 +39,14 @@ export function TaskPanelTabsContent({
         className="data-[state=inactive]:hidden min-h-0 flex flex-col"
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-5">
-          <TaskLinkSections
-            taskId={taskId}
-            className="mb-5"
-            onOpenLinks={onOpenLinks}
-          />
           <section ref={propertiesRef} className="flex flex-col gap-3">
             <TaskPropertiesList onChange={onChange} />
           </section>
+          <TaskLinkSections
+            taskId={taskId}
+            className="mt-5"
+            onOpenLinks={onOpenLinks}
+          />
         </div>
       </TabsContent>
       <TabsContent

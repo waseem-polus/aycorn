@@ -9,12 +9,14 @@ export function LinkedTasksList({
   filter,
   onLeave,
   onMenuOpen,
+  itemClassName,
 }: {
   taskId: number;
   filter: (relationship: TaskRelationship) => boolean;
   /** A task is being opened: close whatever holds the list. */
   onLeave: () => void;
   onMenuOpen?: () => void;
+  itemClassName?: string;
 }) {
   const { data, isPending, isError } = useTaskRelationshipsQuery(taskId);
 
@@ -47,6 +49,7 @@ export function LinkedTasksList({
             relationship={rel}
             onLeave={onLeave}
             onMenuOpen={onMenuOpen}
+            className={itemClassName}
           />
         </li>
       ))}
