@@ -274,6 +274,19 @@ BEGIN
     WHERE id = NEW.id;
 END;
 
+CREATE TRIGGER syncTaskTimeCompletedOnStageType_Update
+AFTER UPDATE OF type ON stage
+FOR EACH ROW
+WHEN (OLD.type = 'done') <> (NEW.type = 'done')
+BEGIN
+    UPDATE task
+    SET timeCompleted = CASE
+        WHEN NEW.type = 'done' THEN strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+        ELSE NULL
+    END
+    WHERE stage = NEW.id;
+END;
+
 CREATE TABLE task_relationship_type (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     fromName     TEXT    NOT NULL,

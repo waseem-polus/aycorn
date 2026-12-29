@@ -9,7 +9,7 @@ type ServerTaskFields = Pick<ChecklistTask, "TimeCompleted" | "TimeModified">;
 /**
  * Copies the fields the server sets by itself into the open task's state, which
  * is otherwise seeded once. Without this, completing a task goes unseen until a
- * reload, and the next save writes the old completion time back over it.
+ * reload.
  * Task mutations invalidate the key.
  */
 export const useSyncServerTaskFields = (

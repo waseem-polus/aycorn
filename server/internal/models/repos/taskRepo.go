@@ -182,6 +182,8 @@ func (repo *TaskRepo) UpdateTask(task *models.ChecklistTask) (bool, error) {
 	// body is deliberately not updated here — it is written only through
 	// UpdateTaskBody so that property/name/stage/date edits (which often carry
 	// a task object with no loaded body) can never clobber the stored body.
+	// timeCompleted is left out for the same reason: the triggers own it, and a
+	// task object read before completion would erase it.
 	query := `
 		UPDATE task SET
 			name = ?,
@@ -190,7 +192,6 @@ func (repo *TaskRepo) UpdateTask(task *models.ChecklistTask) (bool, error) {
 			timePlannedEnd = ?,
 			hasTimePlannedStart = ?,
 			hasTimePlannedEnd = ?,
-			timeCompleted = ?,
 			assignee = ?,
 			priority = ?,
 			type = ?,
@@ -206,7 +207,6 @@ func (repo *TaskRepo) UpdateTask(task *models.ChecklistTask) (bool, error) {
 		timefmt.Format(task.TimePlannedEnd),
 		task.HasTimePlannedStart,
 		task.HasTimePlannedEnd,
-		timefmt.Format(task.TimeCompleted),
 		task.Assignee,
 		task.Priority,
 		task.Type.ID,
