@@ -175,25 +175,26 @@ export function MonthTaskCard({
               "@container flex h-5 min-w-0 items-center gap-1",
               // No room for the stage's name beside both counts in one day:
               // show its icon rather than a sliver of the name.
-              subtasks &&
-                task.UnresolvedBlockers > 0 &&
-                "@max-[9rem]:[&_.truncate]:hidden",
+              (subtasks || task.UnresolvedBlockers > 0) &&
+                "@max-[12rem]:[&_.truncate]:hidden",
             )}
           >
             {stage && <StageFact stage={stage} />}
+            <UnresolvedBlockersBadge
+              opensTask
+              taskId={task.ID}
+              count={task.UnresolvedBlockers}
+              size="sm"
+            />
             {subtasks && (
               <SubtaskProgressIndicator
+                opensTask
                 taskId={task.ID}
                 done={subtasks.done}
                 total={subtasks.total}
-                variant="ring"
-                className="gap-1"
+                size="sm"
               />
             )}
-            <UnresolvedBlockersBadge
-              taskId={task.ID}
-              count={task.UnresolvedBlockers}
-            />
             {time && (
               <span className="ml-auto hidden shrink-0 text-xs text-muted-foreground @3xs:block">
                 {formatTime(time, use24HourFormat)}

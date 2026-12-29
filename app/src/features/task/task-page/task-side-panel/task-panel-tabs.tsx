@@ -6,7 +6,7 @@ import {
   type NewLinkRequest,
 } from "@/features/task/relationships/task-relationships-panel";
 import { TaskActivityPanel } from "@/features/task/activity/task-activity-panel";
-import { TaskLinkProgressCards } from "@/features/task/task-page/task-side-panel/task-link-progress-cards";
+import { TaskLinkSections } from "@/features/task/task-page/task-side-panel/task-link-sections";
 import type { Task } from "@/types/types";
 
 /** The Details, Activity and Links tab bodies. Must render inside `Tabs`. */
@@ -39,7 +39,7 @@ export function TaskPanelTabsContent({
         className="data-[state=inactive]:hidden min-h-0 flex flex-col"
       >
         <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-2 pb-5">
-          <TaskLinkProgressCards
+          <TaskLinkSections
             taskId={taskId}
             className="mb-5"
             onOpenLinks={onOpenLinks}

@@ -83,7 +83,7 @@ export function KanbanItem({
           animClass,
         )}
       >
-        <ItemContent className="flex basis-full flex-col gap-4 p-4">
+        <ItemContent className="flex min-w-0 basis-full flex-col gap-4 p-4">
           <div className="w-full flex flex-col gap-2 min-w-0">
             {/* With no checklist or stage, the row is only the touch handle. */}
             <div
@@ -133,12 +133,21 @@ export function KanbanItem({
             </div>
           </div>
 
+          <UnresolvedBlockersBadge
+            opensTask
+            taskId={task.ID}
+            count={task.UnresolvedBlockers}
+            variant="block"
+          />
+
           {subtaskProgress && (
             <SubtaskProgressIndicator
+              opensTask
               taskId={task.ID}
               done={subtaskProgress.done}
               total={subtaskProgress.total}
               variant="card"
+              compact={task.UnresolvedBlockers > 0}
             />
           )}
 
@@ -155,11 +164,6 @@ export function KanbanItem({
           </div>
         </ItemContent>
 
-        <UnresolvedBlockersBadge
-          taskId={task.ID}
-          count={task.UnresolvedBlockers}
-          variant="strip"
-        />
       </a>
     </Item>
   );

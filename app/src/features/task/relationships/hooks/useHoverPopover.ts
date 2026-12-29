@@ -10,8 +10,11 @@ type Mode = "closed" | "hover" | "pinned";
  * State for a popover that previews on hover and pins on click or Enter.
  * Unlike a hover card, its content is reachable by keyboard: pinning moves
  * focus into it. Hovering never takes focus from where the user is typing.
+ *
+ * With `opensTask` the trigger sits on a clickable task, so a pointer click is
+ * left to the task and only the keyboard pins.
  */
-export function useHoverPopover() {
+export function useHoverPopover({ opensTask }: { opensTask?: boolean } = {}) {
   const [mode, setMode] = useState<Mode>("closed");
   const timer = useRef<number | undefined>(undefined);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -60,6 +63,14 @@ export function useHoverPopover() {
       },
       onPointerLeave: closeSoon,
       onClick: (e: React.MouseEvent) => {
+        // `detail` is 0 for Enter and Space.
+        if (opensTask && e.detail !== 0) {
+          // Take the preview down without claiming the event from the task.
+          // Radix's own toggle can't reopen it: `onOpenChange` only closes.
+          ownsFocus.current = false;
+          close();
+          return;
+        }
         // Claims the click from the row (see `useOpenTaskDrawer`) and from the
         // trigger's own toggle: a click on a hover preview pins it instead of
         // closing it. Still bubbles, so the row can undo its tap-to-select.

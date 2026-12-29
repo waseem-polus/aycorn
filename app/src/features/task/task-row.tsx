@@ -137,25 +137,17 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
           signals={
             <>
               <UnresolvedBlockersBadge
+                opensTask
                 taskId={task.ID}
                 count={task.UnresolvedBlockers}
               />
               {subtasks && (
-                <>
-                  <SubtaskProgressIndicator
-                    taskId={task.ID}
-                    done={subtasks.done}
-                    total={subtasks.total}
-                    className="hidden @4xl/row:inline-flex"
-                  />
-                  <SubtaskProgressIndicator
-                    taskId={task.ID}
-                    done={subtasks.done}
-                    total={subtasks.total}
-                    variant="ring"
-                    className="@4xl/row:hidden"
-                  />
-                </>
+                <SubtaskProgressIndicator
+                  opensTask
+                  taskId={task.ID}
+                  done={subtasks.done}
+                  total={subtasks.total}
+                />
               )}
             </>
           }

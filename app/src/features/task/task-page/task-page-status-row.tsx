@@ -24,7 +24,7 @@ export function TaskPageStatusRow() {
       {/* Wraps onto two lines where the column is narrow. */}
       <div className="min-w-0 flex-1">
         <TaskSummary fitContainer>
-          {isMobile && <TaskHealthSignals />}
+          {isMobile && <TaskHealthSignals words />}
         </TaskSummary>
       </div>
       {stage && (

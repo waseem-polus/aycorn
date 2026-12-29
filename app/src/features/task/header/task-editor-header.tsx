@@ -122,7 +122,7 @@ export function TaskEditorHeader({
           <TaskTypeBadge type={task.Type} className="sm:hidden" />
           {/* A phone's header has no room left beside its badges. */}
           <div className="hidden sm:contents">
-            <TaskHealthSignals />
+            <TaskHealthSignals words />
           </div>
           {taskStage && (
             <WorkflowStageChip stage={taskStage} />

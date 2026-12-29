@@ -11,7 +11,7 @@ import { UnresolvedBlockersBadge } from "@/features/task/relationships/unresolve
  * edited in the drawer; the counts the task was opened with fill in until the
  * links load.
  */
-export function TaskHealthSignals() {
+export function TaskHealthSignals({ words }: { words?: boolean }) {
   const { state: task } = useContext(TaskContext);
   const blockers = useRelationshipProgress(task.ID, "blocking");
   const subtasks =
@@ -19,19 +19,21 @@ export function TaskHealthSignals() {
 
   return (
     <>
-      {subtasks && subtasks.total > 0 && (
-        <SubtaskProgressIndicator
-          taskId={task.ID}
-          done={subtasks.done}
-          total={subtasks.total}
-        />
-      )}
       <UnresolvedBlockersBadge
         taskId={task.ID}
         count={
           blockers ? blockers.total - blockers.done : task.UnresolvedBlockers
         }
+        words={words}
       />
+      {subtasks && subtasks.total > 0 && (
+        <SubtaskProgressIndicator
+          taskId={task.ID}
+          done={subtasks.done}
+          total={subtasks.total}
+          words={words}
+        />
+      )}
     </>
   );
 }

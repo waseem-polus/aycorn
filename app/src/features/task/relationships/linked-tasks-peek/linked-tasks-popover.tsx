@@ -12,10 +12,11 @@ export function LinkedTasksPopover({
   title,
   icon,
   filter,
+  opensTask,
   children,
 }: LinkedTasksPeekProps) {
   const { open, onOpenChange, close, pin, triggerProps, contentProps } =
-    useHoverPopover();
+    useHoverPopover({ opensTask });
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>

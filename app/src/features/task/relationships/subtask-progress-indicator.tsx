@@ -1,82 +1,102 @@
 import { ListChecksIcon } from "lucide-react";
-import { SegmentedProgress } from "@/components/ui/segmented-progress";
+import { StageIcon } from "@/features/stage/stage-visual";
 import { LinkedTasksPeek } from "@/features/task/relationships/linked-tasks-peek";
-import { ProgressRing } from "@/features/task/relationships/subtask-progress-indicator/progress-ring";
+import { SegmentMeter, SubtaskToken } from "@/features/task/relationships/link-tokens";
+import { useTaskRelationshipsQuery } from "@/features/task/relationships/queries/useTaskRelationshipsQuery";
 import { cn } from "@/lib/utils";
 import type { TaskRelationship } from "@/types/types";
-import { DONE_FILL, TRACK_FILL } from "@/features/task/relationships/progress-colors";
 
 const isSubtask = (rel: TaskRelationship) =>
   rel.Type.Behavior === "subtask" && rel.Direction === "to";
 
 /**
- * Compact subtask progress for task rows: a short segmented bar (one segment
- * per subtask) and a fraction. The "ring"
- * variant swaps the bar for a circular one where width is tight, and the
- * "card" variant stretches the bar over a written count. Hovering or pressing
- * it lists the subtasks, each a link with the linked-task menu.
+ * Subtask progress: the token on rows, headers and the calendar, and an opened
+ * block with the next tasks on a card. Hovering or pressing it lists the
+ * subtasks, each a link with the linked-task menu.
  */
 export function SubtaskProgressIndicator({
   taskId,
   done,
   total,
-  variant = "bar",
-  className,
+  variant = "badge",
+  size,
+  words,
+  compact,
+  opensTask,
 }: {
   taskId: number;
   done: number;
   total: number;
-  variant?: "bar" | "ring" | "card";
-  className?: string;
+  variant?: "badge" | "card";
+  size?: "sm" | "md";
+  words?: boolean;
+  /** A card that already lists blockers keeps only the count and bar. */
+  compact?: boolean;
+  /** On a clickable task: a click opens the task, not the list. */
+  opensTask?: boolean;
 }) {
-  const label = `${done} of ${total} subtasks done`;
-  const segments = [
-    { count: done, className: DONE_FILL },
-    { count: total - done, className: TRACK_FILL },
-  ];
-
   return (
     <LinkedTasksPeek
       taskId={taskId}
-      title={label}
+      title={`${done} of ${total} subtasks done`}
       icon={<ListChecksIcon className="text-muted-foreground" />}
       filter={isSubtask}
+      opensTask={opensTask}
     >
-      <button
-        type="button"
-        aria-label={label}
-        className={cn(
-          "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-sm text-xs text-muted-foreground tabular-nums outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
-          variant === "card" && "flex w-full flex-col items-start gap-2",
-          className,
-        )}
-      >
-        {variant === "card" ? (
-          <SegmentedProgress
-            aria-hidden
-            className="h-1.5 gap-1 pointer-events-none [&>div]:gap-1"
-            segments={segments}
-          />
-        ) : variant === "bar" ? (
-          <SegmentedProgress
-            aria-hidden
-            className="h-1.5 w-14 pointer-events-none"
-            segments={segments}
-          />
-        ) : (
-          <ProgressRing done={done} total={total} />
-        )}
-        {variant === "card" ? (
-          <span>
-            <span className="font-semibold text-foreground">
-              {done} of {total}
-            </span>{" "}
-            done · {done === total ? "All complete" : `${total - done} left`}
-          </span>
-        ) : (
-          `${done}/${total}`
-        )}
-      </button>
+      {variant === "card" ? (
+        <SubtaskBlock taskId={taskId} done={done} total={total} compact={compact} />
+      ) : (
+        <SubtaskToken done={done} total={total} size={size} words={words} />
+      )}
     </LinkedTasksPeek>
+  );
+}
+
+function SubtaskBlock({
+  taskId,
+  done,
+  total,
+  compact,
+  className,
+  ...props
+}: React.ComponentProps<"button"> & {
+  taskId: number;
+  done: number;
+  total: number;
+  compact?: boolean;
+}) {
+  const { data } = useTaskRelationshipsQuery(taskId);
+  const open = data?.filter((rel) => isSubtask(rel) && !rel.Other.IsDone) ?? [];
+  const next = compact ? [] : open.slice(0, 2);
+
+  return (
+    <button
+      type="button"
+      aria-label={`${done} of ${total} subtasks done`}
+      {...props}
+      className={cn(
+        "flex w-full cursor-pointer flex-col gap-2 rounded-sm text-left text-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        className,
+      )}
+    >
+      <span className="flex w-full justify-between tabular-nums">
+        <span className="font-semibold text-foreground">Subtasks {done}/{total}</span>
+        <span className="text-muted-foreground">
+          {done === total ? "All done" : `${total - done} left`}
+        </span>
+      </span>
+      <SegmentMeter done={done} total={total} className="w-full gap-0.5" />
+      {next.map((rel, index) => (
+        <span key={rel.ID} className="flex w-full min-w-0 items-center gap-2 text-foreground">
+          <StageIcon stage={rel.Other.Stage} className="size-3 shrink-0" />
+          <span className="truncate">{rel.Other.Name}</span>
+          {index === next.length - 1 && open.length > next.length && (
+            <span className="ml-auto shrink-0 text-muted-foreground tabular-nums">
+              +{open.length - next.length}
+            </span>
+          )}
+        </span>
+      ))}
+    </button>
   );
 }

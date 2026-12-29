@@ -10,6 +10,9 @@ export type LinkedTasksPeekProps = {
   icon: ReactNode;
   /** Which of the task's links to list. Fetched only once opened. */
   filter: (relationship: TaskRelationship) => boolean;
+  /** Set inside a clickable task row or card: a click or tap on the trigger
+   *  opens that task, and only hover or the keyboard shows the list. */
+  opensTask?: boolean;
   /** The trigger: a single `button`. */
   children: ReactElement;
 };
@@ -17,10 +20,12 @@ export type LinkedTasksPeekProps = {
 /**
  * Lists some of a task's linked tasks from a badge on its row or header: in a
  * popover on desktop (hover to preview, click or Enter to keep it open), in a
- * bottom drawer on a phone.
+ * bottom drawer on a phone. With `opensTask`, a phone has no drawer: the tap
+ * belongs to the task underneath.
  */
 export function LinkedTasksPeek(props: LinkedTasksPeekProps) {
   const isMobile = useIsMobile();
+  if (isMobile && props.opensTask) return props.children;
   return isMobile ? (
     <LinkedTasksSheet {...props} />
   ) : (
