@@ -13,6 +13,7 @@ import {
 import type { Value } from "platejs";
 import { toast } from "sonner";
 import { invalidateTaskActivity } from "@/features/task/activity/queries/invalidateTaskActivity";
+import { SERVER_TASK_FIELDS_KEY } from "@/contexts/task/useSyncServerTaskFields";
 
 const getSaveTaskQuery = (isNewTask: boolean) => {
   const method = isNewTask ? "POST" : "PUT";
@@ -55,6 +56,8 @@ const invalidateQueries = (projectId: number | null) => {
   queryClient.invalidateQueries({ queryKey: ["taskRelationships"] });
   queryClient.invalidateQueries({ queryKey: ["allTasksForRelationship"] });
   invalidateTaskActivity();
+  // An open task's completion time follows its stage.
+  queryClient.invalidateQueries({ queryKey: [SERVER_TASK_FIELDS_KEY] });
 };
 
 // /upcoming caches a flat task list per filter combination. Patch every cached

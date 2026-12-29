@@ -6,6 +6,7 @@ import {
   type NewLinkRequest,
 } from "@/features/task/relationships/task-relationships-panel";
 import { TaskActivityPanel } from "@/features/task/activity/task-activity-panel";
+import { TaskDatePlanCard } from "@/features/task/date-plan/task-date-plan-card";
 import { TaskLinkSections } from "@/features/task/task-page/task-side-panel/task-link-sections";
 import type { Task } from "@/types/types";
 
@@ -42,9 +43,15 @@ export function TaskPanelTabsContent({
           <section ref={propertiesRef} className="flex flex-col gap-3">
             <TaskPropertiesList onChange={onChange} />
           </section>
+          <TaskDatePlanCard
+            key={taskId}
+            className="mt-5"
+            onChange={onChange}
+            propertiesRef={propertiesRef}
+          />
           <TaskLinkSections
             taskId={taskId}
-            className="mt-5"
+            className="mt-4"
             onOpenLinks={onOpenLinks}
           />
         </div>
