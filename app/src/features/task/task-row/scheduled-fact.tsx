@@ -1,10 +1,18 @@
 import { CalendarIcon } from "lucide-react";
-import { format, isSameDay, isSameMonth, isToday, isTomorrow } from "date-fns";
+import {
+  format,
+  isSameDay,
+  isSameMonth,
+  isToday,
+  isTomorrow,
+  startOfDay,
+} from "date-fns";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { planLateness, toDatePlan } from "@/features/task/date-plan/date-plan";
 import { DatePlanHoverCard } from "@/features/task/date-plan/date-plan-hover-card";
 import { useDateFormat } from "@/hooks/useDateFormatter";
 import { cn } from "@/lib/utils";
@@ -22,7 +30,8 @@ type Props = {
 
 /**
  * A task's planned dates as plain text: "Today", "Dec 12", or a
- * "Dec 12–14" span, with short times ("9am") when set. Overdue reads in red. With no
+ * "Dec 12–14" span, with short times ("9am") when set. Overdue reads in red, finished late in
+ * the warning color. With no
  * date it is a ghost calendar ("Unscheduled" appears while the row is hovered).
  * Hovering a date shows the date plan card.
  */
@@ -93,11 +102,16 @@ export function ScheduledFact({
     ? formatSpan(start, end)
     : formatDay(start, hasStartTime);
 
+  const plan = toDatePlan(start, end, completed);
+  const finishedLate =
+    planLateness(plan, startOfDay(new Date())) === "finishedLate";
+
   const date = (
     <span
       className={cn(
         "inline-flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground",
         overdue && "text-destructive",
+        finishedLate && "text-warning",
         className,
       )}
     >

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { CalendarIcon } from "lucide-react";
 import {
   planHeadline,
-  planStatus,
+  planLateness,
   type DatePlan,
 } from "@/features/task/date-plan/date-plan";
 import { planTimeline } from "@/features/task/date-plan/date-plan-timeline";
@@ -23,9 +23,7 @@ export function DatePlanOverview({
   /** Sits at the end of the countdown's row. */
   action?: ReactNode;
 }) {
-  const late =
-    planStatus(plan, today) === "overdue" ||
-    (!!plan?.completed && plan.completed > plan.end);
+  const lateness = planLateness(plan, today);
 
   return (
     <>
@@ -34,7 +32,8 @@ export function DatePlanOverview({
           aria-live="polite"
           className={cn(
             "flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold tabular-nums",
-            late && "text-destructive",
+            lateness === "overdue" && "text-destructive",
+            lateness === "finishedLate" && "text-warning",
           )}
         >
           <CalendarIcon className="size-4 shrink-0" />

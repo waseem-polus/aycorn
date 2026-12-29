@@ -10,7 +10,7 @@ import {
 import { days, type DatePlan } from "@/features/task/date-plan/date-plan";
 
 export type PlanSegment = {
-  kind: "wait" | "worked" | "planned" | "spare" | "over";
+  kind: "wait" | "worked" | "planned" | "spare" | "over" | "finishedLate";
   label: string;
   /** Extra words, shown only when the segment is wide enough for them. */
   suffix?: string;
@@ -89,7 +89,7 @@ export const planTimeline = (
     }
     if (from >= planUntil) {
       return {
-        kind: "over",
+        kind: done ? "finishedLate" : "over",
         label: `${count}d late`,
         suffix: done ? undefined : " so far",
         tip: `Worked past the plan · ${days(count)}${done ? "" : " so far"}`,

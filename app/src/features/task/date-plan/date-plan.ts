@@ -44,6 +44,20 @@ export const planStatus = (plan: DatePlan | null, today: Date): PlanStatus => {
   return isAfter(plan.start, today) ? "upcoming" : "active";
 };
 
+/**
+ * How late a plan is. An overdue task still needs doing and reads in red; one
+ * finished late is history, and reads as a warning.
+ */
+export const planLateness = (
+  plan: DatePlan | null,
+  today: Date,
+): "overdue" | "finishedLate" | null => {
+  if (planStatus(plan, today) === "overdue") return "overdue";
+  return plan?.completed && isAfter(plan.completed, plan.end)
+    ? "finishedLate"
+    : null;
+};
+
 export const days = (count: number) =>
   `${count} ${count === 1 ? "day" : "days"}`;
 

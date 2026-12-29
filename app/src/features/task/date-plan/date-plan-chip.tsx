@@ -16,6 +16,7 @@ import { DrawerSubPage } from "@/features/drawer-pages/drawer-sub-page";
 import { useDrawerSubPages } from "@/features/drawer-pages/drawer-sub-page-context";
 import {
   planHeadline,
+  planLateness,
   planShortLabel,
   planStatus,
   toDatePlan,
@@ -57,17 +58,18 @@ export function DatePlanChip(
   if (!plan) return null;
 
   const status = planStatus(plan, today);
-  const late =
-    status === "overdue" || (!!plan.completed && plan.completed > plan.end);
+  const lateness = planLateness(plan, today);
 
   const chip = (
     <button
       type="button"
       aria-label={`Date plan: ${planHeadline(plan, today)}`}
       className={cn(
-        late
+        lateness
           ? blockerTokenClass()
           : subtaskTokenClass(status === "done" ? 1 : 0, 1),
+        lateness === "finishedLate" &&
+          "border-warning/40 bg-warning/10 text-warning",
         touch,
       )}
       onClick={drawer ? () => setPageOpen(true) : undefined}

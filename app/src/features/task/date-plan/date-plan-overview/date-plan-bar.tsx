@@ -42,7 +42,7 @@ export function DatePlanBar({
               stamp.at === "start" && "left-0",
               stamp.at === "join" && "-translate-x-1/2",
               stamp.at === "end" && "right-0",
-              stamp.late && "text-destructive",
+              stamp.late && (marker.done ? "text-warning" : "text-destructive"),
             )}
             style={
               stamp.at === "join"
