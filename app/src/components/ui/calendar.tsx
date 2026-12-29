@@ -17,14 +17,23 @@ function Calendar({
   buttonVariant = "ghost",
   formatters,
   components,
+  endMonth,
   ...props
 }: React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
   const defaultClassNames = getDefaultClassNames()
+  // With a year dropdown, react-day-picker stops at the end of the current
+  // year unless told otherwise, which makes future dates unreachable.
+  const lastMonth =
+    endMonth ??
+    (captionLayout.startsWith("dropdown")
+      ? new Date(new Date().getFullYear() + 10, 11)
+      : undefined)
 
   return (
     <DayPicker
+      endMonth={lastMonth}
       showOutsideDays={showOutsideDays}
       className={cn(
         "bg-background group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",

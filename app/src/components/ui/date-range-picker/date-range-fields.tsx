@@ -69,6 +69,7 @@ export function DateRangeFields({
           mode="range"
           className={cn("p-0", large && LARGE_CALENDAR)}
           selected={range}
+          defaultMonth={range?.from}
           captionLayout="dropdown"
           onSelect={onSelect}
         />
