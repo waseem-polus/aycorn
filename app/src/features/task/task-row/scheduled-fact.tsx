@@ -5,6 +5,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { DatePlanHoverCard } from "@/features/task/date-plan/date-plan-hover-card";
 import { useDateFormat } from "@/hooks/useDateFormatter";
 import { cn } from "@/lib/utils";
 
@@ -15,13 +16,15 @@ type Props = {
   hasEndTime: boolean;
   overdue?: boolean;
   className?: string;
+  /** When the task was completed, for the card shown on hover. */
+  completed: string | null;
 };
 
 /**
  * A task's planned dates as plain text: "Today", "Dec 12", or a
  * "Dec 12–14" span, with short times ("9am") when set. Overdue reads in red. With no
  * date it is a ghost calendar ("Unscheduled" appears while the row is hovered).
- * The hint spells the dates out in full, with the year.
+ * Hovering a date shows the date plan card.
  */
 export function ScheduledFact({
   start,
@@ -30,6 +33,7 @@ export function ScheduledFact({
   hasEndTime,
   overdue = false,
   className,
+  completed,
 }: Props) {
   const { toFormatted } = useDateFormat(true);
 
@@ -89,36 +93,28 @@ export function ScheduledFact({
     ? formatSpan(start, end)
     : formatDay(start, hasStartTime);
 
-  const formatFull = (iso: string, withTime: boolean) =>
-    format(new Date(iso), withTime ? "EEE, MMM d, yyyy h:mm a" : "EEE, MMM d, yyyy");
-  const endHint =
-    end === null || end === start
-      ? ""
-      : spansDays
-        ? ` → ${formatFull(end, hasEndTime)}`
-        : hasEndTime
-          ? ` → ${format(new Date(end), "h:mm a")}`
-          : "";
-  const hint = formatFull(start, hasStartTime) + endHint;
+  const date = (
+    <span
+      className={cn(
+        "inline-flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground",
+        overdue && "text-destructive",
+        className,
+      )}
+    >
+      <CalendarIcon className="size-3.5 shrink-0" />
+      {label}
+    </span>
+  );
 
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span
-          className={cn(
-            "inline-flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground",
-            overdue && "text-destructive",
-            className,
-          )}
-        >
-          <CalendarIcon className="size-3.5 shrink-0" />
-          {label}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>
-        <div>Planned {hint}</div>
-        {overdue && <div className="font-medium">Overdue</div>}
-      </TooltipContent>
-    </Tooltip>
+    <DatePlanHoverCard
+      start={start}
+      end={end}
+      hasStartTime={hasStartTime}
+      hasEndTime={hasEndTime}
+      completed={completed}
+    >
+      {date}
+    </DatePlanHoverCard>
   );
 }

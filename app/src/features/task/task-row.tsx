@@ -176,6 +176,7 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
               hasStartTime={task.HasTimePlannedStart}
               hasEndTime={task.HasTimePlannedEnd}
               overdue={isOverdue(task)}
+              completed={task.TimeCompleted}
             />
           </RowFact>
           <RowFact

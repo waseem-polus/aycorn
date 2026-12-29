@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { extractPlainText } from "@/features/task/task-utils";
 import { TaskRelationshipsCard } from "@/features/task/relationships/task-relationships-card";
 import { Separator } from "@/components/ui/separator";
+import { DatePlanChip } from "@/features/task/date-plan/date-plan-chip";
 import { TaskSummary } from "@/features/task/shared/task-summary";
 import { useNavigate } from "@tanstack/react-router";
 import { CommandScopeContext } from "@/features/command-palette/command-scope-context";
@@ -161,6 +162,16 @@ export default function TaskEditorDrawer({
     enabled: open,
   });
 
+  // In the header where it fits, else beside the date on a phone.
+  const datePlan = (
+    <DatePlanChip
+      key={task.ID}
+      onChange={handleTaskChanges}
+      propertiesRef={propertiesRef}
+      revealProperties={() => setPropertiesOpen(true)}
+    />
+  );
+
   const content = (
     <>
       <TaskEditorHeader
@@ -169,6 +180,7 @@ export default function TaskEditorDrawer({
         onCopyAsPlainText={handleCopyAsPlainText}
         isEditorReady={editorReady}
         taskStage={stage}
+        datePlan={isMobile ? undefined : datePlan}
       />
       <div
         className="flex-1 min-h-0 overflow-y-auto"
@@ -181,7 +193,9 @@ export default function TaskEditorDrawer({
           <TaskSummary
             fitContainer
             className="px-1 mx-3 sm:mx-6 mt-3 sm:mt-6 pb-2"
-          />
+          >
+            {isMobile && datePlan}
+          </TaskSummary>
           <div className="flex items-start gap-1 mx-3 sm:mx-6">
             <EditableTaskName
               ref={nameRef}

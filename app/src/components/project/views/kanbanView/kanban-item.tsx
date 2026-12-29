@@ -159,6 +159,7 @@ export function KanbanItem({
               hasStartTime={task.HasTimePlannedStart}
               hasEndTime={task.HasTimePlannedEnd}
               overdue={isOverdue(task)}
+              completed={task.TimeCompleted}
               className="shrink-0"
             />
           </div>

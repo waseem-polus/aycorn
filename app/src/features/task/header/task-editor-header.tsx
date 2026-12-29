@@ -16,7 +16,7 @@ import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-ch
 import { useIsMobile } from "@/hooks/useMobile";
 import { useTaskMutation } from "@/queries/useTaskMutation";
 import { ChevronsRightIcon, Maximize2 } from "lucide-react";
-import { useContext } from "react";
+import { useContext, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import type { Stage } from "@/types/types";
@@ -33,12 +33,15 @@ export function TaskEditorHeader({
   onCopyAsPlainText,
   taskStage,
   isEditorReady = false,
+  datePlan,
 }: {
   setOpen: (open: boolean) => void;
   onCopyAsMarkdown?: () => void;
   onCopyAsPlainText?: () => void;
   taskStage: Stage;
   isEditorReady?: boolean;
+  /** Sits with the health signals, where the header has room. */
+  datePlan?: ReactNode;
 }) {
   const { state: task } = useContext(TaskContext);
   const { Project } = useContext(ProjectContext);
@@ -103,7 +106,8 @@ export function TaskEditorHeader({
           <RelativeTimeWithTooltip
             date={task.TimeModified}
             label="Modified"
-            className="hidden sm:flex text-xs ml-2.5"
+            compact
+            className="hidden sm:flex text-xs ml-2.5 whitespace-nowrap"
           />
         </div>
 
@@ -123,6 +127,7 @@ export function TaskEditorHeader({
           {/* A phone's header has no room left beside its badges. */}
           <div className="hidden sm:contents">
             <TaskHealthSignals words />
+            {datePlan}
           </div>
           {taskStage && (
             <WorkflowStageChip stage={taskStage} />

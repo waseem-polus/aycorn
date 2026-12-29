@@ -1,19 +1,11 @@
 import { CheckIcon } from "lucide-react";
 import type {
-  PlanSegment,
   PlanSpot,
   PlanTimeline,
 } from "@/features/task/date-plan/date-plan-timeline";
+import { PLAN_FILLS } from "@/features/task/date-plan/plan-fills";
 import { PlanTip } from "@/features/task/date-plan/task-date-plan-card/plan-tip";
 import { cn } from "@/lib/utils";
-
-const FILLS: Record<PlanSegment["kind"], string> = {
-  wait: "stripes-waiting",
-  worked: "bg-primary text-primary-foreground",
-  planned: "bg-primary/40",
-  spare: "stripes-spare",
-  over: "bg-overrun text-overrun-foreground",
-};
 
 /**
  * A timeline from the plan's start to its end: a date over each end and over
@@ -72,7 +64,7 @@ export function DatePlanBar({
             aria-label={segment.tip}
             className={cn(
               "@container absolute inset-y-0 flex items-center justify-center rounded-sm text-[10.5px] font-semibold whitespace-nowrap tabular-nums max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-3",
-              FILLS[segment.kind],
+              PLAN_FILLS[segment.kind],
               // Centre the count in what the marker leaves uncovered.
               index === 0 && marker.at === "start" && "pl-4.5",
               index === segments.length - 1 && marker.at === "end" && "pr-4.5",

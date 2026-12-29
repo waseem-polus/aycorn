@@ -1,17 +1,13 @@
 import { useContext, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { startOfDay } from "date-fns";
-import { CalendarIcon, PencilIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TaskContext } from "@/contexts/task/TaskContext";
-import {
-  planHeadline,
-  planStatus,
-  toDatePlan,
-} from "@/features/task/date-plan/date-plan";
-import { planTimeline } from "@/features/task/date-plan/date-plan-timeline";
+import { planStatus, toDatePlan } from "@/features/task/date-plan/date-plan";
+import { DatePlanOverview } from "@/features/task/date-plan/date-plan-overview";
 import { useTaskPlanDates } from "@/features/task/date-plan/hooks/useTaskPlanDates";
 import { DatePlanActions } from "@/features/task/date-plan/task-date-plan-card/date-plan-actions";
-import { DatePlanBar } from "@/features/task/date-plan/task-date-plan-card/date-plan-bar";
 import { cn } from "@/lib/utils";
 import type { Task } from "@/types/types";
 
@@ -22,11 +18,14 @@ import type { Task } from "@/types/types";
 export function TaskDatePlanCard({
   onChange,
   propertiesRef,
+  revealProperties,
   className,
 }: {
   onChange: (task: Task) => void;
   /** Holds the date property, whose picker the edit button opens. */
   propertiesRef: RefObject<HTMLElement | null>;
+  /** Mounts the date property first, where it can be collapsed away. */
+  revealProperties?: () => void;
   className?: string;
 }) {
   const { state: task } = useContext(TaskContext);
@@ -38,9 +37,9 @@ export function TaskDatePlanCard({
     task.TimeCompleted,
   );
   const overdue = planStatus(plan, today) === "overdue";
-  const late = overdue || (!!plan?.completed && plan.completed > plan.end);
 
   const openPicker = () => {
+    if (revealProperties) flushSync(revealProperties);
     const trigger = propertiesRef.current?.querySelector<HTMLElement>("#date");
     trigger?.focus();
     trigger?.click();
@@ -55,36 +54,25 @@ export function TaskDatePlanCard({
         className,
       )}
     >
-      <div className="flex items-center gap-2">
-        <span
-          aria-live="polite"
-          className={cn(
-            "flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold tabular-nums",
-            late && "text-destructive",
-          )}
-        >
-          <CalendarIcon className="size-4 shrink-0" />
-          {planHeadline(plan, today)}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="-my-1 -mr-1.5 size-8 shrink-0 text-muted-foreground max-md:size-11"
-          aria-label="Edit planned dates"
-          onClick={openPicker}
-        >
-          <PencilIcon />
-        </Button>
-      </div>
-
-      {plan && (
-        <DatePlanBar
-          timeline={planTimeline(plan, today, {
-            start: task.HasTimePlannedStart ? task.TimePlannedStart : null,
-            end: task.HasTimePlannedEnd ? task.TimePlannedEnd : null,
-          })}
-        />
-      )}
+      <DatePlanOverview
+        plan={plan}
+        today={today}
+        times={{
+          start: task.HasTimePlannedStart ? task.TimePlannedStart : null,
+          end: task.HasTimePlannedEnd ? task.TimePlannedEnd : null,
+        }}
+        action={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="-my-1 -mr-1.5 size-8 shrink-0 text-muted-foreground max-md:size-11"
+            aria-label="Edit planned dates"
+            onClick={openPicker}
+          >
+            <PencilIcon />
+          </Button>
+        }
+      />
 
       {!plan && !task.TimeCompleted && (
         <DatePlanActions today={today} onMoveTo={moveTo} />

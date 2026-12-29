@@ -66,3 +66,21 @@ export const planHeadline = (plan: DatePlan | null, today: Date): string => {
   const left = differenceInCalendarDays(plan.end, today);
   return left === 0 ? "Due today" : `${days(left)} left`;
 };
+
+/** The headline cut down to fit a chip: "31d left", "9d late". */
+export const planShortLabel = (plan: DatePlan, today: Date): string => {
+  const status = planStatus(plan, today);
+  if (status === "done") {
+    const early = differenceInCalendarDays(plan.end, plan.completed!);
+    if (early === 0) return "On time";
+    return `${Math.abs(early)}d ${early > 0 ? "early" : "late"}`;
+  }
+  if (status === "overdue") {
+    return `${differenceInCalendarDays(today, plan.end)}d overdue`;
+  }
+  if (status === "upcoming") {
+    return `in ${differenceInCalendarDays(plan.start, today)}d`;
+  }
+  const left = differenceInCalendarDays(plan.end, today);
+  return left === 0 ? "Due today" : `${left}d left`;
+};

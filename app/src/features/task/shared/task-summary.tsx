@@ -61,6 +61,7 @@ export function TaskSummary({
           hasStartTime={task.HasTimePlannedStart}
           hasEndTime={task.HasTimePlannedEnd}
           overdue={overdue}
+          completed={task.TimeCompleted}
         />
         <AssigneeFact assignee={task.Assignee} />
         {children}
