@@ -1,4 +1,4 @@
-import { isToday, startOfDay, isSunday } from "date-fns";
+import { format, isToday, startOfDay, isSunday } from "date-fns";
 import { motion } from "framer-motion";
 import { useMemo, useCallback } from "react";
 
@@ -66,10 +66,9 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
     () => (
       <motion.div
         className={cn(
-          "flex flex-col gap-1 border-l border-b group",
-          // A week is as tall as its busiest day: with no tasks in any of
-          // them it sits a little shorter.
-          rowCount > 0 ? "md:min-h-56" : "md:min-h-40",
+          // One floor for every week: past it, a week is only as tall as the
+          // tasks on its busiest day.
+          "flex flex-col gap-1 border-l border-b group md:min-h-32",
           isSunday(date) && "border-l-0",
         )}
         initial={{ opacity: 0, y: 10 }}
@@ -77,23 +76,32 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
         transition={transition}
       >
         <DroppableArea date={date} className="w-full flex-1 py-2">
-          <motion.div className="flex px-1 justify-between align-middle w-full md:px-2">
-            <motion.span
-              className={cn(
-                "h-6 text-xs font-semibold",
-                !currentMonth && "opacity-20",
-                isToday(date) &&
-                  "flex w-6 translate-x-1 items-center justify-center rounded-full bg-primary px-0 font-bold text-primary-foreground",
-              )}
-            >
-              {day}
-            </motion.span>
-
+          <motion.div className="flex px-1 align-middle w-full md:px-2">
             {!isMobile && reschedulable && renderDayCreate && (
               <motion.span className="flex justify-center items-center group">
                 {renderDayCreate(date)}
               </motion.span>
             )}
+
+            <motion.span
+              className={cn(
+                "ml-auto flex h-6 gap-1 text-xs font-semibold",
+                isToday(date) && "items-center",
+                // The next or previous month's 1st is dimmed less, so the
+                // change of month still reads.
+                !currentMonth && (day === 1 ? "opacity-50" : "opacity-20"),
+              )}
+            >
+              {day === 1 && <span>{format(date, "MMM")}</span>}
+              <span
+                className={cn(
+                  isToday(date) &&
+                    "flex size-6 translate-x-1 items-center justify-center rounded-full bg-primary font-bold text-primary-foreground",
+                )}
+              >
+                {day}
+              </span>
+            </motion.span>
           </motion.div>
 
           <motion.div className="pointer-events-none flex h-fit gap-1 px-2 mt-1 md:flex-col md:gap-1.5 md:px-0">
