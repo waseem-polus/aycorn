@@ -7,11 +7,13 @@ import React, {
   useState,
   useMemo,
 } from "react";
-import { addDays, differenceInCalendarDays } from "date-fns";
+import { addDays, differenceInCalendarDays, format } from "date-fns";
 import { toast } from "sonner";
 import type { Task } from "@/types/types";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
+import { useSharedSelection } from "@/hooks/useSelection";
 import { useTaskMutation } from "@/queries/useTaskMutation";
+import { pluralize } from "@/utils/pluralize";
 import { toApiDate } from "@/utils/date";
 
 interface DragDropContextType {
@@ -23,6 +25,8 @@ interface DragDropContextType {
 }
 
 interface DndProviderProps {
+  /** The tasks on the calendar, to look up the rest of a dragged selection. */
+  tasks: Task[];
   children: ReactNode;
 }
 
@@ -30,9 +34,10 @@ const DragDropContext = createContext<DragDropContextType | undefined>(
   undefined,
 );
 
-export function DndProvider({ children }: DndProviderProps) {
+export function DndProvider({ tasks, children }: DndProviderProps) {
   const { projectId } = useCalendarHost();
-  const { update } = useTaskMutation(projectId);
+  const { update, bulkSchedule } = useTaskMutation(projectId);
+  const { selectedIds, clearSelection } = useSharedSelection();
 
   const [dragState, setDragState] = useState<{
     draggedEvent: Task | null;
@@ -44,9 +49,14 @@ export function DndProvider({ children }: DndProviderProps) {
     ((event: Task, newStartDate: Date, newEndDate: Date) => void) | null
   >(null);
 
-  const startDrag = useCallback((event: Task, segmentDate?: Date) => {
-    setDragState({ draggedEvent: event, segmentDate, isDragging: true });
-  }, []);
+  const startDrag = useCallback(
+    (event: Task, segmentDate?: Date) => {
+      // Dragging a task outside the selection drops the selection, as on a board.
+      if (!selectedIds.has(event.ID.toString())) clearSelection();
+      setDragState({ draggedEvent: event, segmentDate, isDragging: true });
+    },
+    [selectedIds, clearSelection],
+  );
 
   const endDrag = useCallback(() => {
     setDragState({ draggedEvent: null, isDragging: false });
@@ -92,10 +102,51 @@ export function DndProvider({ children }: DndProviderProps) {
     return date1.getTime() === date2.getTime();
   }, []);
 
+  // A dragged selection gathers on the drop day: every task starts there,
+  // keeping its own time and length.
+  const moveSelection = useCallback(
+    (targetDate: Date) => {
+      const schedules = tasks
+        .filter((t) => selectedIds.has(t.ID.toString()))
+        .map((t) => {
+          const { newStart, newEnd } = calculateNewDates(t, targetDate);
+          return {
+            id: t.ID,
+            timePlannedStart: toApiDate(newStart),
+            timePlannedEnd: toApiDate(newEnd),
+          };
+        });
+      const day = format(targetDate, "MMM d");
+      bulkSchedule.mutate(schedules, {
+        onSuccess: (result) =>
+          toast.success(
+            result.success === 0
+              ? `Those tasks already start on ${day}.`
+              : `Moved ${pluralize(result.success, "task")} to ${day}.`,
+          ),
+        onError: () => toast.error("Failed to move tasks"),
+      });
+      clearSelection();
+    },
+    [tasks, selectedIds, calculateNewDates, bulkSchedule, clearSelection],
+  );
+
   const handleEventDrop = useCallback(
     (targetDate: Date, hour?: number, minute?: number) => {
       const { draggedEvent, segmentDate } = dragState;
       if (!draggedEvent) return;
+
+      // Only day drops move a selection; time slots belong to the week view,
+      // which has no multi-select.
+      if (
+        hour === undefined &&
+        selectedIds.size > 1 &&
+        selectedIds.has(draggedEvent.ID.toString())
+      ) {
+        moveSelection(targetDate);
+        endDrag();
+        return;
+      }
 
       const { newStart, newEnd } = calculateNewDates(
         draggedEvent,
@@ -128,7 +179,14 @@ export function DndProvider({ children }: DndProviderProps) {
       }
       endDrag();
     },
-    [dragState, calculateNewDates, isSamePosition, endDrag],
+    [
+      dragState,
+      selectedIds,
+      moveSelection,
+      calculateNewDates,
+      isSamePosition,
+      endDrag,
+    ],
   );
 
   const handleEventUpdate = useCallback(

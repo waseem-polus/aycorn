@@ -176,6 +176,13 @@ type TaskRelationshipsResult struct {
 	Relationships []TaskRelationship `json:"Relationships"`
 }
 
+// TaskSchedule is one task's new planned dates in a bulk reschedule.
+type TaskSchedule struct {
+	ID               int    `json:"id"`
+	TimePlannedStart string `json:"timePlannedStart"`
+	TimePlannedEnd   string `json:"timePlannedEnd"`
+}
+
 type BulkResult struct {
 	Success int `json:"success"`
 	Failed  int `json:"failed"`

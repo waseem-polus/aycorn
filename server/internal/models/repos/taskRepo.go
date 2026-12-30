@@ -357,6 +357,40 @@ func (repo *TaskRepo) UpdateManyFields(ids []int, fields map[string]any) (int, e
 	return int(affected), nil
 }
 
+// ScheduleMany sets each task's planned dates in one transaction, leaving rows
+// that already hold them untouched, and returns how many changed.
+func (repo *TaskRepo) ScheduleMany(schedules []models.TaskSchedule) (int, error) {
+	tx, err := repo.DB.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+
+	stmt, err := tx.Prepare(`
+		UPDATE task SET timePlannedStart = ?1, timePlannedEnd = ?2
+		WHERE id = ?3 AND (timePlannedStart IS NOT ?1 OR timePlannedEnd IS NOT ?2);
+	`)
+	if err != nil {
+		return 0, err
+	}
+	defer stmt.Close()
+
+	changed := 0
+	for _, schedule := range schedules {
+		res, err := stmt.Exec(schedule.TimePlannedStart, schedule.TimePlannedEnd, schedule.ID)
+		if err != nil {
+			return 0, err
+		}
+		affected, err := res.RowsAffected()
+		if err != nil {
+			return 0, err
+		}
+		changed += int(affected)
+	}
+
+	return changed, tx.Commit()
+}
+
 func (repo *TaskRepo) DeleteMany(ids []int) (int, error) {
 	if len(ids) == 0 {
 		return 0, nil

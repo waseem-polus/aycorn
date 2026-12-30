@@ -3,6 +3,7 @@ import type React from "react";
 import type { ReactNode } from "react";
 import { useDragDrop } from "@/features/calendar/contexts/dnd-context";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
+import { useSharedSelection } from "@/hooks/useSelection";
 import type { Task } from "@/types/types";
 
 interface DraggableEventProps {
@@ -28,7 +29,15 @@ export function DraggableEvent({
   const { startDrag, endDrag, isDragging, draggedEvent } = useDragDrop();
   const { reschedulable } = useCalendarHost();
 
-  const isCurrentlyDragged = isDragging && draggedEvent?.ID === event.ID;
+  const { selectedIds } = useSharedSelection();
+
+  // The rest of a dragged selection fades with the card under the pointer.
+  const isCurrentlyDragged =
+    isDragging &&
+    !!draggedEvent &&
+    (draggedEvent.ID === event.ID ||
+      (selectedIds.has(draggedEvent.ID.toString()) &&
+        selectedIds.has(event.ID.toString())));
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     e.stopPropagation();
@@ -59,6 +68,12 @@ export function DraggableEvent({
       data-task-card=""
       onClick={(e: React.MouseEvent<HTMLDivElement>) => handleClick(e)}
       onDragStart={(e) => {
+        const { ctrlKey, metaKey, shiftKey } = e as DragEvent;
+        // A modified drag draws the selection rectangle instead.
+        if (ctrlKey || metaKey || shiftKey) {
+          e.preventDefault();
+          return;
+        }
         (e as DragEvent).dataTransfer!.setData(
           "text/plain",
           event.ID.toString(),

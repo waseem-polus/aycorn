@@ -7,7 +7,7 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -18,6 +18,7 @@ import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-cont
 import { useDragDrop } from "@/features/calendar/contexts/dnd-context";
 import { DraggableEvent } from "@/features/calendar/dragAndDrop/draggable-event";
 import { formatTime } from "@/features/calendar/helpers";
+import { MonthMotionContext } from "@/features/calendar/views/monthView/month-motion-context";
 import { useMonthHighlight } from "@/features/calendar/views/monthView/month-highlight-context";
 import {
   getTaskEndDate,
@@ -31,6 +32,7 @@ import { UnresolvedBlockersBadge } from "@/features/task/relationships/unresolve
 import { TypePriorityMark } from "@/features/task/shared/type-priority-mark";
 import { useOpenTaskDrawer } from "@/features/task/task-drawer/useOpenTaskDrawer";
 import { StageFact } from "@/features/task/task-row/stage-fact";
+import { selectedItemClasses, useSharedSelection } from "@/hooks/useSelection";
 import { cn } from "@/lib/utils";
 import type { ChecklistTask } from "@/types/types";
 
@@ -40,8 +42,7 @@ import type { ChecklistTask } from "@/types/types";
  * the count of unresolved blockers, and a chevron at either end marks a task
  * that began in an earlier week or carries on into the next.
  *
- * Every day of a task renders this, but only the first day it has in each week
- * draws the card; the others hold its row open underneath.
+ * The day cell renders this only on the first day the task has in each week.
  */
 export function MonthTaskCard({
   task,
@@ -59,9 +60,12 @@ export function MonthTaskCard({
   const { data: stages } = useAllStagesQuery();
   const passThrough = useDragPassThrough();
   const { highlightedId, setHighlightedId } = useMonthHighlight();
+  const { arrived } = useContext(MonthMotionContext);
   const highlight = () => setHighlightedId(task.ID);
   const unhighlight = () => setHighlightedId(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const { getItemProps } = useSharedSelection();
+  const itemProps = getItemProps(task.ID.toString());
 
   // The card holds the blockers button, so it can't be a button itself. Only
   // keys pressed on the card are claimed, leaving the badge its own.
@@ -82,10 +86,6 @@ export function MonthTaskCard({
   const itemStart = startOfDay(parseISO(getTaskStartDate(task, dateField)));
   const itemEnd = startOfDay(parseISO(getTaskEndDate(task, dateField)));
   const isFirstDay = isSameDay(cellDate, itemStart);
-
-  if (!isFirstDay && cellDate.getDay() !== 0) {
-    return <div className="h-14" />;
-  }
 
   const weekEnd = startOfDay(endOfWeek(cellDate));
   const continuesAfter = itemEnd > weekEnd;
@@ -128,8 +128,14 @@ export function MonthTaskCard({
         ref={cardRef}
         tabIndex={0}
         aria-label={name}
-        onClick={openTask}
+        {...itemProps}
+        onClick={(e) => {
+          itemProps.onClick(e);
+          openTask(e);
+        }}
         className={cn(
+          itemProps.className,
+          selectedItemClasses(),
           "flex h-14 items-center gap-1 overflow-hidden rounded-lg border border-border bg-background px-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           reschedulable ? "cursor-grab" : "cursor-pointer",
           // Mixed, not see-through: the card covers the borders of the days
@@ -138,6 +144,7 @@ export function MonthTaskCard({
             "bg-[color-mix(in_oklab,var(--accent)_50%,var(--background))]",
           !isFirstDay && "rounded-l-none border-l-0",
           continuesAfter && "rounded-r-none border-r-0",
+          arrived.has(task.ID) && "animate-card-arrived",
         )}
         onPointerEnter={highlight}
         onPointerLeave={unhighlight}

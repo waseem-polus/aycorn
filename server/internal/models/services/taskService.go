@@ -161,6 +161,36 @@ func (s *TaskService) BulkUpdate(ids []int, changes map[string]any) (models.Bulk
 	}, nil
 }
 
+// BulkSchedule writes each task's planned dates in one transaction. A task
+// already on those dates, or one that no longer exists, counts as skipped.
+func (s *TaskService) BulkSchedule(schedules []models.TaskSchedule) (models.BulkResult, error) {
+	if len(schedules) == 0 {
+		return models.BulkResult{}, nil
+	}
+
+	normalized := make([]models.TaskSchedule, len(schedules))
+	for i, schedule := range schedules {
+		start, err := timefmt.Normalize(schedule.TimePlannedStart)
+		if err != nil {
+			return models.BulkResult{}, fmt.Errorf("%w: %s", ErrInvalidTimestamp, schedule.TimePlannedStart)
+		}
+		end, err := timefmt.Normalize(schedule.TimePlannedEnd)
+		if err != nil {
+			return models.BulkResult{}, fmt.Errorf("%w: %s", ErrInvalidTimestamp, schedule.TimePlannedEnd)
+		}
+		normalized[i] = models.TaskSchedule{ID: schedule.ID, TimePlannedStart: start, TimePlannedEnd: end}
+	}
+
+	affected, err := s.TaskRepo.ScheduleMany(normalized)
+	if err != nil {
+		return models.BulkResult{}, err
+	}
+	return models.BulkResult{
+		Success: affected,
+		Skipped: len(schedules) - affected,
+	}, nil
+}
+
 func (s *TaskService) BulkDelete(ids []int) (models.BulkResult, error) {
 	ids = dedupeInts(ids)
 	if len(ids) == 0 {

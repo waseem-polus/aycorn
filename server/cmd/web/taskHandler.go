@@ -256,6 +256,28 @@ func (app *app) bulkUpdateTasks(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, result)
 }
 
+// bulkScheduleTasks gives each task its own planned dates. The client works them
+// out, since keeping a task's wall-clock time needs the viewer's time zone.
+func (app *app) bulkScheduleTasks(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
+	body := struct {
+		Tasks []models.TaskSchedule `json:"tasks"`
+	}{}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	result, err := app.taskService.BulkSchedule(body.Tasks)
+	if err != nil {
+		respondErr(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, result)
+}
+
 func (app *app) bulkDeleteTasks(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()
 

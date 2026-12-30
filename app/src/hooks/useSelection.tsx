@@ -155,9 +155,14 @@ export const useSelection = ({
           const id = (el as HTMLElement).dataset.id;
           if (id) next.add(id);
         }
+        // One item can be drawn as several elements (a task spanning weeks):
+        // it stays selected while any of them is.
+        const stillSelected = new Set(
+          e.store.selected.map((el) => (el as HTMLElement).dataset.id),
+        );
         for (const el of e.store.changed.removed) {
           const id = (el as HTMLElement).dataset.id;
-          if (id) next.delete(id);
+          if (id && !stillSelected.has(id)) next.delete(id);
         }
         return next;
       });

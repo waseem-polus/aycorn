@@ -1,4 +1,12 @@
-import { format, isToday, startOfDay, isSunday } from "date-fns";
+import {
+  differenceInCalendarWeeks,
+  format,
+  isSameDay,
+  isSunday,
+  isToday,
+  parseISO,
+  startOfDay,
+} from "date-fns";
 import { motion } from "framer-motion";
 import { useMemo, useCallback } from "react";
 
@@ -7,6 +15,8 @@ import { transition } from "@/features/calendar/animations";
 import { EventListDialog } from "@/features/calendar/dialogs/events-list-dialog";
 import { DroppableArea } from "@/features/calendar/dragAndDrop/droppable-area";
 import { getMonthCellEvents } from "@/features/calendar/helpers";
+import { getTaskStartDate } from "@/features/calendar/interfaces";
+import { MonthCardMotion } from "@/features/calendar/views/monthView/month-card-motion";
 import { useIsMobile } from "@/hooks/useMobile";
 import type { ICalendarCell } from "@/features/calendar/interfaces";
 import type { ChecklistTask } from "@/types/types";
@@ -38,23 +48,31 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       const event = cellEvents.find((e) => e.position === position);
       // Holds a free row open, so cards spanning several days stay level.
       if (!event) return <div key={`empty-${position}`} className="h-14" />;
+      // Days a card only spans hold its row open underneath it.
+      const drawsCard =
+        date.getDay() === 0 ||
+        isSameDay(date, parseISO(getTaskStartDate(event, dateField)));
+      if (!drawsCard) return <div key={`span-${event.ID}`} className="h-14" />;
 
       return (
-        <motion.div
+        <MonthCardMotion
           key={`event-${event.ID}-${position}`}
-          initial={{ opacity: 0, x: -10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: Math.min(position, 3) * 0.1, ...transition }}
+          taskId={event.ID}
+          segment={differenceInCalendarWeeks(
+            date,
+            parseISO(getTaskStartDate(event, dateField)),
+          )}
+          delay={Math.min(position, 3) * 0.1}
         >
           <MonthTaskCard
             task={event}
             cellDate={startOfDay(date)}
             dimmed={!currentMonth}
           />
-        </motion.div>
+        </MonthCardMotion>
       );
     },
-    [cellEvents, date, currentMonth],
+    [cellEvents, date, currentMonth, dateField],
   );
 
   const rowCount = Math.max(0, ...cellEvents.map((e) => e.position + 1));
@@ -77,7 +95,11 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
         animate={{ opacity: 1, y: 0 }}
         transition={transition}
       >
-        <DroppableArea date={date} className="w-full flex-1 py-2">
+        <DroppableArea
+          date={date}
+          allowDragSelect
+          className="w-full flex-1 py-2"
+        >
           <motion.div className="flex px-1 align-middle w-full md:px-2">
             {showDayCreate && (
               <motion.span className="ml-auto flex justify-center items-center group">

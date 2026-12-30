@@ -112,7 +112,7 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                 dateField={calendarDateField(activeView?.GroupBy ?? null)}
                 projectIdOf={projectIdOf}
               >
-                <DndProvider>
+                <DndProvider tasks={tasks}>
                   <div className="flex flex-col gap-4 flex-1 min-h-0">
                     <BoardToolbar
                       tabs={
@@ -198,8 +198,8 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
 }
 
 /**
- * Calendar badges aren't selectable, so a selection carried over from the list tab
- * would leave the bulk toolbar floating over a surface with nothing selected.
+ * A selection carried over to another view could include tasks it doesn't show,
+ * or float the bulk toolbar over a surface with no multi-select (the week view).
  * Lives in its own component because `useSharedSelection` needs the
  * `SelectionContext` that `PageContent` provides.
  */

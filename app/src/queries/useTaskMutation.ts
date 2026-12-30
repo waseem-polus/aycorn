@@ -99,6 +99,13 @@ const restoreCaches = (previous: CacheSnapshot | undefined) => {
   previous?.forEach(([key, data]) => queryClient.setQueryData(key, data));
 };
 
+/** One task's new planned dates in a bulk reschedule. */
+export type TaskSchedule = {
+  id: number;
+  timePlannedStart: string;
+  timePlannedEnd: string;
+};
+
 /**
  * `projectId` is `null` on cross-project surfaces (/upcoming), where there is no
  * single project-details cache to patch. The `["projectDetails", null]` prefix
@@ -225,6 +232,53 @@ export function useTaskMutation(projectId: number | null) {
     onSettled: () => invalidateQueries(projectId),
   });
 
+  // Drag-move carve-out, like `bulkUpdate`, but each task gets its own dates.
+  const bulkSchedule = useMutation({
+    mutationFn: async (schedules: TaskSchedule[]) => {
+      const res = await fetch(`/api/task/bulk/schedule`, {
+        method: "PUT",
+        body: JSON.stringify({ tasks: schedules }),
+      });
+      if (!res.ok) {
+        const message = await res.text();
+        throw new Error(message || "Failed to move tasks");
+      }
+      return (await res.json()) as BulkResult;
+    },
+    onMutate: async (schedules: TaskSchedule[]) => {
+      await queryClient.cancelQueries({ queryKey: detailsKey });
+      await queryClient.cancelQueries({ queryKey: ["upcomingTasks"] });
+      const byId = new Map(schedules.map((s) => [s.id, s]));
+      const reschedule = <T extends Task>(task: T): T => {
+        const next = byId.get(task.ID);
+        return next
+          ? {
+              ...task,
+              TimePlannedStart: next.timePlannedStart,
+              TimePlannedEnd: next.timePlannedEnd,
+            }
+          : task;
+      };
+      const previousUpcoming = queryClient.getQueriesData<TaskWithProject[]>({
+        queryKey: ["upcomingTasks"],
+      });
+      queryClient.setQueriesData<TaskWithProject[]>(
+        { queryKey: ["upcomingTasks"] },
+        (old) => old?.map(reschedule),
+      );
+      const previous = patchDetailsCaches(projectId, (old) => ({
+        ...old,
+        Tasks: old.Tasks.map(reschedule),
+      }));
+      return { previous, previousUpcoming };
+    },
+    onError: (_err, _vars, context) => {
+      restoreCaches(context?.previous);
+      restoreCaches(context?.previousUpcoming);
+    },
+    onSettled: () => invalidateQueries(projectId),
+  });
+
   const updateBody = useMutation({
     mutationFn: async ({ taskId, body }: { taskId: number; body: Value }) => {
       const res = await fetch(`/api/task/body/${taskId}`, {
@@ -260,5 +314,13 @@ export function useTaskMutation(projectId: number | null) {
     onSuccess: () => invalidateQueries(projectId),
   });
 
-  return { update, updateBody, create, deleteTask, bulkUpdate, bulkDelete };
+  return {
+    update,
+    updateBody,
+    create,
+    deleteTask,
+    bulkUpdate,
+    bulkDelete,
+    bulkSchedule,
+  };
 }

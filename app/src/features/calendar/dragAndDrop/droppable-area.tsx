@@ -7,6 +7,8 @@ interface DroppableAreaProps {
   minute?: number;
   children: ReactNode;
   className?: string;
+  /** Lets a drag from empty space here draw PageContent's selection rectangle. */
+  allowDragSelect?: boolean;
 }
 
 export function DroppableArea({
@@ -15,6 +17,7 @@ export function DroppableArea({
   minute,
   children,
   className,
+  allowDragSelect = false,
 }: DroppableAreaProps) {
   const { handleEventDrop, isDragging } = useDragDrop();
 
@@ -24,9 +27,9 @@ export function DroppableArea({
       role="gridcell"
       aria-label="Droppable area"
       tabIndex={-1}
-      // Suppresses PageContent's drag-select rectangle. Nothing in a calendar
-      // grid is bulk-selectable, so rubber-banding over it only looks broken.
-      data-task-card=""
+      // Suppresses the rectangle where nothing is bulk-selectable (the week
+      // grid), where rubber-banding would only look broken.
+      data-task-card={allowDragSelect ? undefined : ""}
       className={`${className || ""} ${isDragging ? "drop-target" : ""}`}
       onDragOver={(e) => {
         // Prevent default to allow drop
