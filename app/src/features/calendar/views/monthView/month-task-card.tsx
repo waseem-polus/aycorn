@@ -108,8 +108,8 @@ export function MonthTaskCard({
   // Margins inset the card from the cells, except on a side where the task
   // runs on into another week. Each day past the first adds a column and the
   // border before it.
-  const left = isFirstDay ? 4 : 0;
-  const right = continuesAfter ? 0 : 4;
+  const left = isFirstDay ? 8 : 0;
+  const right = continuesAfter ? 0 : 8;
 
   return (
     <DraggableEvent
@@ -132,7 +132,10 @@ export function MonthTaskCard({
         className={cn(
           "flex h-14 items-center gap-1 overflow-hidden rounded-lg border border-border bg-background px-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           reschedulable ? "cursor-grab" : "cursor-pointer",
-          highlightedId === task.ID && "bg-accent/50",
+          // Mixed, not see-through: the card covers the borders of the days
+          // it spans.
+          highlightedId === task.ID &&
+            "bg-[color-mix(in_oklab,var(--accent)_50%,var(--background))]",
           !isFirstDay && "rounded-l-none border-l-0",
           continuesAfter && "rounded-r-none border-r-0",
         )}

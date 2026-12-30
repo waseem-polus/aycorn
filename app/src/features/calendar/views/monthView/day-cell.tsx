@@ -60,6 +60,8 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
   const rowCount = Math.max(0, ...cellEvents.map((e) => e.position + 1));
   const showMoreCount = cellEvents.length - MOBILE_UNCOUNTED_EVENTS;
 
+  const showDayCreate = !isMobile && reschedulable && !!renderDayCreate;
+
   const showMobileMore = isMobile && currentMonth && showMoreCount > 0;
 
   const cellContent = useMemo(
@@ -68,7 +70,7 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
         className={cn(
           // One floor for every week: past it, a week is only as tall as the
           // tasks on its busiest day.
-          "flex flex-col gap-1 border-l border-b group md:min-h-32",
+          "flex flex-col gap-1 border-l border-b border-border/50 group md:min-h-32",
           isSunday(date) && "border-l-0",
         )}
         initial={{ opacity: 0, y: 10 }}
@@ -77,16 +79,16 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       >
         <DroppableArea date={date} className="w-full flex-1 py-2">
           <motion.div className="flex px-1 align-middle w-full md:px-2">
-            {!isMobile && reschedulable && renderDayCreate && (
-              <motion.span className="flex justify-center items-center group">
-                {renderDayCreate(date)}
+            {showDayCreate && (
+              <motion.span className="ml-auto flex justify-center items-center group">
+                {renderDayCreate?.(date)}
               </motion.span>
             )}
 
             <motion.span
               className={cn(
-                "ml-auto flex h-6 gap-1 text-xs font-semibold",
-                isToday(date) && "items-center",
+                "flex h-6 items-center gap-1 text-xs font-semibold",
+                showDayCreate ? "ml-1" : "ml-auto",
                 // The next or previous month's 1st is dimmed less, so the
                 // change of month still reads.
                 !currentMonth && (day === 1 ? "opacity-50" : "opacity-20"),
@@ -130,9 +132,9 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       showMoreCount,
       rowCount,
       renderEventAtPosition,
-      isMobile,
       renderDayCreate,
-      reschedulable,
+      showDayCreate,
+      isMobile,
     ],
   );
 
