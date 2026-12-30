@@ -31,7 +31,7 @@ import { extractPlainText } from "@/features/task/task-utils";
 import { TaskRelationshipsCard } from "@/features/task/relationships/task-relationships-card";
 import { Separator } from "@/components/ui/separator";
 import { DatePlanChip } from "@/features/task/date-plan/date-plan-chip";
-import { TaskSummary } from "@/features/task/shared/task-summary";
+import { TaskStatusRow } from "@/features/task/shared/task-status-row";
 import { useNavigate } from "@tanstack/react-router";
 import { CommandScopeContext } from "@/features/command-palette/command-scope-context";
 import { useTaskEditorCommands } from "@/features/task/hooks/useTaskEditorCommands";
@@ -70,7 +70,7 @@ export default function TaskEditorDrawer({
   const subPageHost = useRef<DrawerSubPageHostHandle>(null);
 
   const { state: task, setState: setTask } = useContext(TaskContext);
-  const { Project, Stages } = useContext(ProjectContext);
+  const { Project } = useContext(ProjectContext);
   const { update, updateBody } = useTaskMutation(Project.ID);
 
   const handleTaskChanges = (updatedTask: Task) => {
@@ -128,7 +128,6 @@ export default function TaskEditorDrawer({
     }
   };
 
-  const stage = Stages.find((s) => s.ID === task.Stage)!;
   const handleOpenChange = (open: boolean) => {
     if (!open) commitPendingEdits();
     setOpen(open);
@@ -179,7 +178,6 @@ export default function TaskEditorDrawer({
         onCopyAsMarkdown={handleCopyAsMarkdown}
         onCopyAsPlainText={handleCopyAsPlainText}
         isEditorReady={editorReady}
-        taskStage={stage}
         datePlan={isMobile ? undefined : datePlan}
       />
       <div
@@ -190,12 +188,9 @@ export default function TaskEditorDrawer({
         <Collapsible open={propertiesOpen} onOpenChange={setPropertiesOpen}>
           {/* As on the task page: the task at a glance sits above its name,
               and stays visible whether or not the properties are open. */}
-          <TaskSummary
-            fitContainer
-            className="px-1 mx-3 sm:mx-6 mt-3 sm:mt-6 pb-2"
-          >
+          <TaskStatusRow className="mx-3 sm:mx-6 mt-3 sm:mt-6 pb-2">
             {isMobile && datePlan}
-          </TaskSummary>
+          </TaskStatusRow>
           <div className="flex items-start gap-1 mx-3 sm:mx-6">
             <EditableTaskName
               ref={nameRef}

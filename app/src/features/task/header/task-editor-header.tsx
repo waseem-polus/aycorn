@@ -12,14 +12,12 @@ import { TaskLinksHeaderButton } from "@/features/task/relationships/task-links-
 import { TaskHealthSignals } from "@/features/task/header/task-health-signals";
 import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { TaskContext } from "@/contexts/task/TaskContext";
-import { WorkflowStageChip } from "@/features/workflows/shared/workflow-stage-chip";
 import { useIsMobile } from "@/hooks/useMobile";
 import { useTaskMutation } from "@/queries/useTaskMutation";
 import { ChevronsRightIcon, Maximize2 } from "lucide-react";
 import { useContext, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import type { Stage } from "@/types/types";
 import { Badge } from "@/components/ui/badge";
 import { priorityOutlineBadgeClass } from "../properties/task-priority-palette";
 import TaskPriorityIcon from "../properties/icons/TaskPriorityIcon";
@@ -31,14 +29,12 @@ export function TaskEditorHeader({
   setOpen = () => {},
   onCopyAsMarkdown,
   onCopyAsPlainText,
-  taskStage,
   isEditorReady = false,
   datePlan,
 }: {
   setOpen: (open: boolean) => void;
   onCopyAsMarkdown?: () => void;
   onCopyAsPlainText?: () => void;
-  taskStage: Stage;
   isEditorReady?: boolean;
   /** Sits with the health signals, where the header has room. */
   datePlan?: ReactNode;
@@ -129,9 +125,6 @@ export function TaskEditorHeader({
             <TaskHealthSignals words />
             {datePlan}
           </div>
-          {taskStage && (
-            <WorkflowStageChip stage={taskStage} />
-          )}
           <TaskActionsMenu
             task={task}
             projectId={Project.ID}
