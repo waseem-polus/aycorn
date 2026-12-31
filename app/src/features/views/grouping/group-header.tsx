@@ -12,6 +12,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  GROUP_HEADER_BAND,
+  GROUP_HEADER_COUNT,
+} from "@/features/views/grouping/group-header-classes";
 
 type Props = {
   group: TaskGroup;
@@ -62,7 +66,10 @@ export function GroupHeader({ group, collapsed, onToggle, children }: Props) {
       role="button"
       tabIndex={0}
       aria-expanded={!collapsed}
-      className="flex items-center gap-2 px-3 py-2 max-md:min-h-12 cursor-pointer select-none sticky top-0 z-10 border-b border-border bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      className={cn(
+        GROUP_HEADER_BAND,
+        "px-3 py-2 max-md:min-h-12 cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+      )}
       onClick={onToggle}
     >
       <ChevronRight
@@ -106,7 +113,7 @@ export function GroupHeader({ group, collapsed, onToggle, children }: Props) {
         )}
       </span>
       {children}
-      <span className="text-xs font-medium rounded-full px-1.5 py-0.5 min-w-5 text-right">
+      <span className={GROUP_HEADER_COUNT}>
         {group.tasks.length}
       </span>
     </div>
