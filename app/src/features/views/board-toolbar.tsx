@@ -43,8 +43,9 @@ type Props = {
 /**
  * The layout every board (a project page, `/upcoming`) shares. Desktop: views
  * on the left; search, the filter toggle, view settings and actions on the right; Sort
- * and the saved filters on a second row. Mobile: views and actions, then
- * search and filter, then Sort and the saved filters, all at touch sizes.
+ * and the saved filters on a second row. Mobile: views, the filter toggle and
+ * actions, then Sort and the saved filters, then search, all at touch sizes.
+ * The rows above search are the same in every view.
  * Layout only — each page supplies the pieces.
  */
 export function BoardToolbar({
@@ -125,8 +126,6 @@ export function BoardToolbar({
       shown={filterRowShown}
       onToggle={toggleFilterRow}
       activeCount={activeFilterCount}
-      // As tall as the search field it sits beside.
-      className={isMobile ? "size-12" : undefined}
     />
   );
 
@@ -142,18 +141,13 @@ export function BoardToolbar({
           )}
         >
           {isMobile ? (
-            <>
-              <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <div className="min-w-0">{tabs}</div>
-                <div className="flex shrink-0 items-center gap-2">
-                  {actions}
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex min-w-0 flex-1">{search}</div>
                 {filterToggle}
               </div>
-            </>
+              <div className="flex shrink-0 items-center gap-2">{actions}</div>
+            </div>
           ) : (
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">{tabs}</div>
@@ -175,6 +169,9 @@ export function BoardToolbar({
             />
             <div className="min-w-0 flex-1">{savedFilters}</div>
           </CollapsibleFilterRow>
+
+          {/* Under the header on a phone, so the header is the same in every view. */}
+          {isMobile && <div className="flex">{search}</div>}
         </div>
       </ViewMenuProvider>
     </BoardToolbarRequestContext.Provider>

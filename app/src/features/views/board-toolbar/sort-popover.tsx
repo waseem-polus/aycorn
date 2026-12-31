@@ -33,14 +33,14 @@ type Props = {
 /**
  * The toolbar's Sort button: edits the shown view's saved sort — the same
  * rules as the view menu's Sort row. Calendars order by time, so it's
- * disabled there. On mobile it opens a drawer with the view drawer's Sort
+ * disabled there (except the phone's month view, see `sortApplies`). On mobile it opens a drawer with the view drawer's Sort
  * page instead of a popover.
  */
 export function SortPopover({ api, view }: Props) {
   const [open, setOpen] = useState(false);
   const isMobile = useIsMobile();
   const format = useFormatForDisplay();
-  const enabled = view !== null && sortApplies(view.Type);
+  const enabled = view !== null && sortApplies(view.Type, isMobile);
   const rules = view?.Sort ?? [];
   const active = enabled && rules.length > 0;
   const onChange = (sort: SortRule[]) =>

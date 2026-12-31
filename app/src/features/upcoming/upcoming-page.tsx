@@ -35,6 +35,8 @@ import { useViewSourceWire } from "@/features/views/hooks/useViewSourceWire";
 import { ViewTabs } from "@/features/views/view-tabs";
 import { viewGroupings } from "@/features/views/view-groupings";
 import { UpcomingBoardView } from "@/features/upcoming/upcoming-page/board-view";
+import { UpcomingMobileMonthView } from "@/features/upcoming/upcoming-page/mobile-month-view";
+import { useIsMobile } from "@/hooks/useMobile";
 
 const UPCOMING_BOARD = { surface: "upcoming" } as const;
 
@@ -48,8 +50,20 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
   const views = useBoardViews(UPCOMING_BOARD, viewId);
   const activeView = views.active;
   const layout = activeView?.Type ?? null;
+  const isMobile = useIsMobile();
+  // The phone's month view is its own layout, listing the selected day.
+  const monthOnPhone = isMobile && layout === "month";
   const filtersApi = useUpcomingFilters(activeView, views);
   const { search, view, conditionWires } = filtersApi;
+  const groupByDropdown = layout === "list" && (
+    <GroupByDropdown
+      {...viewGroupings("list", UPCOMING_BOARD)}
+      groupBy={view.groupBy}
+      granularity={view.granularity}
+      onChange={filtersApi.setGroupBy}
+      onGranularityChange={filtersApi.setGranularity}
+    />
+  );
   const sourceWire = useViewSourceWire(activeView);
   const conditions = useMemo(
     () => [...sourceWire, ...conditionWires],
@@ -124,10 +138,15 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                         />
                       }
                       search={
-                        <UpcomingSearch
-                          isFetching={isFetching}
-                          resultCount={searched.length}
-                        />
+                        <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row">
+                          <UpcomingSearch
+                            isFetching={isFetching}
+                            resultCount={searched.length}
+                          />
+                          {/* Under search on a phone: only lists group, and
+                              the header is the same in every view. */}
+                          {isMobile && groupByDropdown}
+                        </div>
                       }
                       activeFilterCount={filtersApi.activeFilterCount()}
                       viewSettings={
@@ -138,17 +157,7 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                           sources={conditionSources}
                         />
                       }
-                      actions={
-                        layout === "list" && (
-                          <GroupByDropdown
-                            {...viewGroupings("list", UPCOMING_BOARD)}
-                            groupBy={view.groupBy}
-                            granularity={view.granularity}
-                            onChange={filtersApi.setGroupBy}
-                            onGranularityChange={filtersApi.setGranularity}
-                          />
-                        )
-                      }
+                      actions={!isMobile && groupByDropdown}
                       sort={<SortPopover api={views} view={activeView} />}
                       adhocFilter={
                         <AdhocFilterPopover api={filtersApi} sources={conditionSources} />
@@ -178,7 +187,14 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                         sortData={groupingData}
                       />
                     )}
-                    {(layout === "month" || layout === "week") && (
+                    {monthOnPhone && (
+                      <UpcomingMobileMonthView
+                        tasks={searched}
+                        stageById={stageById}
+                        projectById={projectById}
+                      />
+                    )}
+                    {!monthOnPhone && (layout === "month" || layout === "week") && (
                       <div className="flex flex-col flex-1 min-h-0">
                         <UpcomingCalendarView tasks={searched} layout={layout} />
                       </div>

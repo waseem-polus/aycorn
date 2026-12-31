@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import { PlusIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/useMobile";
 import { useRegisterCommands } from "@/features/command-palette/hooks/useRegisterCommands";
 import { ProjectChecklists } from "@/components/project/views/project-checklists";
 import { TaskProvider } from "@/contexts/task/TaskProvider";
@@ -33,6 +35,8 @@ export function ProjectBoardToolbar({
 }: Props) {
   const filtersApi = useProjectFiltersContext();
   const newTaskRef = useRef<HTMLElement>(null);
+  const isMobile = useIsMobile();
+  const view = views.views.find((v) => v.ID === selectedId) ?? null;
 
   useRegisterCommands([
     {
@@ -73,15 +77,18 @@ export function ProjectBoardToolbar({
             <NewTaskEditorDrawer
               setTaskDrawerOpen={setTaskDrawerOpen}
               triggerRef={newTaskRef}
-            />
+            >
+              {isMobile ? (
+                <Button size="icon" aria-label="New Task">
+                  <PlusIcon />
+                </Button>
+              ) : undefined}
+            </NewTaskEditorDrawer>
           </TaskProvider>
         </>
       }
       sort={
-        <SortPopover
-          api={views}
-          view={views.views.find((v) => v.ID === selectedId) ?? null}
-        />
+        <SortPopover api={views} view={view} />
       }
       adhocFilter={<AdhocFilterPopover api={filtersApi} sources={sources} />}
       savedFilters={<SavedFilterBar api={filtersApi.saved} sources={sources} />}

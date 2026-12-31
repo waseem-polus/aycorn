@@ -58,6 +58,22 @@ export function NewTaskEditorDrawer({
     releaseCreate,
   ]);
 
+  // A phone shows one, for the selected day, and goes to the new task's page
+  // once it exists.
+  if (isMobile) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-11"
+        aria-label="New task on this day"
+        onClick={handleAddTask}
+      >
+        <Plus />
+      </Button>
+    );
+  }
+
   const trigger = (
     <Button
       variant="ghost"
@@ -68,9 +84,6 @@ export function NewTaskEditorDrawer({
       <Plus className="size-4" />
     </Button>
   );
-
-  // A phone goes to the new task's page once it exists.
-  if (isMobile) return trigger;
 
   return (
     <TaskEditorDrawer

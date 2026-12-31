@@ -12,7 +12,6 @@ import { useMemo, useCallback, useContext } from "react";
 
 import { cn } from "@/lib/utils";
 import { transition } from "@/features/calendar/animations";
-import { EventListDialog } from "@/features/calendar/dialogs/events-list-dialog";
 import { DroppableArea } from "@/features/calendar/dragAndDrop/droppable-area";
 import { getMonthCellEvents } from "@/features/calendar/helpers";
 import { getTaskStartDate } from "@/features/calendar/interfaces";
@@ -20,7 +19,6 @@ import { MonthResizeContext } from "@/features/calendar/views/monthView/month-re
 import { ResizePreview } from "@/features/calendar/views/monthView/resize-preview";
 import { previewRow } from "@/features/calendar/views/monthView/preview-row";
 import { MonthCardMotion } from "@/features/calendar/views/monthView/month-card-motion";
-import { useIsMobile } from "@/hooks/useMobile";
 import type { ICalendarCell } from "@/features/calendar/interfaces";
 import type { ChecklistTask } from "@/types/types";
 import { MonthTaskCard } from "@/features/calendar/views/monthView/month-task-card";
@@ -32,12 +30,8 @@ interface IProps {
   eventPositions: Record<string, number>;
 }
 
-/** How many tasks a day can hold before a phone shows a "+n" count. */
-const MOBILE_UNCOUNTED_EVENTS = 3;
-
 export function DayCell({ cell, events, eventPositions }: IProps) {
   const { day, currentMonth, date } = cell;
-  const isMobile = useIsMobile();
   const { renderDayCreate, dateField, reschedulable } = useCalendarHost();
 
   const { resizing } = useContext(MonthResizeContext);
@@ -78,11 +72,7 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
   );
 
   const rowCount = Math.max(0, ...cellEvents.map((e) => e.position + 1));
-  const showMoreCount = cellEvents.length - MOBILE_UNCOUNTED_EVENTS;
-
-  const showDayCreate = !isMobile && reschedulable && !!renderDayCreate;
-
-  const showMobileMore = isMobile && currentMonth && showMoreCount > 0;
+  const showDayCreate = reschedulable && !!renderDayCreate;
 
   const cellContent = useMemo(
     () => (
@@ -132,11 +122,10 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
           </motion.div>
 
           <motion.div className="pointer-events-none relative flex h-fit gap-1 px-2 mt-1 md:flex-col md:gap-1.5 md:px-0">
-            {!isMobile &&
-              Array.from({ length: rowCount }, (_, position) =>
-                renderEventAtPosition(position),
-              )}
-            {!isMobile && resizing && date.getDay() === 0 && (
+            {Array.from({ length: rowCount }, (_, position) =>
+              renderEventAtPosition(position),
+            )}
+            {resizing && date.getDay() === 0 && (
               // Out of the flow, so growing over a day moves nothing.
               <ResizePreview
                 resizing={resizing}
@@ -151,14 +140,6 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
               />
             )}
           </motion.div>
-
-          {showMobileMore && (
-            <div className="flex justify-end items-end mx-2">
-              <span className="text-[0.6rem] font-semibold text-accent-foreground">
-                +{showMoreCount}
-              </span>
-            </div>
-          )}
         </DroppableArea>
       </motion.div>
     ),
@@ -166,28 +147,16 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       date,
       day,
       currentMonth,
-      cellEvents,
-      showMobileMore,
-      showMoreCount,
       rowCount,
       renderEventAtPosition,
       renderDayCreate,
       showDayCreate,
-      isMobile,
       resizing,
       eventPositions,
       events,
       dateField,
     ],
   );
-
-  if (isMobile && currentMonth) {
-    return (
-      <EventListDialog date={date} tasks={cellEvents}>
-        {cellContent}
-      </EventListDialog>
-    );
-  }
 
   return cellContent;
 }

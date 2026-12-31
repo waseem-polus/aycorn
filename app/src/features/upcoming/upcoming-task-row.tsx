@@ -6,13 +6,19 @@ type Props = {
   task: TaskWithProject;
   stageById: Record<number, Stage>;
   project?: Project;
+  footer?: React.ReactNode;
 };
 
 /**
  * A task row on /upcoming: the shared TaskRow inside its own project, named
  * by project, plus the checklist when the project has more than one.
  */
-export function UpcomingTaskRow({ task, stageById, project }: Props) {
+export function UpcomingTaskRow({
+  task,
+  stageById,
+  project,
+  footer,
+}: Props) {
   return (
     <ProjectProvider defaultState={project}>
       <TaskRow
@@ -21,6 +27,7 @@ export function UpcomingTaskRow({ task, stageById, project }: Props) {
         projectName={project && (project.Name || "Untitled Project")}
         // A project's only checklist adds nothing to its name.
         showChecklist={(project?.ChecklistCount ?? 2) > 1}
+        footer={footer}
       />
     </ProjectProvider>
   );

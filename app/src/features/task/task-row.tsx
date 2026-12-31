@@ -25,6 +25,8 @@ type Props = {
   /** False when the task's project has only one checklist: naming it adds
    *  nothing. The project name, if given, still shows. */
   showChecklist: boolean;
+  /** Extra detail along the bottom of the row, such as a multi-day task's reach. */
+  footer?: React.ReactNode;
 };
 
 /**
@@ -48,7 +50,13 @@ type Props = {
  * Enter opens it and Space toggles selection. Needs a `ProjectContext` for the
  * task's project (the drawer opens in it).
  */
-export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
+export function TaskRow({
+  task,
+  stage,
+  projectName,
+  showChecklist,
+  footer,
+}: Props) {
   const rowRef = useRef<HTMLDivElement>(null);
   const { getItemProps, isSelected, setSelectedIds } = useSharedSelection();
   const openTask = useOpenTaskDrawer(task);
@@ -107,6 +115,9 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
           "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-3",
           // Roomier on a phone; a narrow desktop pane keeps the tighter card.
           "max-md:gap-y-3 max-md:py-4",
+          // A footer sits close under the row's own content, so it reads as
+          // part of this row and not the next.
+          footer && "max-md:pb-2",
           "[grid-template-areas:'glyphs_headline_when'_'glyphs_headline_stage']",
           // Narrow and wide: the facts span both rows, in fixed columns the
           // headline fills what's left of. Written out whole so Tailwind can
@@ -196,6 +207,7 @@ export function TaskRow({ task, stage, projectName, showChecklist }: Props) {
           {stage && <StageFact stage={stage} />}
         </RowFact>
       </div>
+      {footer}
     </div>
   );
 }

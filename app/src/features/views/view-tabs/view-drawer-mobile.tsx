@@ -104,7 +104,7 @@ export function ViewDrawerMobile({
     <>
       <Button
         variant="outline"
-        className="max-w-56 justify-between gap-2"
+        className="max-w-[min(14rem,100%)] justify-between gap-2"
         aria-haspopup="dialog"
         onClick={openDrawer}
       >

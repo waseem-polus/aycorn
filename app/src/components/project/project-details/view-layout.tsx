@@ -18,7 +18,7 @@ export function ViewLayout({
     case "board":
       return <KanbanView view={view} setTaskDrawerOpen={setTaskDrawerOpen} />;
     case "month":
-      return <MonthView />;
+      return <MonthView view={view} />;
     case "week":
       return <WeekView />;
   }

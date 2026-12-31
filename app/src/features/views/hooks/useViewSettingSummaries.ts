@@ -4,6 +4,7 @@ import { useSavedFiltersQuery } from "@/features/saved-filters/queries/useSavedF
 import { GROUP_LABELS, viewTypeLabel } from "@/features/views/view-groupings";
 import { sortApplies, sortSummary } from "@/features/views/view-sorts";
 import type { BoardView } from "@/features/views/view-types";
+import { useIsMobile } from "@/hooks/useMobile";
 
 /**
  * The short value each view setting shows beside its row — shared by the
@@ -13,8 +14,9 @@ export function useViewSettingSummaries(view: BoardView) {
   const { data: savedFilters = [] } = useSavedFiltersQuery();
   const ruleCount = definitionRuleCount(view.Source);
   const pinnedCount = viewFilters(savedFilters, view.ID).length;
-  // Calendars place tasks by time; the saved rules wait for a list or board.
-  const sortEnabled = sortApplies(view.Type);
+  const isMobile = useIsMobile();
+  // Calendars place tasks by time; the saved rules wait for a view that lists them.
+  const sortEnabled = sortApplies(view.Type, isMobile);
 
   return {
     layout: viewTypeLabel(view.Type),
