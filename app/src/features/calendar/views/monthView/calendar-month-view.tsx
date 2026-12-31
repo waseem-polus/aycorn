@@ -1,15 +1,19 @@
 import { format } from "date-fns";
 import { LayoutGroup, motion } from "framer-motion";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { staggerContainer, transition } from "@/features/calendar/animations";
 import { useCalendar } from "@/features/calendar/contexts/calendar-context";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
+import { MonthResizeContext } from "@/features/calendar/views/monthView/month-resize-context";
+import { ResizePill } from "@/features/calendar/views/monthView/resize-pill";
+import { useMonthResize } from "@/features/calendar/views/monthView/use-month-resize";
 
 import {
   calculateMonthEventPositions,
   getCalendarCells,
 } from "@/features/calendar/helpers";
 
+import { cn } from "@/lib/utils";
 import { useSharedSelection } from "@/hooks/useSelection";
 import type { ChecklistTask } from "@/types/types";
 import { DayCell } from "@/features/calendar/views/monthView";
@@ -34,11 +38,18 @@ export function CalendarMonthView({ singleDayEvents, multiDayEvents }: IProps) {
   // Changing month or leaving the view would strand a selection off screen.
   useEffect(() => () => clearSelection(), [month, clearSelection]);
 
+  const gridRef = useRef<HTMLDivElement>(null);
+  const { resizing, startResize } = useMonthResize(gridRef);
+  const resizeContext = useMemo(
+    () => ({ resizing, startResize }),
+    [resizing, startResize],
+  );
+
   const allEvents = [...multiDayEvents, ...singleDayEvents];
 
   const cells = useMemo(() => getCalendarCells(selectedDate), [selectedDate]);
 
-  const eventPositions = useMemo(
+  const positions = useMemo(
     () =>
       calculateMonthEventPositions(
         multiDayEvents,
@@ -49,12 +60,22 @@ export function CalendarMonthView({ singleDayEvents, multiDayEvents }: IProps) {
     [multiDayEvents, singleDayEvents, selectedDate, dateField],
   );
 
+  // Nothing on the grid shifts while an edge is being dragged: rows and dates
+  // hold as they were, and the stretched card floats over them.
+  const [held, setHeld] = useState(positions);
+  if (!resizing && held !== positions) setHeld(positions);
+  const eventPositions = resizing ? held : positions;
+  const laidOut = resizing
+    ? allEvents.map((t) => (t.ID === resizing.task.ID ? resizing.task : t))
+    : allEvents;
+
   const gridKey = `${month}-${dateField}`;
   const monthMotion = useMonthMotion(
     allEvents,
-    eventPositions,
+    positions,
     dateField,
     gridKey,
+    !!resizing,
   );
 
   return (
@@ -79,24 +100,36 @@ export function CalendarMonthView({ singleDayEvents, multiDayEvents }: IProps) {
       </div>
 
       {/* layoutScroll keeps glides true when the grid is scrolled. */}
-      <motion.div layoutScroll className="h-full min-h-0 overflow-auto">
-        <MonthMotionContext.Provider value={monthMotion}>
-          <LayoutGroup id={gridKey}>
-            <MonthHighlightProvider>
-              <div className="grid grid-cols-7 h-fit min-h-fit overflow-visible">
-                {cells.map((cell) => (
-                  <DayCell
-                    key={cell.date.toISOString()}
-                    cell={cell}
-                    events={allEvents}
-                    eventPositions={eventPositions}
-                  />
-                ))}
-              </div>
-            </MonthHighlightProvider>
-          </LayoutGroup>
-        </MonthMotionContext.Provider>
+      <motion.div
+        ref={gridRef}
+        layoutScroll
+        className={cn(
+          // Never sideways: collapsed resize pieces sit right on the edges.
+          "h-full min-h-0 overflow-x-hidden overflow-y-auto",
+          // No hovering other cards mid-resize; the grid itself still scrolls.
+          resizing?.pointer && "cursor-ew-resize [&_*]:pointer-events-none!",
+        )}
+      >
+        <MonthResizeContext.Provider value={resizeContext}>
+          <MonthMotionContext.Provider value={monthMotion}>
+            <LayoutGroup id={gridKey}>
+              <MonthHighlightProvider>
+                <div className="grid grid-cols-7 h-fit min-h-fit overflow-visible">
+                  {cells.map((cell) => (
+                    <DayCell
+                      key={cell.date.toISOString()}
+                      cell={cell}
+                      events={laidOut}
+                      eventPositions={eventPositions}
+                    />
+                  ))}
+                </div>
+              </MonthHighlightProvider>
+            </LayoutGroup>
+          </MonthMotionContext.Provider>
+        </MonthResizeContext.Provider>
       </motion.div>
+      {resizing && <ResizePill resizing={resizing} />}
     </motion.div>
   );
 }

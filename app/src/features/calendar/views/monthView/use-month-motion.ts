@@ -31,6 +31,8 @@ export function useMonthMotion(
   dateField: CalendarDateField,
   /** Which grid is shown; moving between grids isn't a task moving. */
   gridKey: string,
+  /** Holds still while a range is being previewed; nothing has moved yet. */
+  frozen: boolean,
 ): MonthMotion {
   const days = new Map(
     events.map((e) => [
@@ -52,7 +54,7 @@ export function useMonthMotion(
   const [arrived, setArrived] = useState(() => new Set<number>());
 
   // Adjusted during render, so a moved card knows not to fade in as it mounts.
-  if (seen.gridKey !== gridKey || seen.layoutKey !== layoutKey) {
+  if (!frozen && (seen.gridKey !== gridKey || seen.layoutKey !== layoutKey)) {
     const sameGrid = seen.gridKey === gridKey;
     setSeen({
       gridKey,
@@ -87,6 +89,14 @@ export function useMonthMotion(
     );
     return () => window.clearTimeout(timeout);
   }, [arrived]);
+
+  if (frozen) {
+    return {
+      layoutKey: seen.layoutKey,
+      known: new Set(seen.days.keys()),
+      arrived,
+    };
+  }
 
   return { layoutKey, known: seen.known, arrived };
 }

@@ -7,7 +7,13 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useHotkeys } from "@tanstack/react-hotkeys";
-import { useContext, useEffect, useRef, useState } from "react";
+import {
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -18,6 +24,8 @@ import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-cont
 import { useDragDrop } from "@/features/calendar/contexts/dnd-context";
 import { DraggableEvent } from "@/features/calendar/dragAndDrop/draggable-event";
 import { formatTime } from "@/features/calendar/helpers";
+import { MonthResizeContext } from "@/features/calendar/views/monthView/month-resize-context";
+import { ResizeHandle } from "@/features/calendar/views/monthView/resize-handle";
 import { MonthMotionContext } from "@/features/calendar/views/monthView/month-motion-context";
 import { useMonthHighlight } from "@/features/calendar/views/monthView/month-highlight-context";
 import {
@@ -47,12 +55,12 @@ import type { ChecklistTask } from "@/types/types";
 export function MonthTaskCard({
   task,
   cellDate,
-  dimmed,
+  previewStyle,
 }: {
   task: ChecklistTask;
   cellDate: Date;
-  /** For a day outside the shown month. */
-  dimmed: boolean;
+  /** Places the card while it's being resized, easing between sizes. */
+  previewStyle?: CSSProperties;
 }) {
   const { dateField, reschedulable } = useCalendarHost();
   const { use24HourFormat } = useCalendar();
@@ -61,6 +69,8 @@ export function MonthTaskCard({
   const passThrough = useDragPassThrough();
   const { highlightedId, setHighlightedId } = useMonthHighlight();
   const { arrived } = useContext(MonthMotionContext);
+  const { resizing } = useContext(MonthResizeContext);
+  const isResizing = resizing?.task.ID === task.ID && !!resizing.pointer;
   const highlight = () => setHighlightedId(task.ID);
   const unhighlight = () => setHighlightedId(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -107,116 +117,132 @@ export function MonthTaskCard({
 
   // Margins inset the card from the cells, except on a side where the task
   // runs on into another week. Each day past the first adds a column and the
-  // border before it.
+  // border before it. Sunday's cell has no border, so its 100% already is one.
+  const borders = cellDate.getDay() === 0 ? 0 : days - 1;
   const left = isFirstDay ? 8 : 0;
   const right = continuesAfter ? 0 : 8;
 
   return (
     <DraggableEvent
       event={task}
+      // Pressing an edge must not also start dragging the whole card.
+      disabled={!!resizing}
       className={cn(
         "relative z-10",
+        previewStyle &&
+          "transition-[width,margin-left,opacity,visibility] duration-150 ease-out motion-reduce:transition-none",
         passThrough ? "pointer-events-none" : "pointer-events-auto",
-        dimmed && "[&>div]:opacity-60",
       )}
-      style={{
-        marginLeft: left,
-        width: `calc(${days * 100}% + ${days - 1 - left - right}px)`,
-      }}
+      style={
+        previewStyle ?? {
+          marginLeft: left,
+          width: `calc(${days * 100}% + ${borders - left - right}px)`,
+        }
+      }
     >
-      <div
-        ref={cardRef}
-        tabIndex={0}
-        aria-label={name}
-        {...itemProps}
-        onClick={(e) => {
-          itemProps.onClick(e);
-          openTask(e);
-        }}
-        className={cn(
-          itemProps.className,
-          selectedItemClasses(),
-          "flex h-14 items-center gap-1 overflow-hidden rounded-lg border border-border bg-background px-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          reschedulable ? "cursor-grab" : "cursor-pointer",
-          // Mixed, not see-through: the card covers the borders of the days
-          // it spans.
-          highlightedId === task.ID &&
-            "bg-[color-mix(in_oklab,var(--accent)_50%,var(--background))]",
-          !isFirstDay && "rounded-l-none border-l-0",
-          continuesAfter && "rounded-r-none border-r-0",
-          arrived.has(task.ID) && "animate-card-arrived",
-        )}
-        onPointerEnter={highlight}
-        onPointerLeave={unhighlight}
-        onFocus={highlight}
-        onBlur={unhighlight}
-        // A dragged card moves out from under the pointer without leaving it.
-        onDragStart={unhighlight}
-      >
-        {!isFirstDay && (
-          <ChevronLeft
-            aria-label="Continued from last week"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
-        )}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="flex min-w-0 items-center gap-2">
-            <TypePriorityMark
-              type={task.Type}
-              priority={task.Priority}
-              size="md"
+      <div className="relative">
+        <div
+          ref={cardRef}
+          tabIndex={0}
+          aria-label={name}
+          {...itemProps}
+          onClick={(e) => {
+            itemProps.onClick(e);
+            openTask(e);
+          }}
+          className={cn(
+            itemProps.className,
+            selectedItemClasses(),
+            "flex h-14 items-center gap-1 overflow-hidden rounded-lg border border-border bg-background px-1.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+            reschedulable ? "cursor-grab" : "cursor-pointer",
+            // Mixed, not see-through: the card covers the borders of the days
+            // it spans.
+            highlightedId === task.ID &&
+              "bg-[color-mix(in_oklab,var(--accent)_50%,var(--background))]",
+            !isFirstDay && "rounded-l-none border-l-0",
+            continuesAfter && "rounded-r-none border-r-0",
+            arrived.has(task.ID) && "animate-card-arrived",
+            isResizing && "border-primary ring-2 ring-primary",
+          )}
+          onPointerEnter={highlight}
+          onPointerLeave={unhighlight}
+          onFocus={highlight}
+          onBlur={unhighlight}
+          // A dragged card moves out from under the pointer without leaving it.
+          onDragStart={unhighlight}
+        >
+          {!isFirstDay && (
+            <ChevronLeft
+              aria-label="Continued from last week"
+              className="size-4 shrink-0 text-muted-foreground"
             />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span
-                  className={cn(
-                    "min-w-0 truncate text-sm font-medium",
-                    !task.Name && "text-muted-foreground italic",
-                  )}
-                >
-                  {name}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{name}</TooltipContent>
-            </Tooltip>
-          </span>
-          <span
-            className={cn(
-              "@container flex h-5 min-w-0 items-center gap-1",
-              // No room for the stage's name beside both counts in one day:
-              // show its icon rather than a sliver of the name.
-              (subtasks || task.UnresolvedBlockers > 0) &&
-                "@max-[12rem]:[&_.truncate]:hidden",
-            )}
-          >
-            {stage && <StageFact stage={stage} />}
-            <UnresolvedBlockersBadge
-              opensTask
-              taskId={task.ID}
-              count={task.UnresolvedBlockers}
-              size="sm"
-            />
-            {subtasks && (
-              <SubtaskProgressIndicator
+          )}
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="flex min-w-0 items-center gap-2">
+              <TypePriorityMark
+                type={task.Type}
+                priority={task.Priority}
+                size="md"
+              />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span
+                    className={cn(
+                      "min-w-0 truncate text-sm font-medium",
+                      !task.Name && "text-muted-foreground italic",
+                    )}
+                  >
+                    {name}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{name}</TooltipContent>
+              </Tooltip>
+            </span>
+            <span
+              className={cn(
+                "@container flex h-5 min-w-0 items-center gap-1",
+                // No room for the stage's name beside both counts in one day:
+                // show its icon rather than a sliver of the name.
+                (subtasks || task.UnresolvedBlockers > 0) &&
+                  "@max-[12rem]:[&_.truncate]:hidden",
+              )}
+            >
+              {stage && <StageFact stage={stage} />}
+              <UnresolvedBlockersBadge
                 opensTask
                 taskId={task.ID}
-                done={subtasks.done}
-                total={subtasks.total}
+                count={task.UnresolvedBlockers}
                 size="sm"
               />
-            )}
-            {time && (
-              <span className="ml-auto hidden shrink-0 text-xs text-muted-foreground @3xs:block">
-                {formatTime(time, use24HourFormat)}
-              </span>
-            )}
+              {subtasks && (
+                <SubtaskProgressIndicator
+                  opensTask
+                  taskId={task.ID}
+                  done={subtasks.done}
+                  total={subtasks.total}
+                  size="sm"
+                />
+              )}
+              {time && (
+                <span className="ml-auto hidden shrink-0 text-xs text-muted-foreground @3xs:block">
+                  {formatTime(time, use24HourFormat)}
+                </span>
+              )}
+            </span>
           </span>
-        </span>
-        {continuesAfter && (
-          <ChevronRight
-            aria-label="Continues next week"
-            className="size-4 shrink-0 text-muted-foreground"
-          />
+          {continuesAfter && (
+            <ChevronRight
+              aria-label="Continues next week"
+              className="size-4 shrink-0 text-muted-foreground"
+            />
+          )}
+        </div>
+        {/* Drawn in the card's margin, so they never cover what's in it. */}
+        {reschedulable && isFirstDay && (
+          <ResizeHandle task={task} edge="start" />
+        )}
+        {reschedulable && !continuesAfter && (
+          <ResizeHandle task={task} edge="end" />
         )}
       </div>
     </DraggableEvent>

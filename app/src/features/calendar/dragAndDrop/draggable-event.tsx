@@ -17,6 +17,8 @@ interface DraggableEventProps {
    */
   segmentDate?: Date;
   style?: React.CSSProperties;
+  /** Stops the drag for a moment, while something else owns the pointer. */
+  disabled?: boolean;
 }
 
 export function DraggableEvent({
@@ -25,6 +27,7 @@ export function DraggableEvent({
   className,
   segmentDate,
   style,
+  disabled = false,
 }: DraggableEventProps) {
   const { startDrag, endDrag, isDragging, draggedEvent } = useDragDrop();
   const { reschedulable } = useCalendarHost();
@@ -61,7 +64,7 @@ export function DraggableEvent({
   return (
     <motion.div
       className={`${className || ""} ${isCurrentlyDragged ? "opacity-50 cursor-grabbing" : "cursor-grab"}`}
-      draggable
+      draggable={!disabled}
       style={style}
       // Without this, PageContent's SelectionArea draws a selection rectangle
       // while the event is being dragged.

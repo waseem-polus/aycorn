@@ -8,7 +8,7 @@ import {
   startOfDay,
 } from "date-fns";
 import { motion } from "framer-motion";
-import { useMemo, useCallback } from "react";
+import { useMemo, useCallback, useContext } from "react";
 
 import { cn } from "@/lib/utils";
 import { transition } from "@/features/calendar/animations";
@@ -16,6 +16,9 @@ import { EventListDialog } from "@/features/calendar/dialogs/events-list-dialog"
 import { DroppableArea } from "@/features/calendar/dragAndDrop/droppable-area";
 import { getMonthCellEvents } from "@/features/calendar/helpers";
 import { getTaskStartDate } from "@/features/calendar/interfaces";
+import { MonthResizeContext } from "@/features/calendar/views/monthView/month-resize-context";
+import { ResizePreview } from "@/features/calendar/views/monthView/resize-preview";
+import { previewRow } from "@/features/calendar/views/monthView/preview-row";
 import { MonthCardMotion } from "@/features/calendar/views/monthView/month-card-motion";
 import { useIsMobile } from "@/hooks/useMobile";
 import type { ICalendarCell } from "@/features/calendar/interfaces";
@@ -37,6 +40,7 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
   const isMobile = useIsMobile();
   const { renderDayCreate, dateField, reschedulable } = useCalendarHost();
 
+  const { resizing } = useContext(MonthResizeContext);
   const cellEvents = useMemo(
     () => getMonthCellEvents(date, events, eventPositions, dateField),
     [date, events, eventPositions, dateField],
@@ -52,7 +56,9 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       const drawsCard =
         date.getDay() === 0 ||
         isSameDay(date, parseISO(getTaskStartDate(event, dateField)));
-      if (!drawsCard) return <div key={`span-${event.ID}`} className="h-14" />;
+      // A card being resized keeps its row; the preview is drawn over it.
+      if (!drawsCard || event.ID === resizing?.task.ID)
+        return <div key={`span-${event.ID}`} className="h-14" />;
 
       return (
         <MonthCardMotion
@@ -64,15 +70,11 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
           )}
           delay={Math.min(position, 3) * 0.1}
         >
-          <MonthTaskCard
-            task={event}
-            cellDate={startOfDay(date)}
-            dimmed={!currentMonth}
-          />
+          <MonthTaskCard task={event} cellDate={startOfDay(date)} />
         </MonthCardMotion>
       );
     },
-    [cellEvents, date, currentMonth, dateField],
+    [cellEvents, date, dateField, resizing?.task.ID],
   );
 
   const rowCount = Math.max(0, ...cellEvents.map((e) => e.position + 1));
@@ -91,6 +93,7 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
           "flex flex-col gap-1 border-l border-b border-border/50 group md:min-h-32",
           isSunday(date) && "border-l-0",
         )}
+        data-month-day={format(date, "yyyy-MM-dd")}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={transition}
@@ -128,11 +131,25 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
             </motion.span>
           </motion.div>
 
-          <motion.div className="pointer-events-none flex h-fit gap-1 px-2 mt-1 md:flex-col md:gap-1.5 md:px-0">
+          <motion.div className="pointer-events-none relative flex h-fit gap-1 px-2 mt-1 md:flex-col md:gap-1.5 md:px-0">
             {!isMobile &&
               Array.from({ length: rowCount }, (_, position) =>
                 renderEventAtPosition(position),
               )}
+            {!isMobile && resizing && date.getDay() === 0 && (
+              // Out of the flow, so growing over a day moves nothing.
+              <ResizePreview
+                resizing={resizing}
+                weekStart={startOfDay(date)}
+                row={previewRow({
+                  date,
+                  taskId: resizing.task.ID,
+                  events,
+                  positions: eventPositions,
+                  dateField,
+                })}
+              />
+            )}
           </motion.div>
 
           {showMobileMore && (
@@ -157,6 +174,10 @@ export function DayCell({ cell, events, eventPositions }: IProps) {
       renderDayCreate,
       showDayCreate,
       isMobile,
+      resizing,
+      eventPositions,
+      events,
+      dateField,
     ],
   );
 
