@@ -3,6 +3,27 @@ import type { WireGroup } from "@/features/task-filters/conditions/condition-typ
 import { appendTaskFilterParams } from "@/features/task-filters/task-query-params";
 import { useQuery } from "@tanstack/react-query";
 
+export const projectDetailsKey = (
+  projectId: number,
+  search: string,
+  conditions: WireGroup[],
+) => ["projectDetails", projectId, search, conditions] as const;
+
+export const fetchProjectDetails = async (
+  projectId: number,
+  search: string,
+  conditions: WireGroup[],
+): Promise<ProjectDetails> => {
+  const url = new URL(`/api/project/${projectId}`, window.location.origin);
+  url.searchParams.set("search", search);
+  appendTaskFilterParams(url, conditions);
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(await res.text());
+
+  return res.json();
+};
+
 export function useProjectDetailsQuery(
   projectId: number,
   search: string,
@@ -11,18 +32,9 @@ export function useProjectDetailsQuery(
   conditions: WireGroup[] = [],
 ) {
   const { isPending, error, data, isFetching, refetch } = useQuery<ProjectDetails>({
-    queryKey: ["projectDetails", projectId, search, conditions],
+    queryKey: projectDetailsKey(projectId, search, conditions),
     enabled: enabled,
-    queryFn: async () => {
-      const url = new URL(`/api/project/${projectId}`, window.location.origin);
-      url.searchParams.set("search", search);
-      appendTaskFilterParams(url, conditions);
-
-      const res = await fetch(url.toString());
-      if (!res.ok) throw new Error(await res.text());
-
-      return res.json();
-    },
+    queryFn: () => fetchProjectDetails(projectId, search, conditions),
   });
 
   return { isPending, error, data, isFetching, refetch };

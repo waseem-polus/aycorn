@@ -34,6 +34,7 @@ import { ViewTabs } from "@/features/views/view-tabs";
 import { UpcomingBoardView } from "@/features/upcoming/upcoming-page/board-view";
 import { UpcomingMobileMonthView } from "@/features/upcoming/upcoming-page/mobile-month-view";
 import { useIsMobile } from "@/hooks/useMobile";
+import { NewTaskMenu } from "@/features/upcoming/new-task-menu";
 
 const UPCOMING_BOARD = { surface: "upcoming" } as const;
 
@@ -140,6 +141,7 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                           sources={conditionSources}
                         />
                       }
+                      actions={<NewTaskMenu />}
                       sort={<SortPopover api={views} view={activeView} />}
                       adhocFilter={
                         <AdhocFilterPopover api={filtersApi} sources={conditionSources} />
