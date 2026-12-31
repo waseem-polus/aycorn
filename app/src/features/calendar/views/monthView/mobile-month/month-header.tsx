@@ -12,7 +12,7 @@ type Props = {
 /** The shown month and the arrows that change it, at touch sizes. */
 export function MonthHeader({ month, onPrevious, onToday, onNext }: Props) {
   return (
-    <div className="flex items-center pr-2 pl-4">
+    <div className="flex items-center pt-1 pr-2 pl-4">
       <h2 className="flex-1 text-lg font-semibold">
         {format(month, "MMMM yyyy")}
       </h2>

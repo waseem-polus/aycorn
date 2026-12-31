@@ -41,29 +41,34 @@ export function DayList<T extends Parameters<typeof spanAround>[0]>({
     <div className="mt-1 min-h-full px-3 pb-3 sm:px-6">
       {/* Looks like one group of a grouped list view, but never collapses. */}
       <section className="rounded-lg border border-border">
-        <div
-          className={cn(
-            GROUP_HEADER_BAND,
-            "min-h-12 rounded-t-[calc(var(--radius-lg)-1px)] pl-3",
-            create ? "pr-1" : "pr-3",
-          )}
-        >
-          <CalendarIcon className="size-4 text-muted-foreground" />
-          <h3 className="flex min-w-0 flex-1 items-baseline gap-2">
-            <span className="truncate text-sm font-medium">
-              {formatMonthDay(day)}
-            </span>
-            <span className="shrink-0 text-xs font-normal text-muted-foreground">
-              {format(day, "EEE")}
-            </span>
-            {relative && (
-              <span className="shrink-0 text-xs font-normal text-muted-foreground/70">
-                · {relative}
-              </span>
+        {/* Stuck, it covers the section's top and side borders and masks
+            what scrolls behind its corners, so it reads as the top of a
+            fixed list. */}
+        <div className="sticky top-0 z-10 -mx-px -mt-px bg-background">
+          <div
+            className={cn(
+              GROUP_HEADER_BAND,
+              "min-h-12 rounded-t-lg border-x border-t pl-3",
+              create ? "pr-1" : "pr-3",
             )}
-          </h3>
-          <span className={GROUP_HEADER_COUNT}>{tasks.length}</span>
-          {create}
+          >
+            <CalendarIcon className="size-4 text-muted-foreground" />
+            <h3 className="flex min-w-0 flex-1 items-baseline gap-2">
+              <span className="truncate text-sm font-medium">
+                {formatMonthDay(day)}
+              </span>
+              <span className="shrink-0 text-xs font-normal text-muted-foreground">
+                {format(day, "EEE")}
+              </span>
+              {relative && (
+                <span className="shrink-0 text-xs font-normal text-muted-foreground/70">
+                  · {relative}
+                </span>
+              )}
+            </h3>
+            <span className={GROUP_HEADER_COUNT}>{tasks.length}</span>
+            {create}
+          </div>
         </div>
 
         {tasks.length === 0 ? (

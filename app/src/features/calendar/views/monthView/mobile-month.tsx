@@ -74,7 +74,7 @@ export function MobileMonth<T extends Task>({
   return (
     <div
       ref={scrollRef}
-      className="-mx-3 h-full min-h-0 flex-1 overflow-y-auto pt-1 sm:-mx-6"
+      className="-mx-3 h-full min-h-0 flex-1 overflow-y-auto sm:-mx-6"
     >
       <MonthHeader
         month={selectedDate}
