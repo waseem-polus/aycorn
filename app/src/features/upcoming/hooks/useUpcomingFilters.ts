@@ -1,6 +1,5 @@
 import { useBoardFilter } from "@/features/saved-filters/hooks/useBoardFilter";
 import { useCollapsedGroups } from "@/features/views/hooks/useCollapsedGroups";
-import type { BoardViewsAPI } from "@/features/views/hooks/useBoardViews";
 import type { BoardView, Granularity, GroupByKey, SortRule } from "@/features/views/view-types";
 
 export type UpcomingViewSettings = {
@@ -16,10 +15,10 @@ const UPCOMING_BOARD = { surface: "upcoming" } as const;
 /**
  * /upcoming's filters for the view being shown: its ad-hoc drawer filters
  * and pinned saved filters (both per view), and the view's grouping
- * and collapsed groups. Grouping lives on the view row, so changing it here
- * saves the view.
+ * and collapsed groups. Grouping lives on the view row and is changed in the
+ * view's settings.
  */
-export function useUpcomingFilters(view: BoardView | null, views: BoardViewsAPI) {
+export function useUpcomingFilters(view: BoardView | null) {
   const filtersApi = useBoardFilter(UPCOMING_BOARD, view);
   const collapsed = useCollapsedGroups(
     view ? `aycorn.upcoming.view.${view.ID}.collapsed` : "aycorn.upcoming.collapsed",
@@ -31,23 +30,9 @@ export function useUpcomingFilters(view: BoardView | null, views: BoardViewsAPI)
     sort: view?.Sort ?? [],
   };
 
-  const setGroupBy = (groupBy: GroupByKey | null) => {
-    if (view) void views.update(view.ID, { groupBy });
-  };
-
-  const setGranularity = (granularity: Granularity) => {
-    if (view) {
-      void views.update(view.ID, {
-        groupOptions: { ...view.GroupOptions, granularity },
-      });
-    }
-  };
-
   return {
     ...filtersApi,
     view: settings,
     ...collapsed,
-    setGroupBy,
-    setGranularity,
   };
 }

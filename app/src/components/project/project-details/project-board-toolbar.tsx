@@ -1,12 +1,12 @@
-import { useRef } from "react";
+import { useContext, useRef } from "react";
 import { PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/useMobile";
 import { useRegisterCommands } from "@/features/command-palette/hooks/useRegisterCommands";
 import { ProjectChecklists } from "@/components/project/views/project-checklists";
+import { ProjectContext } from "@/contexts/project/ProjectContext";
 import { TaskProvider } from "@/contexts/task/TaskProvider";
 import { useProjectFiltersContext } from "@/features/project-filters/project-filters-context";
-import { TaskSearch } from "@/features/project-filters/task-search";
 import { AdhocFilterPopover } from "@/features/saved-filters/adhoc-filter/adhoc-filter-popover";
 import { SavedFilterBar } from "@/features/saved-filters/saved-filter-bar";
 import { NewTaskEditorDrawer } from "@/features/task/new-task-editor-drawer";
@@ -34,6 +34,7 @@ export function ProjectBoardToolbar({
   setTaskDrawerOpen,
 }: Props) {
   const filtersApi = useProjectFiltersContext();
+  const { Tasks } = useContext(ProjectContext);
   const newTaskRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const view = views.views.find((v) => v.ID === selectedId) ?? null;
@@ -60,7 +61,12 @@ export function ProjectBoardToolbar({
           sources={sources}
         />
       }
-      search={<TaskSearch />}
+      search={{
+        value: filtersApi.search,
+        onChange: filtersApi.setSearch,
+        placeholder: "Filter Tasks...",
+        count: Tasks.length,
+      }}
       activeFilterCount={filtersApi.activeFilterCount()}
       viewSettings={
         <ViewSettingsButton

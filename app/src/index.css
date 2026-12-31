@@ -123,6 +123,14 @@
   :root {
     --header-height: 56px;
   }
+
+  /* Pages scroll inside their own containers, never the document. Without
+     this, iOS drags the whole page when a swipe starts outside a list, and
+     the list then stops scrolling. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
 }
 
 .dark {

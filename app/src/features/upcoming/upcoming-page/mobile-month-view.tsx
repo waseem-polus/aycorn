@@ -36,12 +36,11 @@ export function UpcomingMobileMonthView({
   return (
     <MobileMonth
       tasks={sorted}
-      renderRow={(task, footer) => (
+      renderRow={(task) => (
         <UpcomingTaskRow
           task={task}
           stageById={stageById}
           project={projectById[task.ProjectID]}
-          footer={footer}
         />
       )}
     />

@@ -10,8 +10,6 @@ import { format, isToday, isTomorrow, isYesterday } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { useCalendarHost } from "@/features/calendar/contexts/calendar-host-context";
-import { SpanFooter } from "@/features/calendar/views/monthView/mobile-month/span-footer";
-import { spanAround } from "@/features/calendar/views/monthView/mobile-month/task-days";
 import {
   GROUP_HEADER_BAND,
   GROUP_HEADER_COUNT,
@@ -24,19 +22,19 @@ type Props<T> = {
   day: Date;
   /** The tasks on `day`, in the order to list them. */
   tasks: T[];
-  renderRow: (task: T, footer: ReactNode) => ReactNode;
+  renderRow: (task: T) => ReactNode;
   /** Set to the scroll container. */
   listRef: RefObject<HTMLDivElement | null>;
 };
 
 /** The selected day's tasks, under the month. */
-export function DayList<T extends Parameters<typeof spanAround>[0]>({
+export function DayList<T extends { ID: number }>({
   day,
   tasks,
   renderRow,
   listRef,
 }: Props<T>) {
-  const { dateField, reschedulable, renderDayCreate } = useCalendarHost();
+  const { reschedulable, renderDayCreate } = useCalendarHost();
 
   const restoreScroll = useRestoredScroll("month");
   const scrollRef = useCallback(
@@ -103,19 +101,9 @@ export function DayList<T extends Parameters<typeof spanAround>[0]>({
               <EmptyDescription>Nothing on this day</EmptyDescription>
             </Empty>
           ) : (
-            tasks.map((task) => {
-              const { before, after } = spanAround(task, day, dateField);
-              return (
-                <Fragment key={task.ID}>
-                  {renderRow(
-                    task,
-                    (before > 0 || after > 0) && (
-                      <SpanFooter before={before} after={after} />
-                    ),
-                  )}
-                </Fragment>
-              );
-            })
+            tasks.map((task) => (
+              <Fragment key={task.ID}>{renderRow(task)}</Fragment>
+            ))
           )}
         </div>
       </section>

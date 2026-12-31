@@ -30,12 +30,11 @@ export function ProjectMobileMonth({ view }: { view: BoardView }) {
   return (
     <MobileMonth
       tasks={tasks}
-      renderRow={(task, footer) => (
+      renderRow={(task) => (
         <TaskRow
           task={task}
           stage={stagesById.get(task.Stage)}
           showChecklist={Checklists.length > 1}
-          footer={footer}
         />
       )}
     />

@@ -10,14 +10,12 @@ import { useUpcomingFilters } from "@/features/upcoming/hooks/useUpcomingFilters
 import { applyClientFilters } from "@/features/upcoming/upcoming-grouping";
 import { UpcomingFiltersContext } from "@/features/upcoming/upcoming-filters-context";
 import { UpcomingBulkActionsToolbar } from "@/features/upcoming/upcoming-bulk-actions-toolbar";
-import { UpcomingSearch } from "@/features/upcoming/upcoming-page/upcoming-search";
 import { BoardToolbar } from "@/features/views/board-toolbar";
 import { SortPopover } from "@/features/views/board-toolbar/sort-popover";
 import { ViewSettingsButton } from "@/features/views/board-toolbar/view-settings-button";
 import { AdhocFilterPopover } from "@/features/saved-filters/adhoc-filter/adhoc-filter-popover";
 import { SavedFilterBar } from "@/features/saved-filters/saved-filter-bar";
 import { useUpcomingConditionSources } from "@/features/upcoming/hooks/useUpcomingConditionSources";
-import { GroupByDropdown } from "@/features/upcoming/upcoming-page/group-by-dropdown";
 import { UpcomingListView } from "@/features/upcoming/upcoming-page/list-view";
 import { UpcomingCalendarView } from "@/features/upcoming/upcoming-page/calendar-view";
 import { calendarDateField } from "@/features/calendar/date-field";
@@ -33,7 +31,6 @@ import type { ChecklistTask, Stage } from "@/types/types";
 import { useBoardViews } from "@/features/views/hooks/useBoardViews";
 import { useViewSourceWire } from "@/features/views/hooks/useViewSourceWire";
 import { ViewTabs } from "@/features/views/view-tabs";
-import { viewGroupings } from "@/features/views/view-groupings";
 import { UpcomingBoardView } from "@/features/upcoming/upcoming-page/board-view";
 import { UpcomingMobileMonthView } from "@/features/upcoming/upcoming-page/mobile-month-view";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -53,17 +50,8 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
   const isMobile = useIsMobile();
   // The phone's month view is its own layout, listing the selected day.
   const monthOnPhone = isMobile && layout === "month";
-  const filtersApi = useUpcomingFilters(activeView, views);
-  const { search, view, conditionWires } = filtersApi;
-  const groupByDropdown = layout === "list" && (
-    <GroupByDropdown
-      {...viewGroupings("list", UPCOMING_BOARD)}
-      groupBy={view.groupBy}
-      granularity={view.granularity}
-      onChange={filtersApi.setGroupBy}
-      onGranularityChange={filtersApi.setGranularity}
-    />
-  );
+  const filtersApi = useUpcomingFilters(activeView);
+  const { search, setSearch, view, conditionWires } = filtersApi;
   const sourceWire = useViewSourceWire(activeView);
   const conditions = useMemo(
     () => [...sourceWire, ...conditionWires],
@@ -137,17 +125,12 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                           sources={conditionSources}
                         />
                       }
-                      search={
-                        <div className="flex min-w-0 flex-1 flex-col gap-2 md:flex-row">
-                          <UpcomingSearch
-                            isFetching={isFetching}
-                            resultCount={searched.length}
-                          />
-                          {/* Under search on a phone: only lists group, and
-                              the header is the same in every view. */}
-                          {isMobile && groupByDropdown}
-                        </div>
-                      }
+                      search={{
+                        value: search,
+                        onChange: setSearch,
+                        placeholder: "Search tasks…",
+                        count: isFetching ? null : searched.length,
+                      }}
                       activeFilterCount={filtersApi.activeFilterCount()}
                       viewSettings={
                         <ViewSettingsButton
@@ -157,7 +140,6 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
                           sources={conditionSources}
                         />
                       }
-                      actions={!isMobile && groupByDropdown}
                       sort={<SortPopover api={views} view={activeView} />}
                       adhocFilter={
                         <AdhocFilterPopover api={filtersApi} sources={conditionSources} />

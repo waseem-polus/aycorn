@@ -25,7 +25,7 @@ import type { Task } from "@/types/types";
 type Props<T> = {
   /** Already sorted: the order of each day's icons and list. */
   tasks: T[];
-  renderRow: (task: T, footer: ReactNode) => ReactNode;
+  renderRow: (task: T) => ReactNode;
 };
 
 /**
