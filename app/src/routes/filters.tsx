@@ -3,7 +3,6 @@ import {
   Page,
   PageContent,
   PageHeader,
-  PageTitle,
 } from "@/components/page/Page";
 import { FiltersPage } from "@/features/saved-filters/filters-page";
 
@@ -14,12 +13,11 @@ export const Route = createFileRoute("/filters")({
 function RouteComponent() {
   return (
     <Page>
-      <PageHeader breadcrumb={["Saved filters"]} />
+      <PageHeader
+        breadcrumb={["Saved filters"]}
+        description="Named filters you can pin to views and toggle on top of them."
+      />
       <PageContent>
-        <PageTitle
-          title="Saved filters"
-          description="Named filters you can pin to views and toggle on top of them."
-        />
         <FiltersPage />
       </PageContent>
     </Page>

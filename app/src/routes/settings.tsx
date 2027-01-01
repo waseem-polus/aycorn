@@ -2,7 +2,6 @@ import {
   Page,
   PageContent,
   PageHeader,
-  PageTitle,
 } from "@/components/page/Page";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,13 +16,11 @@ export const Route = createFileRoute("/settings")({
 function RouteComponent() {
   return (
     <Page>
-      <PageHeader breadcrumb={["Settings"]} />
+      <PageHeader
+        breadcrumb={["Settings"]}
+        description="Manage your preferences, AI behavior, and notifications."
+      />
       <PageContent>
-        <PageTitle
-          title="Settings"
-          description="Manage your preferences, AI behavior, and notifications."
-        />
-
         <Tabs defaultValue="preferences" className="flex-1 min-h-0">
           <TabsList>
             <TabsTrigger value="preferences">Preferences</TabsTrigger>

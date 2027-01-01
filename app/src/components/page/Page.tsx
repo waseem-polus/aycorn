@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
@@ -20,6 +21,7 @@ import { SelectionContext, useSelection } from "@/hooks/useSelection";
 import { useIsMobile } from "@/hooks/useMobile";
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
+import { InfoIcon } from "lucide-react";
 import { MobileBreadcrumb } from "@/components/page/mobile-breadcrumb";
 import { CommandPaletteButton } from "@/features/command-palette/command-palette-button";
 
@@ -98,29 +100,23 @@ export function PageContent({
   );
 }
 
+/**
+ * A title block in the content, for a page below another: its header names it
+ * only as the last crumb, or on a phone not at all. A built-in page passes its
+ * `description` to `PageHeader` instead.
+ */
 export function PageTitle({
   title,
   description,
-  showOnMobile = false,
 }: {
   title: string;
   description: string;
-  /** For a page below another, whose phone header names the previous page. */
-  showOnMobile?: boolean;
 }) {
   return (
-    // Kept compact so the page's real content gets the vertical space. On
-    // mobile a built-in page's is for screen readers only: the top nav already
-    // names it.
-    <div
-      className={cn("flex flex-col gap-0.5", !showOnMobile && "max-md:sr-only")}
-    >
-      <h1 className="flex items-center gap-2 text-xl font-semibold">
-        {title}
-      </h1>
-      <p className="text-sm text-muted-foreground">
-        {description}
-      </p>
+    // Kept compact so the page's real content gets the vertical space.
+    <div className="flex flex-col gap-0.5">
+      <h1 className="flex items-center gap-2 text-xl font-semibold">{title}</h1>
+      <p className="text-sm text-muted-foreground">{description}</p>
     </div>
   );
 }
@@ -135,13 +131,18 @@ export type Crumb =
 
 export function PageHeader({
   breadcrumb = [],
+  description,
   children = <></>,
 }: {
   breadcrumb: Crumb[];
+  /** What a built-in page is for, shown behind an ⓘ after its crumb. */
+  description?: string;
   children?: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
   const { setElement } = useContext(HeaderSlotContext);
+  const lastCrumb = breadcrumb.at(-1);
+  const title = typeof lastCrumb === "string" ? lastCrumb : lastCrumb?.label;
 
   return (
     // Sticky and opaque on mobile though nothing scrolls it: without a pinned,
@@ -196,12 +197,25 @@ export function PageHeader({
                           )}
                         </Tooltip>
                       )}
+                      {isLast && description && (
+                        <PageInfo
+                          title={item.label}
+                          description={description}
+                        />
+                      )}
                     </BreadcrumbItem>
                   </React.Fragment>
                 );
               })}
             </BreadcrumbList>
           </Breadcrumb>
+        )}
+        {/* The crumb is the visible title; this is the page's heading. */}
+        {description && (
+          <div className="sr-only">
+            <h1>{title}</h1>
+            {isMobile && <p>{description}</p>}
+          </div>
         )}
         <div className="ml-auto flex items-center gap-1 md:gap-2">
           {/* A page's own actions lead on a phone, so search and the side nav
@@ -222,5 +236,29 @@ export function PageHeader({
         </div>
       </div>
     </header>
+  );
+}
+
+function PageInfo({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="size-6 shrink-0 text-muted-foreground"
+          aria-label={`About ${title}`}
+        >
+          <InfoIcon />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom">{description}</TooltipContent>
+    </Tooltip>
   );
 }

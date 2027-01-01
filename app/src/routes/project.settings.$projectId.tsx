@@ -41,7 +41,6 @@ function RouteComponent() {
       />
       <PageContent>
         <PageTitle
-          showOnMobile
           title="Project Settings"
           description="Manage your project's behavior and settings."
         />

@@ -3,7 +3,6 @@ import {
   Page,
   PageContent,
   PageHeader,
-  PageTitle,
 } from "@/components/page/Page";
 import { useUpcomingTasksQuery } from "@/features/upcoming/queries/useUpcomingTasksQuery";
 import { useUpcomingFilters } from "@/features/upcoming/hooks/useUpcomingFilters";
@@ -102,13 +101,11 @@ export function UpcomingPage({ viewId, setViewId }: Props) {
   return (
     <UpcomingFiltersContext.Provider value={filtersApi}>
       <Page>
-        <PageHeader breadcrumb={["Upcoming"]} />
+        <PageHeader
+          breadcrumb={["Upcoming"]}
+          description="Tasks across every project. Read, edit, and clear what's scheduled."
+        />
         <PageContent>
-          <PageTitle
-            title="Upcoming"
-            description="Tasks across every project. Read, edit, and clear what's scheduled."
-          />
-
             <CalendarProvider events={[]} users={[]} view="month">
               <CalendarHostProvider
                 projectId={null}
