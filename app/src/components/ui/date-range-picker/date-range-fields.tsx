@@ -28,6 +28,9 @@ const LARGE_CALENDAR = cn(
   "mx-auto w-full! max-w-98 bg-transparent text-base",
   "[--cell-size:min(--spacing(14),calc(100cqw/7))]",
   String.raw`**:[.rdp-day\_button]:text-base`,
+  // An explicit height: left to the square aspect ratio, Safari sizes the
+  // grid from the 44px touch minimum and the fields below overlap it.
+  String.raw`**:[.rdp-day\_button]:h-(--cell-size)`,
   String.raw`**:[.rdp-dropdowns]:gap-2`,
   String.raw`**:[.rdp-caption\_label]:h-11 **:[.rdp-caption\_label]:px-3 **:[.rdp-caption\_label]:text-base`,
   String.raw`**:[.rdp-caption\_label>svg]:size-4`,
