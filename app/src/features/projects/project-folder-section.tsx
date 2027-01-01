@@ -191,6 +191,7 @@ export function ProjectFolderSection({
 
           <div className="flex items-center gap-0.5 shrink-0">
             <CreateProjectMenu
+              navigateOnCreate
               folderId={folder.ID}
               onCreated={handleProjectCreated}
               renderTrigger={({ onClick, disabled }) => (

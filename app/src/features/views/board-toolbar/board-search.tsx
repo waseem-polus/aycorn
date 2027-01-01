@@ -10,8 +10,10 @@ export type BoardSearchProps = {
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
-  /** Tasks shown, or null while they're being fetched. */
+  /** Results shown, or null while they're being fetched. */
   count: number | null;
+  /** What's being searched, singular. */
+  noun?: string;
 };
 
 type Props = BoardSearchProps & {
@@ -22,12 +24,13 @@ type Props = BoardSearchProps & {
   onClose?: () => void;
 };
 
-/** A board's task search, with the number of tasks shown. */
+/** A page's search field, with the number of results shown. Boards search tasks. */
 export function BoardSearch({
   value,
   onChange,
   placeholder,
   count,
+  noun = "task",
   ref,
   onFocus,
   onBlur,
@@ -40,7 +43,7 @@ export function BoardSearch({
       </InputGroupAddon>
       <InputGroupInput
         ref={ref}
-        aria-label="Search tasks"
+        aria-label={`Search ${noun}s`}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -51,7 +54,7 @@ export function BoardSearch({
         }}
       />
       <InputGroupAddon align="inline-end">
-        {count === null ? "…" : `${count} ${count === 1 ? "task" : "tasks"}`}
+        {count === null ? "…" : `${count} ${count === 1 ? noun : `${noun}s`}`}
         {onClose && (
           <InputGroupButton
             size="icon-xs"

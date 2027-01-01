@@ -64,17 +64,14 @@ export function ArchiveFilterSelect({ value, onChange }: Props) {
     <>
       <Button
         variant="outline"
-        // A fixed width, so switching doesn't resize the search field.
-        className="h-12 w-31 justify-between gap-1.5 px-2.5"
+        className="justify-between gap-2"
         aria-label={`Showing ${current.label.toLowerCase()} projects`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <span className="flex items-center gap-1.5">
-          <current.Icon />
-          {current.label}
-        </span>
+        <current.Icon />
+        {current.label}
         <ChevronDownIcon className="text-muted-foreground" />
       </Button>
       <ExpandableDrawer open={open} onOpenChange={setOpen}>

@@ -288,7 +288,9 @@ export function ProjectsPage() {
           >
             <div
               ref={listRef}
-              className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto"
+              // On a phone it reaches the screen's edge, so the scrollbar
+              // clears the cards. Matches `PageContent`'s padding.
+              className="flex flex-col gap-2 flex-1 min-h-0 overflow-y-auto max-md:-mr-3 max-md:pr-3 max-md:sm:-mr-6 max-md:sm:pr-6"
             >
               {orderedFolders.length === 0 ? (
                 <div className="flex items-center justify-center rounded-lg border border-dashed py-12 text-sm text-muted-foreground">

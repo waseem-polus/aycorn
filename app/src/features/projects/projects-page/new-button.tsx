@@ -33,7 +33,7 @@ export function NewButton({ onCreateFolder, creatingFolder }: Props) {
           <div className="flex shrink-0">
             <Button
               size="icon"
-              className="size-12 rounded-r-none"
+              className="size-11 rounded-r-none"
               aria-label="New project"
               aria-haspopup="dialog"
               aria-expanded={open}
@@ -44,7 +44,7 @@ export function NewButton({ onCreateFolder, creatingFolder }: Props) {
             </Button>
             <Button
               size="icon"
-              className="h-12 w-11 rounded-l-none border-l border-primary-foreground/25"
+              className="size-11 rounded-l-none border-l border-primary-foreground/25"
               aria-label="Choose what to create"
               aria-haspopup="dialog"
               aria-expanded={drawerOpen}

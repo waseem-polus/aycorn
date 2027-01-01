@@ -23,14 +23,19 @@ export function ProjectDetails({
   viewId,
   setViewId,
   projectId,
+  focusName,
+  onNameFocused,
 }: {
   /** The view in the URL; any other value shows the project's first view. */
   viewId: number | undefined;
   setViewId: (viewId: number) => void;
   projectId: number;
+  /** Puts the cursor in the project's name once it has loaded. */
+  focusName?: boolean;
+  onNameFocused?: () => void;
 }) {
   const [newTaskOpen, setNewTaskOpen] = useState(false);
-  const { SetProject, SetWorkflow, SetStages, SetChecklists, SetTasks, Tasks } =
+  const { Project, SetProject, SetWorkflow, SetStages, SetChecklists, SetTasks, Tasks } =
     useContext(ProjectContext);
   const board = useMemo(() => ({ surface: "project" as const, projectId }), [projectId]);
   const views = useBoardViews(board, viewId);
@@ -87,7 +92,10 @@ export function ProjectDetails({
   return (
     <ProjectFiltersContext.Provider value={filtersApi}>
       <div className="flex flex-col gap-4 grow min-h-0 overflow-visible">
-        <ProjectContentHeader />
+        <ProjectContentHeader
+          focusName={focusName && Project.ID === projectId}
+          onNameFocused={onNameFocused}
+        />
 
         <div className="flex grow flex-col gap-4 overflow-visible min-h-0">
           <CalendarProvider events={[]} users={[]} view="month">

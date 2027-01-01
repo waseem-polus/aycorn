@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Command,
   CommandEmpty,
@@ -63,7 +64,8 @@ export function CreateProjectMenu({
   };
 
   const handleSelect = (workflowId: number) => {
-    setOpen(false);
+    // Closed first, or the picker's focus trap takes the keyboard back.
+    flushSync(() => setOpen(false));
     create(workflowId);
   };
 

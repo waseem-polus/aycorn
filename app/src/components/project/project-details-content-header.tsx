@@ -1,4 +1,4 @@
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { PageHeaderActions } from "@/components/page/Page";
 import { useFocusAndSelect } from "@/hooks/useFocusAndSelect";
 import { EditableProjectName } from "@/components/project/editable-project-name";
@@ -12,13 +12,25 @@ import { TOOLBAR_TOUCH_SIZING } from "@/features/drawer-pages/drawer-sizes";
 import { useIsMobile } from "@/hooks/useMobile";
 import { cn } from "@/lib/utils";
 
-export function ProjectContentHeader() {
+export function ProjectContentHeader({
+  focusName,
+  onNameFocused,
+}: {
+  focusName?: boolean;
+  onNameFocused?: () => void;
+}) {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const editableRef = useRef<HTMLHeadingElement>(null);
   const focusAndSelect = useFocusAndSelect(editableRef);
   const [iconPickerOpen, setIconPickerOpen] = useState(false);
   const { Project } = useContext(ProjectContext);
   const isMobile = useIsMobile();
+
+  useEffect(() => {
+    if (!focusName) return;
+    focusAndSelect();
+    onNameFocused?.();
+  }, [focusName, focusAndSelect, onNameFocused]);
 
   const actionsMenu = (
     <ProjectDropdownMenu
