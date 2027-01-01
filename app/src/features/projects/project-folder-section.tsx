@@ -45,8 +45,7 @@ type Props = {
   nonEmptyFolderIds: number[];
   collapseFolders: (ids: number[]) => void;
   expandFolders: (ids: number[]) => void;
-  /** The page's reorder mode (phones): grips showing, everything else out of the way. */
-  reordering: boolean;
+  /** Opens the reorder drawer (phones). */
   onReorder: () => void;
   renderProjectCard: (project: Project) => React.ReactNode;
 };
@@ -64,7 +63,6 @@ export function ProjectFolderSection({
   nonEmptyFolderIds,
   collapseFolders,
   expandFolders,
-  reordering,
   onReorder,
   renderProjectCard,
 }: Props) {
@@ -95,7 +93,7 @@ export function ProjectFolderSection({
     transition,
   };
 
-  const canRename = !folder.IsDefault && !reordering;
+  const canRename = !folder.IsDefault;
 
   const handleSaveName = (newName: string) => {
     setIsEditingName(false);
@@ -111,23 +109,6 @@ export function ProjectFolderSection({
     if (collapsed) expandFolders([folder.ID]);
   };
 
-  const grip = (
-    <button
-      className={cn(
-        "cursor-grab touch-none select-none text-muted-foreground hover:text-foreground p-1 rounded hover:bg-accent",
-        // Lined up with the cards' grips, which sit inside their padding.
-        isMobile &&
-          "mr-[9px] flex size-11 shrink-0 items-center justify-center",
-      )}
-      data-drag-handle=""
-      {...attributes}
-      {...listeners}
-      aria-label="Drag to reorder category"
-    >
-      <GripVertical className={isMobile ? "size-5" : "size-4"} />
-    </button>
-  );
-
   return (
     <>
       <div
@@ -142,7 +123,18 @@ export function ProjectFolderSection({
       >
         {/* Header */}
         <div className="flex items-center gap-1">
-          {!isMobile && grip}
+          {/* A phone reorders in a drawer instead. */}
+          {!isMobile && (
+            <button
+              className="cursor-grab touch-none select-none text-muted-foreground hover:text-foreground p-1 rounded hover:bg-accent"
+              data-drag-handle=""
+              {...attributes}
+              {...listeners}
+              aria-label="Drag to reorder category"
+            >
+              <GripVertical className="size-4" />
+            </button>
+          )}
 
           <button
             onClick={onToggleCollapsed}
@@ -197,102 +189,98 @@ export function ProjectFolderSection({
             </button>
           )}
 
-          {/* A phone shows grips only while reordering, at the thumb's edge. */}
-          {reordering && grip}
-          {!reordering && (
-            <div className="flex items-center gap-0.5 shrink-0">
-              <CreateProjectMenu
-                folderId={folder.ID}
-                onCreated={handleProjectCreated}
-                renderTrigger={({ onClick, disabled }) => (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className={isMobile ? "size-11" : "size-7"}
-                    onClick={onClick}
-                    disabled={disabled}
-                    aria-label="Add project to category"
-                  >
-                    <Plus className={isMobile ? "size-5" : "size-4"} />
-                  </Button>
-                )}
-              />
-
-              {isMobile ? (
+          <div className="flex items-center gap-0.5 shrink-0">
+            <CreateProjectMenu
+              folderId={folder.ID}
+              onCreated={handleProjectCreated}
+              renderTrigger={({ onClick, disabled }) => (
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-11"
-                  aria-label="Category options"
-                  aria-haspopup="dialog"
-                  aria-expanded={actionsOpen}
-                  onClick={() => setActionsOpen(true)}
+                  className={isMobile ? "size-11" : "size-7"}
+                  onClick={onClick}
+                  disabled={disabled}
+                  aria-label="Add project to category"
                 >
-                  <MoreHorizontal className="size-5" />
+                  <Plus className={isMobile ? "size-5" : "size-4"} />
                 </Button>
-              ) : (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      aria-label="Category options"
-                    >
-                      <MoreHorizontal className="size-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem
-                      disabled={visibleFolderIds.length === 0}
-                      onClick={() => collapseFolders(visibleFolderIds)}
-                    >
-                      <ChevronsDownUp />
-                      Collapse all
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      disabled={visibleFolderIds.length === 0}
-                      onClick={() => expandFolders(visibleFolderIds)}
-                    >
-                      <ChevronsUpDown />
-                      Expand all
-                    </DropdownMenuItem>
-                    {!archivedView && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          disabled={emptyFolderIds.length === 0}
-                          onClick={() => collapseFolders(emptyFolderIds)}
-                        >
-                          <ChevronsDownUp />
-                          Collapse empty
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          disabled={nonEmptyFolderIds.length === 0}
-                          onClick={() => expandFolders(nonEmptyFolderIds)}
-                        >
-                          <ChevronsUpDown />
-                          Expand non-empty
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                    {!folder.IsDefault && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          variant="destructive"
-                          onClick={() => setDeleteOpen(true)}
-                        >
-                          <Trash2Icon />
-                          Delete
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
               )}
-            </div>
-          )}
+            />
+
+            {isMobile ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-11"
+                aria-label="Category options"
+                aria-haspopup="dialog"
+                aria-expanded={actionsOpen}
+                onClick={() => setActionsOpen(true)}
+              >
+                <MoreHorizontal className="size-5" />
+              </Button>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="size-7"
+                    aria-label="Category options"
+                  >
+                    <MoreHorizontal className="size-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    disabled={visibleFolderIds.length === 0}
+                    onClick={() => collapseFolders(visibleFolderIds)}
+                  >
+                    <ChevronsDownUp />
+                    Collapse all
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={visibleFolderIds.length === 0}
+                    onClick={() => expandFolders(visibleFolderIds)}
+                  >
+                    <ChevronsUpDown />
+                    Expand all
+                  </DropdownMenuItem>
+                  {!archivedView && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        disabled={emptyFolderIds.length === 0}
+                        onClick={() => collapseFolders(emptyFolderIds)}
+                      >
+                        <ChevronsDownUp />
+                        Collapse empty
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={nonEmptyFolderIds.length === 0}
+                        onClick={() => expandFolders(nonEmptyFolderIds)}
+                      >
+                        <ChevronsUpDown />
+                        Expand non-empty
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                  {!folder.IsDefault && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        variant="destructive"
+                        onClick={() => setDeleteOpen(true)}
+                      >
+                        <Trash2Icon />
+                        Delete
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
         </div>
 
         {/* Card grid */}

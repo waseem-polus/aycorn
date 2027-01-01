@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import {
   DndContext,
@@ -23,7 +23,6 @@ import {
 } from "@dnd-kit/sortable";
 import { toast } from "sonner";
 import { useAllProjectsQuery } from "@/queries/useAllProjectsQuery";
-import { useAllProjectsMutation } from "@/queries/useAllProjectsMutation";
 import { useProjectFoldersQuery } from "@/features/projects/queries/useProjectFoldersQuery";
 import { useProjectFolderMutation } from "@/features/projects/queries/useProjectFolderMutation";
 import { ProjectCard } from "@/features/projects/project-card";
@@ -33,14 +32,16 @@ import type { ArchiveFilter } from "@/features/projects/projects-page/archive-fi
 import { DraggableProjectCard } from "@/features/projects/projects-page/draggable-project-card";
 import { ProjectDragHandle } from "@/features/projects/projects-page/project-drag-handle";
 import { ProjectsToolbar } from "@/features/projects/projects-page/projects-toolbar";
-import { ReorderBar } from "@/features/projects/projects-page/reorder-bar";
+import { ReorderDrawer } from "@/features/projects/projects-page/reorder-drawer";
+import { useProjectArrangement } from "@/features/projects/hooks/useProjectArrangement";
 import { useIsMobile } from "@/hooks/useMobile";
 import { useAnimatedListShift } from "@/features/projects/hooks/useAnimatedListShift";
 import { useFolderCollapse } from "@/features/projects/hooks/useFolderCollapse";
 import { useProjectsPageCommands } from "@/features/projects/hooks/useProjectsPageCommands";
 import { useSharedSelection } from "@/hooks/useSelection";
-import { bulkResultToast } from "@/features/workflows/shared/bulk-result-toast";
 import type { Project, ProjectFolder } from "@/types/types";
+
+const NO_FOLDERS: ProjectFolder[] = [];
 
 /**
  * The dragged card flies to its place in the category it's dropped on, or back
@@ -70,17 +71,15 @@ export function ProjectsPage() {
   const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>("open");
   const archivedView = archiveFilter === "archived";
 
-  // On a phone the grips are hidden until asked for; desktop always has them.
+  // A phone reorders in a drawer; desktop drags on the page itself.
   const isMobile = useIsMobile();
-  const [reorderMode, setReorderMode] = useState(false);
-  const reordering = isMobile && reorderMode;
+  const [reorderOpen, setReorderOpen] = useState(false);
 
   const { data: projects = [], isFetching: projectsFetching } =
     useAllProjectsQuery(archivedView);
-  const { data: folders = [], isFetching: foldersFetching } =
+  const { data: folders = NO_FOLDERS, isFetching: foldersFetching } =
     useProjectFoldersQuery();
-  const { bulkSetFolder } = useAllProjectsMutation();
-  const { createFolder, reorderFolders } = useProjectFolderMutation();
+  const { createFolder } = useProjectFolderMutation();
   const { wrapDragStart, wrapDragEnd } = useSharedSelection();
   const {
     isCollapsed,
@@ -89,19 +88,12 @@ export function ProjectsPage() {
     expandIds,
   } = useFolderCollapse();
 
-  const [orderedFolders, setOrderedFolders] = useState<ProjectFolder[]>([]);
+  const { orderedFolders, setOrderedFolders, projectsByFolder, reorder, move } =
+    useProjectArrangement(projects, folders);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
   const [dragOverFolderId, setDragOverFolderId] = useState<number | null>(null);
-  // projectId -> optimistic folder while a (single or bulk) move is in flight.
-  const [pendingFolderMoves, setPendingFolderMoves] = useState<
-    Record<number, number>
-  >({});
   const reduceMotion = useReducedMotion();
   const { listRef, animateShift } = useAnimatedListShift();
-
-  useEffect(() => {
-    setOrderedFolders(folders);
-  }, [folders]);
 
   const sensors = useSensors(
     useSensor(ScrollSafePointerSensor, {
@@ -111,17 +103,6 @@ export function ProjectsPage() {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
-
-  const projectsByFolder = useMemo(() => {
-    const map = new Map<number, Project[]>();
-    for (const project of projects) {
-      const folder = pendingFolderMoves[project.ID] ?? project.Folder;
-      const bucket = map.get(folder) ?? [];
-      bucket.push(project);
-      map.set(folder, bucket);
-    }
-    return map;
-  }, [projects, pendingFolderMoves]);
 
   const filteredByFolder = useMemo(() => {
     if (!search) return projectsByFolder;
@@ -135,13 +116,6 @@ export function ProjectsPage() {
     }
     return filtered;
   }, [projectsByFolder, search]);
-
-  const clearPendingMoves = (ids: number[]) =>
-    setPendingFolderMoves((prev) => {
-      const next = { ...prev };
-      for (const id of ids) delete next[id];
-      return next;
-    });
 
   const handleDragStart = (e: DragStartEvent) => {
     setActiveDragId(String(e.active.id));
@@ -182,31 +156,13 @@ export function ProjectsPage() {
     const overId = String(over.id);
 
     if (activeId.startsWith("folder-") && overId.startsWith("folder-")) {
-      reorderFolders.mutate(
-        orderedFolders.map((f) => f.ID),
-        {
-          onError: () => {
-            setOrderedFolders(folders);
-            toast.error("Failed to reorder categories.");
-          },
-        },
-      );
+      // Already in its new order from dragging over.
+      reorder(orderedFolders);
     } else if (activeId.startsWith("proj-") && overId.startsWith("folder-")) {
-      const projectId = parseInt(activeId.slice(5));
-      const newFolderId = parseInt(overId.slice(7));
-      const project = projects.find((p) => p.ID === projectId);
-      if (!project || project.Folder === newFolderId) {
-        return;
-      }
-
-      animateShift();
-      setPendingFolderMoves((prev) => ({ ...prev, [projectId]: newFolderId }));
-      bulkSetFolder.mutate(
-        { ids: [projectId], folder: newFolderId },
-        {
-          onSettled: () => clearPendingMoves([projectId]),
-          onError: () => toast.error("Failed to move project."),
-        },
+      move(
+        [parseInt(activeId.slice(5))],
+        parseInt(overId.slice(7)),
+        animateShift,
       );
     }
   };
@@ -224,34 +180,8 @@ export function ProjectsPage() {
     const newFolderId = parseInt(overId.slice(7));
     const projectIds = Array.from(ids)
       .filter((id) => id.startsWith("proj-"))
-      .map((id) => parseInt(id.slice(5)))
-      .filter((pid) => {
-        const p = projects.find((x) => x.ID === pid);
-        return p !== undefined && p.Folder !== newFolderId;
-      });
-
-    if (projectIds.length === 0) {
-      return;
-    }
-
-    animateShift();
-    setPendingFolderMoves((prev) => {
-      const next = { ...prev };
-      for (const pid of projectIds) next[pid] = newFolderId;
-      return next;
-    });
-    bulkSetFolder.mutate(
-      { ids: projectIds, folder: newFolderId },
-      {
-        onSuccess: (result) =>
-          bulkResultToast(
-            result,
-            `Moved ${result.success} project${result.success !== 1 ? "s" : ""}.`,
-          ),
-        onError: () => toast.error("Failed to move projects."),
-        onSettled: () => clearPendingMoves(projectIds),
-      },
-    );
+      .map((id) => parseInt(id.slice(5)));
+    move(projectIds, newFolderId, animateShift);
   };
 
   const handleDragCancel = () => {
@@ -267,13 +197,6 @@ export function ProjectsPage() {
     createFolder.mutate(undefined, {
       onError: () => toast.error("Failed to create category."),
     });
-
-  // The reorder bar takes the search field's place, so a search left on would
-  // hide folders with no way to see why.
-  const startReordering = () => {
-    setSearch("");
-    setReorderMode(true);
-  };
 
   const isLoading =
     (projectsFetching && projects.length === 0) ||
@@ -318,7 +241,7 @@ export function ProjectsPage() {
     onShowArchived: (archived) =>
       setArchiveFilter(archived ? "archived" : "open"),
     onCreateFolder: handleCreateFolder,
-    onReorder: isMobile && !reordering ? startReordering : undefined,
+    onReorder: isMobile ? () => setReorderOpen(true) : undefined,
     visibleFolderIds,
     emptyFolderIds,
     nonEmptyFolderIds,
@@ -328,22 +251,15 @@ export function ProjectsPage() {
 
   return (
     <div className="flex flex-col gap-4 flex-1 min-h-0">
-      {reordering ? (
-        <ReorderBar
-          onDone={() => setReorderMode(false)}
-          dragging={activeDragId !== null}
-        />
-      ) : (
-        <ProjectsToolbar
-          search={search}
-          onSearchChange={setSearch}
-          count={search ? totalFilteredCount : projects.length}
-          archiveFilter={archiveFilter}
-          onArchiveFilterChange={setArchiveFilter}
-          onCreateFolder={handleCreateFolder}
-          creatingFolder={createFolder.isPending}
-        />
-      )}
+      <ProjectsToolbar
+        search={search}
+        onSearchChange={setSearch}
+        count={search ? totalFilteredCount : projects.length}
+        archiveFilter={archiveFilter}
+        onArchiveFilterChange={setArchiveFilter}
+        onCreateFolder={handleCreateFolder}
+        creatingFolder={createFolder.isPending}
+      />
 
       {isLoading ? (
         <div className="flex items-center justify-center rounded-lg border border-dashed py-12 text-sm text-muted-foreground">
@@ -397,15 +313,13 @@ export function ProjectsPage() {
                     nonEmptyFolderIds={nonEmptyFolderIds}
                     collapseFolders={collapseIds}
                     expandFolders={expandIds}
-                    reordering={reordering}
-                    onReorder={startReordering}
+                    onReorder={() => setReorderOpen(true)}
                     renderProjectCard={(project) => (
                       <DraggableProjectCard
                         key={project.ID}
                         project={project}
                         folders={orderedFolders}
-                        reordering={reordering}
-                        onReorder={startReordering}
+                        onReorder={() => setReorderOpen(true)}
                       />
                     )}
                   />
@@ -423,7 +337,6 @@ export function ProjectsPage() {
                   <ProjectCard
                     project={activeDragProject}
                     folders={orderedFolders}
-                    reordering={reordering}
                     dragHandle={<ProjectDragHandle />}
                   />
                 </div>
@@ -431,6 +344,21 @@ export function ProjectsPage() {
             ) : null}
           </DragOverlay>
         </DndContext>
+      )}
+
+      {isMobile && (
+        <ReorderDrawer
+          open={reorderOpen}
+          onOpenChange={setReorderOpen}
+          folders={orderedFolders}
+          projectsByFolder={projectsByFolder}
+          onReorderFolders={reorder}
+          onMoveProject={(id, folder, beforeMove) =>
+            move([id], folder, beforeMove)
+          }
+          isCollapsed={isCollapsed}
+          onToggleCollapsed={toggleFolderCollapsed}
+        />
       )}
 
       <ProjectsBulkActionsToolbar

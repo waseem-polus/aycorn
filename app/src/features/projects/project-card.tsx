@@ -41,8 +41,7 @@ type Props = {
   itemProps?: Record<string, unknown>;
   /** The grip for touch dragging. */
   dragHandle?: React.ReactNode;
-  /** In the page's reorder mode (phones): only the grip and the name, and no navigation. */
-  reordering?: boolean;
+  /** Opens the reorder drawer (phones). */
   onReorder?: () => void;
 };
 
@@ -54,7 +53,6 @@ export function ProjectCard({
   dragAttributes,
   itemProps,
   dragHandle,
-  reordering = false,
   onReorder,
 }: Props) {
   const navigate = useNavigate();
@@ -156,14 +154,13 @@ export function ProjectCard({
         data-project-card=""
         className={cn(
           "relative gap-3 rounded-lg py-4 shadow-none hover:bg-accent/30 cursor-pointer",
-          reordering && "cursor-default py-1",
           selectedItemClasses(),
           itemClassName,
         )}
         onClick={(e) => {
           itemOnClick?.(e);
           if (e.defaultPrevented) return;
-          if (!isEditing && !reordering) {
+          if (!isEditing) {
             navigate({
               to: "/project/$projectId",
               params: { projectId: String(project.ID) },
@@ -207,60 +204,48 @@ export function ProjectCard({
                 </Tooltip>
               </div>
             )}
-
-            {reordering && (
-              <span className="pointer-events-auto ml-auto shrink-0">
-                {dragHandle}
-              </span>
-            )}
           </CardTitle>
 
-          {!reordering && (
-            <CardAction className="pointer-events-auto flex items-center gap-0.5">
-              {isMobile ? (
-                // Pulled into the card's padding, so its touch size doesn't
-                // make the card taller.
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="-my-3 -mr-3 size-11"
-                  aria-label="Project options"
-                  aria-haspopup="dialog"
-                  aria-expanded={actionsOpen}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setActionsOpen(true);
-                  }}
-                >
-                  <MoreHorizontal className="size-5" />
-                </Button>
-              ) : (
-                <>
-                  {dragHandle}
-                  <ProjectCardMenu {...actions} />
-                </>
-              )}
-            </CardAction>
-          )}
+          <CardAction className="pointer-events-auto flex items-center gap-0.5">
+            {isMobile ? (
+              // Pulled into the card's padding, so its touch size doesn't
+              // make the card taller.
+              <Button
+                variant="ghost"
+                size="icon"
+                className="-my-3 -mr-3 size-11"
+                aria-label="Project options"
+                aria-haspopup="dialog"
+                aria-expanded={actionsOpen}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActionsOpen(true);
+                }}
+              >
+                <MoreHorizontal className="size-5" />
+              </Button>
+            ) : (
+              <>
+                {dragHandle}
+                <ProjectCardMenu {...actions} />
+              </>
+            )}
+          </CardAction>
         </CardHeader>
-        {!reordering && (
-          <CardFooter className="@container/card-footer px-3 flex gap-2 justify-between">
-            <div className="flex min-w-0 gap-1">
-              <ProjectCardWorkflowBadge project={project} />
-              <ProjectCardTasksBadge project={project} />
-            </div>
-            <RelativeTimeWithTooltip
-              date={project.TimeModified}
-              label={
-                <span className="@max-[18rem]/card-footer:sr-only">
-                  Updated
-                </span>
-              }
-              compact
-              className="shrink-0 whitespace-nowrap text-xs"
-            />
-          </CardFooter>
-        )}
+        <CardFooter className="@container/card-footer px-3 flex gap-2 justify-between">
+          <div className="flex min-w-0 gap-1">
+            <ProjectCardWorkflowBadge project={project} />
+            <ProjectCardTasksBadge project={project} />
+          </div>
+          <RelativeTimeWithTooltip
+            date={project.TimeModified}
+            label={
+              <span className="@max-[18rem]/card-footer:sr-only">Updated</span>
+            }
+            compact
+            className="shrink-0 whitespace-nowrap text-xs"
+          />
+        </CardFooter>
       </Card>
 
       {isMobile && (

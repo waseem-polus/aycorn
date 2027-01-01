@@ -10,17 +10,10 @@ type DragListeners = Record<string, (e: React.SyntheticEvent) => void>;
 type Props = {
   project: Project;
   folders: ProjectFolder[];
-  /** The page's reorder mode, the only time a phone shows the grip. */
-  reordering: boolean;
   onReorder: () => void;
 };
 
-export function DraggableProjectCard({
-  project,
-  folders,
-  reordering,
-  onReorder,
-}: Props) {
+export function DraggableProjectCard({ project, folders, onReorder }: Props) {
   const { getItemProps } = useSharedSelection();
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `proj-${project.ID}`,
@@ -44,7 +37,6 @@ export function DraggableProjectCard({
       dragStyle={{ opacity: isDragging ? 0.4 : 1 }}
       dragAttributes={attributes as unknown as Record<string, unknown>}
       itemProps={itemProps}
-      reordering={reordering}
       onReorder={onReorder}
       dragHandle={<ProjectDragHandle onTouchStart={onTouchStart} />}
     />
